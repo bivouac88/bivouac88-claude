@@ -360,10 +360,10 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
       var f = el('footer', 'pied');
       
 var home = el('a', null, 'Bivouac88');
-home.href = 'https://bivouac88.github.io/resume.html';
+home.href = dossier + 'resume.html';
 
 var marque = el('a');
-marque.href = 'https://bivouac88.github.io/index.html';
+marque.href = dossier + 'index.html';
 
 var logo = document.createElement('img');
 logo.src = dossier + 'images/lost_but_free.webp';
