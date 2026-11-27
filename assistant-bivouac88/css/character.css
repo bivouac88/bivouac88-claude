@@ -1,0 +1,20 @@
+/* Bande fixe en bas de l'écran où le personnage court */
+#character-runner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 50;
+  pointer-events: none; /* ne bloque aucun clic sur la page */
+}
+
+#character-runner canvas {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #character-runner {
+    display: none;
+  }
+}

@@ -1,0 +1,308 @@
+
+{
+  "assistant": {
+    "name": "Le Bivouaciste",
+    "fallback": [
+      "Je n'ai pas encore cette information dans mes sacoches. Essaie une autre formulation.",
+      "Là, tu me poses une colle. Cette réponse n'est pas encore dans ma base de connaissances.",
+      "Je préfère reconnaître que je ne sais pas plutôt que raconter n'importe quoi. Cette question reste à documenter."
+    ],
+    "lowConfidence": "Je ne suis pas certain d'avoir compris. Tu peux reformuler ou essayer une question plus directe ?"
+  },
+  "intents": [
+    {
+      "id": "project",
+      "label": "Présentation du projet",
+      "keywords": [
+        "bivouac88", "c'est quoi", "présente", "projet",
+        "concept", "objectif", "site"
+      ],
+      "answers": [
+        "Bivouac88 est le carnet de route numérique d'un voyage à vélo à travers l'Europe. Il rassemble le parcours, les étapes, les photos, les statistiques et les informations utiles autour du voyage."
+      ],
+      "related": ["trip", "website"],
+      "links": [
+        {
+          "label": "Découvrir Bivouac88",
+          "url": "https://bivouac88.github.io/index.html"
+        }
+      ]
+    },
+    {
+      "id": "trip",
+      "label": "Le voyage",
+      "keywords": [
+        "voyage", "europe", "vélo", "bicyclette",
+        "itinéraire", "route", "départ", "parcours"
+      ],
+      "answers": [
+        "Le projet suit un voyage à vélo à travers l'Europe. Le parcours est amené à évoluer : la liberté et la spontanéité font partie du voyage."
+      ],
+      "related": ["project", "stages"],
+      "links": [
+        {
+          "label": "Suivre le parcours",
+          "url": "https://bivouac88.github.io/index.html"
+        },
+        {
+          "label": "Consulter le tracé GPS",
+          "url": "https://bivouac88.github.io/trace.html"
+        }
+      ]
+    },
+    {
+      "id": "stages",
+      "label": "Étapes et progression",
+      "keywords": [
+        "étape", "étapes", "kilomètre", "kilomètres",
+        "kilometrage", "kilometrès", "dénivelé",
+        "progression", "avancement", "distance"
+      ],
+      "answers": [
+        "La partie étapes sert à suivre les journées de route et la progression : distances, dénivelés et avancement général, selon les données publiées."
+      ],
+      "related": ["map", "stats"],
+      "links": [
+        {
+          "label": "Voir les étapes",
+          "url": "https://bivouac88.github.io/etapes.html"
+        },
+        {
+          "label": "Voir les statistiques",
+          "url": "https://bivouac88.github.io/stats.html"
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "label": "Carte et points d'intérêt",
+      "keywords": [
+        "carte", "poi", "point d'intérêt", "points d'intérêt",
+        "eau", "toilettes", "douche", "réparation",
+        "camping", "bivouac", "pharmacie", "distributeur"
+      ],
+      "answers": [
+        "La carte et les POI ont pour but de repérer des services et lieux utiles au voyage : eau, sanitaires, réparateurs vélo, bivouacs et autres points d'intérêt disponibles dans les données."
+      ],
+      "related": ["stages", "fishing_weather"],
+      "links": [
+        {
+          "label": "Ouvrir la carte des POI",
+          "url": "https://bivouac88.github.io/carte-poi.html"
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "label": "Photos",
+      "keywords": [
+        "photo", "photos", "image", "images", "galerie", "album"
+      ],
+      "answers": [
+        "Les photos permettent de partager des moments du voyage. Selon la page, elles peuvent être consultées directement et ouvertes en grand format."
+      ],
+      "related": ["community"],
+      "links": [
+        {
+          "label": "Voir les photos et les étapes",
+          "url": "https://bivouac88.github.io/etapes.html"
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "label": "Participation et interactions",
+      "keywords": [
+        "like", "likes", "j'aime", "commentaire",
+        "commentaires", "participer", "communauté", "avis"
+      ],
+      "answers": [
+        "Le site prévoit des interactions comme les likes et les commentaires afin que les visiteurs puissent réagir au voyage."
+      ],
+      "related": ["photos"],
+      "links": [
+        {
+          "label": "Voir les étapes et commentaires",
+          "url": "https://bivouac88.github.io/etapes.html"
+        }
+      ]
+    },
+    {
+      "id": "website",
+      "label": "Fonctionnement du site",
+      "keywords": [
+        "fonctionne", "fonctionnement", "utiliser",
+        "naviguer", "rubrique", "page", "menu"
+      ],
+      "answers": [
+        "Le site est une vitrine et un carnet de route. Tu peux naviguer entre ses différentes rubriques pour consulter le voyage, les étapes, les photos, les statistiques et les points d'intérêt."
+      ],
+      "related": ["project", "tour"],
+      "links": [
+        {
+          "label": "Retour à l'accueil",
+          "url": "https://bivouac88.github.io/index.html"
+        },
+        {
+          "label": "Consulter le journal",
+          "url": "https://bivouac88.github.io/journal.html"
+        }
+      ]
+    },
+    {
+      "id": "stats",
+      "label": "Statistiques du voyage",
+      "keywords": [
+        "statistique", "statistiques", "kilométrage",
+        "kilometres parcourus", "total kilomètres",
+        "record", "records", "moyenne", "moyennes",
+        "performance", "graphique", "courbe"
+      ],
+      "answers": [
+        "La rubrique statistiques permet de prendre du recul sur le voyage : kilomètres parcourus, dénivelé, moyennes, records et progression. Les chiffres évoluent avec les données enregistrées."
+      ],
+      "related": ["stages", "trip"],
+      "links": [
+        {
+          "label": "Consulter les statistiques",
+          "url": "https://bivouac88.github.io/stats.html"
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "label": "Journal de voyage",
+      "keywords": [
+        "journal", "récit", "récits", "actualité",
+        "actualités", "anecdote", "anecdotes",
+        "histoire", "histoires", "publication"
+      ],
+      "answers": [
+        "Le journal est l'espace consacré aux récits et aux moments du voyage. Il permet de retrouver une dimension plus personnelle que les simples chiffres du parcours."
+      ],
+      "related": ["trip", "photos"],
+      "links": [
+        {
+          "label": "Lire le journal de voyage",
+          "url": "https://bivouac88.github.io/journal.html"
+        }
+      ]
+    },
+    {
+      "id": "gps",
+      "label": "Tracé GPS",
+      "keywords": [
+        "gps", "tracé", "trace", "gpx", "fichier gpx",
+        "trace gps", "itinéraire gps", "parcours gps",
+        "télécharger le parcours"
+      ],
+      "answers": [
+        "Le tracé GPS permet de visualiser le parcours du voyage et de suivre son évolution géographique. Il complète les informations présentées dans les étapes."
+      ],
+      "related": ["trip", "stages"],
+      "links": [
+        {
+          "label": "Consulter le tracé GPS",
+          "url": "https://bivouac88.github.io/trace.html"
+        }
+      ]
+    },
+    {
+      "id": "fishing_weather",
+      "label": "Pêche et météo",
+      "keywords": [
+        "pêche", "peche", "poisson", "poissons",
+        "pêcher", "pecher", "lac", "lacs",
+        "étang", "étangs", "rivière", "rivieres",
+        "météo", "meteo", "prévisions", "prévision",
+        "conditions météo", "plan d'eau", "plans d'eau"
+      ],
+      "answers": [
+        "La rubrique pêche et météo rassemble des informations liées aux conditions météo et aux milieux aquatiques. Tu peux notamment y retrouver une carte des plans d'eau et des informations utiles à la pêche."
+      ],
+      "related": ["map"],
+      "links": [
+        {
+          "label": "Ouvrir la rubrique pêche et météo",
+          "url": "https://bivouac88.github.io/peche/meteo.html"
+        }
+      ]
+    },
+    {
+      "id": "tour",
+      "label": "Visite guidée",
+      "keywords": [
+      "visite guidée", "visite", "tutoriel", "guide",
+      "comment visiter"
+      ],
+      "answers": [
+        "Une visite guidée interactive est prévue pour présenter les principales zones du site. Elle restera facultative et pourra être quittée à tout moment."
+      ],
+      "action": {
+        "type": "tour",
+        "label": "Lancer la visite guidée"
+      }
+    },
+    {
+      "id": "support",
+      "label": "Soutenir le projet",
+      "keywords": [
+        "soutenir", "don", "donner", "leetchi",
+        "aider", "contribution"
+      ],
+      "answers": [
+        "Le site peut proposer un lien de soutien facultatif. Le voyage reste indépendant : le soutien n'influence ni l'itinéraire ni les décisions."
+      ]
+    }
+    
+,
+{
+  "id": "greeting",
+  "label": "Salutations",
+  "keywords": ["bonjour", "salut", "coucou", "hello", "bonsoir"],
+  "answers": [
+    "Salut ! Bienvenue dans mon petit coin de voyage. Qu'est-ce que tu veux découvrir ?",
+    "Bonjour ! Installe-toi, on peut discuter du voyage ou du site.",
+    "Hey ! Toujours prêt à parler vélo, voyage et aventure."
+  ]
+},
+{
+  "id": "politeness",
+  "label": "Politesse et au revoir",
+  "keywords": ["merci", "merci beaucoup", "au revoir", "à bientôt", "bonne journée", "bonne soirée", "à plus"],
+  "answers": [
+    "Avec plaisir ! Bonne route à toi.",
+    "Pas de souci ! Reviens quand tu veux.",
+    "Merci à toi pour ta visite. À bientôt !"
+  ]
+},
+{
+  "id": "identity",
+  "label": "Identité du Bivouaciste",
+  "keywords": ["qui es-tu", "tu es qui", "c'est quoi ton nom", "comment tu t'appelles", "tu t'appelles comment", "présente-toi"],
+  "answers": [
+    "Moi, c'est le Bivouaciste ! Je suis le compagnon virtuel de Bivouac88. Mon boulot : te faire découvrir le projet, répondre à tes questions et discuter avec toi.",
+    "Je suis le Bivouaciste, l'assistant du site Bivouac88. Un compagnon numérique avec un faible pour les voyages à vélo et la liberté."
+  ]
+},
+{
+  "id": "help",
+  "label": "Aide et possibilités",
+  "keywords": ["que peux-tu faire", "que puis-je te demander", "qu'est-ce que je peux te demander", "je ne sais pas quoi demander", "aide-moi", "j'ai besoin d'aide", "comment tu peux m'aider"],
+  "answers": [
+    "Tu peux me poser des questions sur Bivouac88, le voyage, les étapes, les photos, les cartes, les statistiques ou la pêche et la météo. Tu peux aussi simplement discuter avec moi.",
+    "Je peux te présenter le projet, t'aider à naviguer sur le site et répondre aux questions sur ses différentes rubriques. Essaie simplement de me demander ce qui t'intéresse."
+  ]
+},
+{
+  "id": "smalltalk",
+  "label": "Petite conversation",
+  "keywords": ["ça va", "comment ça va", "comment vas-tu", "tu vas bien", "comment tu vas", "quoi de neuf", "tu fais quoi"],
+  "answers": [
+    "Ça roule ! Enfin, façon de parler : je suis plutôt du genre à rester derrière mon écran. Et toi ?",
+    "Tout va bien au bivouac ! Je suis là pour discuter et répondre à tes questions.",
+    "Pas grand-chose de neuf, je garde un œil sur le voyage. Et toi, quoi de beau ?"
+  ]
+}
+  ]
+}

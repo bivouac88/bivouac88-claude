@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org blob:; connect-src 'self' https://api.open-meteo.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Météo &amp; pêche · Bivouac88</title>
+<link rel="icon" href="../images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16x16.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<meta name="theme-color" content="#e58e26">
+<meta name="description" content="Météo en direct et plans d'eau proches de toi : prévisions, espèces et saisons de pêche. Un outil du Tour d'Europe à vélo de Bivouac88.">
+<meta property="og:title" content="Météo &amp; pêche · Bivouac88">
+<meta property="og:description" content="Météo en direct et plans d'eau proches de toi, par Bivouac88.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bivouac88.github.io/peche/meteo.html">
+<meta property="og:image" content="https://bivouac88.github.io/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../commun.js"></script>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="lib/leaflet.min.css">
+<link rel="stylesheet" href="lib/MarkerCluster.min.css">
+<link rel="stylesheet" href="lib/MarkerCluster.Default.min.css">
+<style>
+:root { --largeur: 1700px; }
+[hidden] { display: none !important; }
+section { margin-bottom: 32px; }
+.ligne-haut { margin-bottom: 12px; }
+.pos { font: 500 11px var(--mono); color: var(--accent); border: 1px solid var(--accent-trait); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.pos.warn { color: var(--discret); border-color: var(--trait); }
+.sous-titre-page .pos { margin-left: 8px; }
+.etat { color: var(--discret); font: 400 13px var(--mono); padding: 8px 0; }
+h2.bloc { display: flex; align-items: baseline; gap: 8px; font: 600 18px var(--serif); letter-spacing: -0.01em; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--trait); }
+/* Onglets */
+.onglets { display: flex; justify-content: center; margin: 0 0 18px; position: sticky; top: calc(var(--hauteur-menu) + env(safe-area-inset-top)); z-index: 500; padding: 8px 0; background: none; pointer-events: none; }
+.onglets-groupe { display: inline-flex; gap: 4px; padding: 4px; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; pointer-events: auto; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.onglets button { flex: none; min-width: 96px; font: 500 13px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 8px; padding: 9px 18px; cursor: pointer; transition: color .15s ease, background-color .15s ease; }
+.onglets button:hover { color: var(--papier); }
+  .onglets button[aria-selected="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--accent-fond); }
+/* Cartes et lignes */
+.carte-bloc, .panneau { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 18px; }
+.panneau h3 { font: 500 12px var(--mono); color: var(--discret); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .06em; }
+.gros { font: 600 34px var(--serif); line-height: 1.1; letter-spacing: -0.02em; }
+.gros small { font: 500 14px var(--mono); color: var(--discret); letter-spacing: 0; margin-left: 4px; }
+.sous { font: 400 12px var(--mono); color: var(--discret); margin: 2px 0 10px; }
+.l { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--trait-subtil); font: 400 13px var(--mono); }
+.l span:first-child { color: var(--discret); }
+.l span:last-child { color: var(--papier); font-weight: 500; text-align: right; }
+.hausse { color: var(--succes) !important; }
+.baisse, .alerte { color: var(--accent) !important; }
+.alerte { font-weight: 600; }
+/* Bandeau principal */
+.hero-meteo .temp { font: 600 64px var(--serif); line-height: 1; letter-spacing: -0.03em; }
+.hero-meteo .ciel { font: 500 15px var(--mono); margin: 8px 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 400 12px var(--mono); color: var(--discret); background: var(--trait-subtil); border-radius: 8px; padding: 6px 10px; }
+.chip b { color: var(--papier); font-weight: 500; }
+.groupes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.groupes button { font: 500 12px var(--mono); color: var(--discret); background: none; border: 1px solid var(--trait); border-radius: 8px; padding: 6px 11px; cursor: pointer; }
+.groupes button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--accent-fond); }
+.verdict { display: flex; align-items: center; gap: 14px; border: 1px solid var(--c, var(--trait)); border-radius: 12px; padding: 10px 14px; color: var(--c, var(--papier)); background: color-mix(in srgb, var(--c, transparent) 12%, transparent); }
+.verdict .v-txt { display: flex; flex-direction: column; gap: 2px; }
+.verdict .v-lib { font: 600 18px var(--serif); }
+.verdict .v-tend { font: 400 12px var(--mono); color: var(--discret); }
+.verdict .score { margin-left: auto; font: 600 38px/1 var(--serif); }
+.verdict .score small { font: 400 12px var(--mono); color: var(--discret); }
+.jauge { position: relative; height: 8px; margin: 12px 2px 4px; border-radius: 4px; background: linear-gradient(90deg, hsl(0,72%,50%), hsl(18,72%,50%) 25%, hsl(35,72%,50%) 50%, hsl(56,72%,50%) 62%, hsl(80,72%,50%) 75%, hsl(125,72%,50%)); }
+.jauge span { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--papier); border: 2px solid var(--carte); box-shadow: 0 0 0 1px var(--trait-actif); }
+.fenetre { font: 500 13px var(--mono); margin: 12px 0 4px; }
+.pj { display: inline-flex; align-items: center; gap: 6px; }
+.pj .pt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.bande { display: flex; gap: 2px; height: 34px; }
+.bande span { flex: 1; border-radius: 3px; opacity: .92; }
+.bande span.top { box-shadow: inset 0 -3px 0 var(--papier); }
+.bande-et { display: flex; margin: 4px 0 8px; }
+.bande-et span { flex: 1; text-align: center; font: 400 9px var(--mono); color: var(--discret); }
+/* Frise 24 h */
+.frise { position: relative; }
+.heures { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; cursor: grab; user-select: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fg, 0px), #000 calc(100% - var(--fd, 0px)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fg, 0px), #000 calc(100% - var(--fd, 0px)), transparent 100%); }
+.heures::-webkit-scrollbar { display: none; }
+.heures.glisse { cursor: grabbing; }
+.heure { flex: 0 0 96px; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 8px 6px 10px; text-align: center; font: 400 12px var(--mono); }
+.heure.nuit { background: color-mix(in srgb, var(--carte) 65%, #000); }
+[data-theme="light"] .heure.nuit { background: color-mix(in srgb, var(--carte) 88%, #000); }
+.heure.now { border-color: var(--accent-trait); background: linear-gradient(var(--accent-fond), var(--accent-fond)), var(--carte); }
+.heure.minuit { border-left: 2px solid var(--accent); }
+.heure .rep { height: 14px; font: 600 10px/14px var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+.heure .t { height: 18px; line-height: 18px; color: var(--discret); }
+.heure .temp { height: 44px; font: 600 30px/44px var(--serif); letter-spacing: -0.02em; }
+.heure .m { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 42px; border-top: 1px solid var(--trait-subtil); }
+.heure .m .v { font-weight: 500; }
+.heure .m .d { min-height: 13px; font-size: 11px; color: var(--discret); }
+.heure .m.zero { opacity: .4; }
+.frise-fl { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--carte); color: var(--papier); border: 1px solid var(--trait-actif); font: 500 20px/1 var(--mono); cursor: pointer; opacity: 0; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.3); transition: opacity .2s ease, color .15s ease, border-color .15s ease; }
+.frise-fl.g { left: 6px; }
+.frise-fl.d { right: 6px; }
+.frise:hover .frise-fl.on, .frise-fl.on:focus-visible { opacity: 1; pointer-events: auto; }
+.frise-fl:hover { color: var(--accent); border-color: var(--accent); }
+@media (hover: none) { .frise-fl { display: none; } }
+/* Barres */
+.courbe { display: block; width: 100%; height: 90px; margin-top: 4px; overflow: visible; }
+.courbe .z { fill: var(--accent); opacity: .15; }
+.courbe .t { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.courbe line { stroke: var(--trait); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.courbe-et { display: flex; margin-bottom: 12px; }
+.courbe-et span { flex: 1; text-align: center; font: 400 9px var(--mono); color: var(--discret); }
+.petites .courbe { height: 64px; }
+#hero-peche details { margin-top: 12px; font: 400 12px var(--mono); color: var(--discret); }
+#hero-peche summary { cursor: pointer; }
+#hero-peche details p { margin-top: 6px; line-height: 1.5; }
+/* 7 jours */
+.jours { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.jours::-webkit-scrollbar { display: none; }
+.jours .jour { flex: 0 0 170px; scroll-snap-align: start; }
+@media (min-width: 1100px) { .jours { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; } .jour { padding: 12px; } }
+.jour { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px 16px; }
+.jour .nom { font: 600 15px var(--serif); text-transform: capitalize; }
+.jour .ciel { font: 400 12px var(--mono); color: var(--discret); margin-bottom: 4px; }
+.jour .minmax { font: 600 22px var(--serif); margin-bottom: 6px; }
+.jour .minmax small { font: 400 13px var(--mono); color: var(--discret); }
+.jour .l { font-size: 12px; padding: 5px 0; }
+/* Détails */
+#astre { position: fixed; width: 80px; height: 80px; border-radius: 50%; z-index: 1; pointer-events: none; transition: left 30s linear, top 30s linear; }
+#astre.soleil { width: 400px; height: 400px; margin: -160px 0 0 -160px; background: radial-gradient(circle closest-side, #fff 0%, #fff 14%, var(--sol-coeur, #fff3c4) 20%, var(--sol-bord, rgba(255,200,110,.55)) 34%, var(--sol-halo, rgba(255,170,70,.18)) 58%, transparent 100%); box-shadow: none; }
+#astre.lune { width: 170px; height: 170px; background: url('lune.webp') center / 110% no-repeat; box-shadow: 0 0 60px 20px rgba(210,220,255,.45), 0 0 150px 60px rgba(200,210,255,.18); }
+#ciel-svg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+/* Cases du haut */
+.haut { display: grid; grid-template-columns: repeat(10, 1fr); gap: 14px; align-items: stretch; }
+.haut .hero-meteo { grid-column: span 5; }
+.haut #hero-peche { grid-column: span 5; }
+.haut .petites { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.haut .chips { display: grid; grid-template-columns: 1fr 1fr; }
+@media (max-width: 1399px) {
+  .haut .petites { grid-template-columns: repeat(6, 1fr); }
+  .haut .petites > :nth-child(-n+3) { grid-column: span 2; }
+  .haut .petites > :nth-child(n+4) { grid-column: span 3; }
+}
+@media (max-width: 1099px) {
+  .haut { grid-template-columns: 1fr; }
+  .haut .hero-meteo, .haut #hero-peche { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .haut .petites > :nth-child(-n+3) { grid-column: 1 / -1; }
+}
+/* Ciel : fond, étoiles, nuages, collines */
+#fond-meteo { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 75% 50% at var(--lueur-x, 50%) 100%, var(--lueur, transparent), transparent 70%), linear-gradient(180deg, var(--ciel-haut, #1a2a55) 0%, var(--ciel-bas, #2a3a66) 100%); }
+#fond-meteo[data-fond="pluie"]::after, #fond-meteo[data-fond="orage"]::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(100deg, rgba(180,200,230,.16) 0 1px, transparent 1px 24px); background-size: 96px 96px; }
+#nuages { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.couche-nuages { position: absolute; left: -20%; width: 140%; will-change: transform; animation: derive 300s ease-in-out infinite alternate; }
+.couche-nuages svg { display: block; }
+.nu-o { fill: var(--nu-bas, #5a6480); }
+.nu-l { fill: var(--nu-haut, #dfe5ee); }
+@keyframes derive { from { transform: translate3d(-6%, 0, 0); } to { transform: translate3d(6%, 0, 0); } }
+#collines { position: fixed; left: 0; bottom: 0; width: 100%; height: 30vh; z-index: 1; pointer-events: none; }
+#collines .c1 { fill: var(--col1, #1c2a44); }
+#collines .c2 { fill: var(--col2, #121c30); }
+#collines .c3 { fill: var(--col3, #0a1020); }
+.sc { animation: scint 4s ease-in-out infinite; }
+.sc2 { animation-duration: 5.3s; animation-delay: -1.7s; }
+.sc3 { animation-duration: 6.7s; animation-delay: -3.1s; }
+@keyframes scint { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: no-preference) {
+  #fond-meteo[data-fond="pluie"]::after, #fond-meteo[data-fond="orage"]::after { animation: pluie .9s linear infinite; }
+  @keyframes pluie { to { background-position: -24px 96px; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .couche-nuages, .sc { animation: none; }
+  #astre { transition: none; }
+}
+@media (max-width: 700px) { #collines { height: 20vh; } }
+[data-theme="light"] #fond-meteo { opacity: .45; }
+[data-theme="light"] #ciel-svg { display: none; }
+[data-theme="light"] #collines { opacity: .4; }
+/* Filtres, liste, carte */
+.filtres { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; font: 400 12px var(--mono); color: var(--discret); }
+.filtres label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.filtres input[type="checkbox"] { accent-color: var(--accent); }
+.filtres select, .filtres input[type="search"] { font: inherit; color: var(--papier); background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: 5px 8px; }
+.filtres input[type="search"] { flex: 1 1 140px; min-width: 0; }
+#compte { flex-basis: 100%; }
+.liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 6px; }
+.poi { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 9px 12px; color: inherit; text-decoration: none; transition: border-color .15s, background-color .15s; }
+.poi:hover { border-color: var(--accent-trait); background: var(--carte-hover); }
+.poi .nom { font: 600 15px var(--serif); }
+.poi .type { font: 400 11px var(--mono); color: var(--discret); }
+.poi .km { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+.plus { margin-top: 10px; font: 500 12px var(--mono); color: var(--accent); background: none; border: 1px solid var(--accent-trait); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.plus:hover { background: var(--accent-fond); }
+#carte { height: 68vh; min-height: 360px; border: 1px solid var(--trait); border-radius: 10px; background: var(--fond-carte-leaflet, var(--carte)); }
+#carte .leaflet-tile-pane { filter: var(--filtre-tuiles, none); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--carte); color: var(--papier); }
+.pop .nom { font: 600 15px var(--serif); margin-bottom: 2px; }
+.pop .info { font: 400 12px var(--mono); color: var(--discret); margin-bottom: 8px; }
+.pop a.gm { display: inline-block; font: 500 12px var(--mono); color: var(--accent); border: 1px solid var(--accent-trait); border-radius: 6px; padding: 6px 10px; text-decoration: none; }
+/* À pêcher en [mois] */
+#poissons-mois .pm-tete { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+#poissons-mois .pm-titre { flex: 1; font: 600 18px var(--serif); letter-spacing: -0.01em; }
+#poissons-mois .pm-nav, #poissons-mois .pm-chip { font: 500 12px var(--mono); color: var(--discret); background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+#poissons-mois .pm-chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--accent-fond); }
+#poissons-mois .pm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+#poissons-mois .pm-milieux { display: inline-flex; gap: 4px; padding: 4px; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; margin-bottom: 10px; }
+#poissons-mois .pm-milieu { font: 500 13px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 8px; padding: 8px 18px; cursor: pointer; }
+#poissons-mois .pm-milieu[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--accent-fond); }
+#poissons-mois .pm-graph { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 12px 16px 4px; margin-bottom: 12px; }
+#poissons-mois .pm-ligne { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+#poissons-mois .pm-ligne::-webkit-scrollbar { display: none; }
+#poissons-mois .pm-carte { flex: 0 0 160px; scroll-snap-align: start; text-align: left; color: var(--papier); background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+#poissons-mois .pm-carte:hover { border-color: var(--accent-trait); background: var(--carte-hover); }
+#poissons-mois .pm-carte[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-fond); }
+#poissons-mois .pm-photo { width: 100%; aspect-ratio: 16/10; border-radius: 8px; background: #f4f2ec; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; }#poissons-mois .pm-nom { font: 600 15px var(--serif); line-height: 1.2; }
+#poissons-mois .pm-sci { font: italic 400 11px var(--mono); color: var(--discret); }
+#poissons-mois .pm-tag { margin-top: 4px; font: 400 10px var(--mono); color: var(--discret); }
+#poissons-mois .pm-tag.alerte { color: var(--accent); }
+#poissons-mois .pm-detail { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px 18px; margin-top: 4px; }
+#poissons-mois .pm-detail h3 { font: 600 18px var(--serif); }
+#poissons-mois .pm-an { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin: 10px 0; }
+#poissons-mois .pm-an span { text-align: center; font: 400 10px var(--mono); padding: 5px 0; border-radius: 4px; background: var(--trait-subtil); color: var(--discret-sombre); }
+#poissons-mois .pm-an span.on { background: var(--accent-trait); color: var(--papier); }
+#poissons-mois .pm-an span.now { outline: 1.5px solid var(--accent); }
+#poissons-mois .pm-ligne-info { font: 400 12px var(--mono); color: var(--discret); padding: 3px 0; }
+#poissons-mois .pm-ligne-info a { color: var(--accent); }
+#poissons-mois .pm-avert { margin-top: 10px; font: 400 11px var(--mono); color: var(--discret); line-height: 1.5; }
+@media (max-width: 900px) { .hero-meteo .temp { font-size: 54px; } }
+</style>
+</head>
+<body data-page="meteo">
+<div id="fond-meteo" data-fond=""></div>
+<svg id="ciel-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="astre"></div>
+<div id="nuages"></div>
+<svg id="collines" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" preserveAspectRatio="none"></svg>
+  <main data-credit="Données : Open-Meteo · OpenStreetMap">
+  <div class="ligne-haut">
+    <div id="entete-site"></div>
+  </div>
+  <h1 class="titre-page">Météo &amp; pêche</h1>
+  <p class="sous-titre-page">Météo en direct et plans d'eau proches de toi <span class="pos warn" id="pos">position…</span></p>
+  <div class="onglets" role="tablist">
+    <div class="onglets-groupe">
+      <button type="button" role="tab" data-tab="meteo" aria-selected="true">Météo</button>
+      <button type="button" role="tab" data-tab="carte" aria-selected="false">Carte</button>
+      <button type="button" role="tab" data-tab="liste" aria-selected="false">Liste</button>
+    </div>
+  </div>
+<div id="erreur"></div>
+<div id="consentement-gps"></div>
+<div id="tab-meteo">
+    <div id="meteo"><div class="etat">Localisation en cours…</div></div>
+    <section id="poissons-mois"><div class="etat">Chargement des espèces…</div></section>
+  </div>
+  <div id="bloc-filtres" hidden>
+    <div class="filtres">
+      <label><input type="checkbox" id="f-nom" checked> Masquer les sans nom</label>
+      <label>Type
+        <select id="f-type">
+          <option value="">Tous</option>
+          <option value="peche">Pêche</option>
+          <option value="plan_eau">Plans d'eau</option>
+        </select>
+      </label>
+      <label>Source
+        <select id="f-src">
+          <option value="">Toutes</option>
+          <option value="manuel">Manuels</option>
+          <option value="auto">Auto</option>
+        </select>
+      </label>
+      <label>Distance
+        <select id="f-dist">
+          <option value="0">Toute la région</option>
+          <option value="10">10 km</option>
+          <option value="25">25 km</option>
+          <option value="50">50 km</option>
+          <option value="100">100 km</option>
+          <option value="200">200 km</option>
+        </select>
+      </label>
+      <input type="search" id="f-q" placeholder="Rechercher un nom">
+      <span id="compte">Chargement des points…</span>
+    </div>
+  </div>
+  <div id="tab-carte" hidden><div id="carte"></div></div>
+  <div id="tab-liste" hidden>
+    <div id="liste-lacs"></div>
+    <p class="etat" id="maj-lacs"></p>
+  </div>
+</main>
+<script src="lib/leaflet.min.js"></script>
+<script src="lib/leaflet.markercluster.min.js"></script>
+<script>
+(function () {
+function $(id) { return document.getElementById(id); }
+  // ── Codes météo ──
+  var CODES = {
+    0:'☀️ Dégagé', 1:'🌤️ Peu nuageux', 2:'⛅ Partiellement nuageux', 3:'☁️ Couvert',
+    45:'🌫️ Brouillard', 48:'🌫️ Brouillard givrant',
+    51:'🌦️ Bruine légère', 53:'🌦️ Bruine', 55:'🌧️ Bruine dense',
+    61:'🌧️ Pluie faible', 63:'🌧️ Pluie', 65:'🌧️ Pluie forte',
+    71:'🌨️ Neige faible', 73:'🌨️ Neige', 75:'❄️ Neige forte',
+    80:'🌦️ Averses', 81:'🌧️ Averses mod.', 82:'⛈️ Averses fortes',
+    95:'⛈️ Orage', 96:'⛈️ Orage + grêle', 99:'⛈️ Orage + forte grêle'
+  };
+  var CODES_NUIT = { 0: '🌙 Dégagé', 1: '🌙 Peu nuageux', 2: '☁️ Partiellement nuageux' };
+  function ciel(code, jour) { return (jour === 0 && CODES_NUIT[code]) ? CODES_NUIT[code] : (CODES[code] || ''); }
+  // ── Utilitaires ──
+  function n(v, d) {
+    if (v === null || v === undefined) return '–';
+    return Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  }
+  function heures(s) { return (s === null || s === undefined) ? null : s / 3600; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function signe(v) { return v === null ? '–' : (v >= 0 ? '+' : '') + n(v, 1); }
+  function boussole(deg) { return ['N','NE','E','SE','S','SO','O','NO'][Math.round(deg / 45) % 8]; }
+  function h(t) { return t ? t.slice(11, 16) : '–'; }
+  function jourFr(t) { return new Date(t + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' }); }
+  function distKm(lat1, lng1, lat2, lng2) {
+    var R = 6371, r = Math.PI / 180, dL = (lat2 - lat1) * r, dG = (lng2 - lng1) * r;
+    var a = Math.sin(dL / 2) * Math.sin(dL / 2) + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dG / 2) * Math.sin(dG / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function tendance(d) {
+    if (d === null) return ['–', ''];
+    if (d >= 3) return ['↑↑ hausse rapide', 'hausse'];
+    if (d >= 1) return ['↗ hausse', 'hausse'];
+    if (d > -1) return ['→ stable', ''];
+    if (d > -3) return ['↘ baisse', 'baisse'];
+    return ['↓↓ baisse rapide', 'baisse'];
+  }
+  function l(k, v, cls) { return '<div class="l"><span>' + k + '</span><span' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</span></div>'; }
+  function erreur(msg) { var e = $('erreur'); e.textContent = msg; e.style.display = 'block'; }
+  function mins(t) { return Number(t.slice(11, 13)) * 60 + Number(t.slice(14, 16)); }
+  function hhmm(k) { return ('0' + k).slice(-2) + ':00'; }
+    function barres(vals, etiq, max) {
+    var W = 300, H = 90, N = vals.length;
+    var pts = vals.map(function (v, k) {
+      return [(k + 0.5) * W / N, H - 4 - (H - 8) * Math.min(1, (v || 0) / (max || 1))];
+    });
+    function cl(y) { return Math.max(0, Math.min(H, y)).toFixed(1); }
+    var d = 'M' + pts[0][0].toFixed(1) + ',' + cl(pts[0][1]);
+    for (var k = 0; k < N - 1; k++) {
+      var p0 = pts[k - 1] || pts[k], p1 = pts[k], p2 = pts[k + 1], p3 = pts[k + 2] || p2;
+      d += 'C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ',' + cl(p1[1] + (p2[1] - p0[1]) / 6)
+        + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ',' + cl(p2[1] - (p3[1] - p1[1]) / 6)
+        + ' ' + p2[0].toFixed(1) + ',' + cl(p2[1]);
+    }
+    var aire = d + 'L' + pts[N - 1][0].toFixed(1) + ',' + H + 'L' + pts[0][0].toFixed(1) + ',' + H + 'Z';
+    var s = '<svg class="courbe" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">'
+      + '<line x1="0" y1="' + H / 2 + '" x2="' + W + '" y2="' + H / 2 + '"/>'
+      + '<path class="z" d="' + aire + '"/><path class="t" d="' + d + '"/></svg><div class="courbe-et">';
+    vals.forEach(function (v, k) { s += '<span>' + (k % 3 === 0 ? etiq[k] : '') + '</span>'; });
+    return s + '</div>';
+  }
+  // ── Indicateur pêche (INDICATIF) ──
+  // Score = 50 + points de chaque critère (courbes progressives), lissé sur ±2 h, arrondi. Tous les réglages sont ici.
+  var PECHE = {
+    base: 50, arrondi: 5, min: 5, max: 95,
+    niveaux: [[75, 'Excellente'], [60, 'Bonne'], [40, 'Correcte'], [25, 'Faible'], [0, 'Mauvaise']],
+    // eau : [début de plage, début d'optimum, fin d'optimum, fin de plage, points max] ; inertie : part de l'écart air/eau rattrapée chaque jour
+    eau: { inertie: 0.2, carnassiers: [4, 10, 20, 26, 22], carpes: [6, 14, 26, 32, 22], blancs: [2, 8, 20, 27, 20], autres: [4, 10, 22, 28, 18] },
+    lumiere: { nuagesDe: 40, nuagesA: 85, neutre: 0.4, poids: 20 },
+    ventCarnassiers: { plage: [3, 10, 25, 40], neutre: 0.3, poids: 14 },
+    ventFort: { de: 25, a: 45, poids: -8 },
+    nuitCarpe: 6,
+    pluie: { de: 1, a: 5, poids: -12 },
+    orage: -20,
+    rafales: { de: 45, a: 70, poids: -8 },
+    froid: { de: 3, a: 8, poids: -10 }
+  };
+  var GROUPES = { carnassiers: 'Carnassiers', carpes: 'Carpes', blancs: 'Blancs', autres: 'Autres' };
+  var groupePeche = 'carnassiers';
+  try { var gs = localStorage.getItem('groupePeche'); if (gs && GROUPES[gs]) groupePeche = gs; } catch (e) {}
+  var METEO = null, HIST = null, HIST_P = Promise.resolve();
+  function rampe(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
+  function bosse(x, a, b, c, d) { return Math.min(rampe(x, a, b), 1 - rampe(x, c, d)); }
+  function couleur(s) {
+    var t = Math.max(0, Math.min(100, s)), hue = t <= 50 ? t / 50 * 35 : 35 + (t - 50) / 50 * 90;
+    return 'hsl(' + Math.round(hue) + ',72%,50%)';
+  }
+  function libelle(s) {
+    var N = PECHE.niveaux, q;
+    for (q = 0; q < N.length; q++) { if (s >= N[q][0]) return N[q][1]; }
+    return N[N.length - 1][1];
+  }
+  // Historique de l'air (7 jours passés + 7 à venir) : sert à estimer l'eau et à repérer un coup de froid
+  function chargerHistorique(lat, lng) {
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng
+      + '&daily=temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=7&timezone=auto';
+    HIST_P = fetch(url)
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        var mx = d.daily.temperature_2m_max, mn = d.daily.temperature_2m_min, moy = [], eau = [], e, q;
+        for (q = 0; q < mx.length; q++) {
+          if (mx[q] === null || mn[q] === null) throw new Error('données incomplètes');
+          moy.push((mx[q] + mn[q]) / 2);
+        }
+        e = (moy[0] + moy[1] + moy[2]) / 3;
+        for (q = 0; q < moy.length; q++) { e += PECHE.eau.inertie * (moy[q] - e); eau.push(Math.max(1, e)); }
+        HIST = { dates: d.daily.time, moy: moy, eau: eau, t: Date.now() };
+      })
+      .catch(function () {});
+    return HIST_P;
+  }
+  function eauDe(date) { if (!HIST) return null; var q = HIST.dates.indexOf(date); return q < 0 ? null : HIST.eau[q]; }
+  function froidDe(date) { if (!HIST) return null; var q = HIST.dates.indexOf(date); return q < 2 ? null : HIST.moy[q] - HIST.moy[q - 2]; }
+  function evaluerPeche(g, x) {
+    var P = PECHE, T = [], E = P.eau[g], bo = bosse(x.eau, E[0], E[1], E[2], E[3]), W = P.ventCarnassiers, fl, vf, pl, rf, fr, tot;
+    function ajoute(txt, pts, note) { T.push([txt, pts, !!note]); }
+    ajoute('Eau estimée ' + n(x.eau) + ' °' + (bo > 0.8 ? ' : plage idéale' : bo < 0.2 ? ' : peu favorable' : ''), (bo - 0.5) * 2 * E[4]);
+    if (g === 'carnassiers') {
+      if (x.nuit) {
+        ajoute('Nuit : pas de données pour la lumière', 0, true);
+      } else {
+        fl = Math.max(x.aubeCrep, rampe(x.nuages, P.lumiere.nuagesDe, P.lumiere.nuagesA));
+        ajoute(x.aubeCrep > 0.5 ? 'Aube ou crépuscule : faible lumière' : fl > 0.5 ? 'Ciel couvert (' + n(x.nuages) + ' %) : faible lumière' : 'Forte lumière (' + n(x.nuages) + ' % de nuages)', (fl - P.lumiere.neutre) * P.lumiere.poids);
+      }
+      ajoute((x.vent < 6 ? 'Vent faible' : x.vent <= 28 ? 'Vent modéré' : 'Vent fort') + ' (' + n(x.vent) + ' km/h)', (bosse(x.vent, W.plage[0], W.plage[1], W.plage[2], W.plage[3]) - W.neutre) * W.poids);
+    } else if (g === 'carpes') {
+      if (x.nuit) ajoute('Nuit : pic de captures observé chez la carpe', rampe(x.eau, 10, 16) * P.nuitCarpe);
+    } else {
+      vf = rampe(x.vent, P.ventFort.de, P.ventFort.a);
+      if (vf > 0) ajoute('Vent fort (' + n(x.vent) + ' km/h)', vf * P.ventFort.poids);
+    }
+    if (x.orage) ajoute('Orage', P.orage);
+    else { pl = rampe(x.pluie, P.pluie.de, P.pluie.a); if (pl > 0) ajoute('Pluie marquée (' + n(x.pluie, 1) + ' mm)', pl * P.pluie.poids); }
+    rf = rampe(x.raf, P.rafales.de, P.rafales.a);
+    if (rf > 0) ajoute('Rafales (' + n(x.raf) + ' km/h)', rf * P.rafales.poids);
+    if (x.froid !== null) {
+      fr = rampe(-x.froid, P.froid.de, P.froid.a);
+      if (fr > 0) ajoute('Coup de froid (' + n(x.froid, 1) + ' ° sur 48 h)', fr * P.froid.poids);
+    }
+    tot = P.base;
+    T.forEach(function (c) { tot += c[1]; });
+    return {
+      score: Math.max(P.min, Math.min(P.max, Math.round(tot / P.arrondi) * P.arrondi)),
+      raisons: T.filter(function (c) { return c[2] || Math.abs(c[1]) >= 1; })
+        .sort(function (u, v) { return (u[2] ? 1 : 0) - (v[2] ? 1 : 0) || Math.abs(v[1]) - Math.abs(u[1]); })
+    };
+  }
+  function moyenne24(hh, k) {
+    var somme = 0, nb = 0, q;
+    for (q = Math.max(0, k - 24); q <= k; q++) { if (hh.temperature_2m[q] !== null) { somme += hh.temperature_2m[q]; nb++; } }
+    return nb ? somme / nb : hh.temperature_2m[k];
+  }
+  function moyAutour(a, k, r) {
+    var s = 0, nb = 0, q;
+    for (q = Math.max(0, k - r); q <= Math.min(a.length - 1, k + r); q++) { if (a[q] !== null && a[q] !== undefined) { s += a[q]; nb++; } }
+    return nb ? s / nb : 0;
+  }
+  function maxAutour(a, k, r) {
+    var m = 0, q;
+    for (q = Math.max(0, k - r); q <= Math.min(a.length - 1, k + r); q++) { if (a[q] !== null && a[q] !== undefined && a[q] > m) m = a[q]; }
+    return m;
+  }
+  // Conditions d'une heure, lissées sur quelques heures pour éviter les sauts
+  function ctxHeure(M, k) {
+    var hh = M.hh, j = M.j, date = hh.time[k].slice(0, 10), dj = j.time.indexOf(date);
+    if (dj < 0) dj = 1;
+    var now = mins(hh.time[k]), lev = mins(j.sunrise[dj]), cou = mins(j.sunset[dj]);
+    var ecart = Math.min(Math.abs(now - lev), Math.abs(now - cou)), eau = eauDe(date);
+    return {
+      eau: eau !== null ? eau : moyenne24(hh, k),
+      nuages: moyAutour(hh.cloud_cover, k, 2), vent: moyAutour(hh.wind_speed_10m, k, 2),
+      raf: maxAutour(hh.wind_gusts_10m, k, 2), pluie: maxAutour(hh.precipitation, k, 1),
+      orage: !!hh.weather_code && maxAutour(hh.weather_code, k, 2) >= 95,
+      nuit: hh.is_day[k] === 0, aubeCrep: 1 - rampe(ecart, 45, 120),
+      froid: froidDe(date)
+    };
+  }
+  // Score d'un jour = moyenne de ses 6 meilleures heures (à partir de maintenant)
+  function scoreJour(M, date) {
+    var hh = M.hh, v = [], k, s = 0;
+    for (k = M.i; k < hh.time.length; k++) { if (hh.time[k].slice(0, 10) === date) v.push(evaluerPeche(groupePeche, ctxHeure(M, k)).score); }
+    if (!v.length) return null;
+    v.sort(function (a, b) { return b - a; });
+    v = v.slice(0, 6);
+    v.forEach(function (x) { s += x; });
+    return Math.round(s / v.length / PECHE.arrondi) * PECHE.arrondi;
+  }
+  // ── Lune ──
+  function lune(d) {
+    var SYN = 29.530588853, jd = d.getTime() / 86400000 + 2440587.5;
+    var age = (((jd - 2451550.1) % SYN) + SYN) % SYN;
+    var ill = (1 - Math.cos(2 * Math.PI * age / SYN)) / 2;
+    var ph = Math.floor(age / SYN * 8 + 0.5) % 8;
+    var noms = ['Nouvelle lune', 'Premier croissant', 'Premier quartier', 'Gibbeuse croissante', 'Pleine lune', 'Gibbeuse décroissante', 'Dernier quartier', 'Dernier croissant'];
+    function dans(j) { var t = new Date(d.getTime() + j * 86400000); return t.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) + ' (dans ' + Math.round(j) + ' j)'; }
+    return {
+      age: age, ill: Math.round(ill * 100), nom: noms[ph],
+      icone: ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][ph],
+      pleine: dans((SYN / 2 - age + SYN) % SYN), nouvelle: dans((SYN - age) % SYN)
+    };
+  }
+  // ── Ciel : fond, astres, étoiles, nuages, collines ──
+  var MOBILE = window.innerWidth < 700;
+  function gen(graine) {
+    var s = graine;
+    return function () { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 4294967296; };
+  }
+  function interp(P, e) {
+    e = Math.max(P[0][0], Math.min(P[P.length - 1][0], e));
+    var i = 0;
+    while (i < P.length - 2 && e > P[i + 1][0]) i++;
+    var t = (e - P[i][0]) / (P[i + 1][0] - P[i][0]);
+    return [1, 2].map(function (c) {
+      return [0, 1, 2].map(function (q) { return P[i][c][q] + (P[i + 1][c][q] - P[i][c][q]) * t; });
+    });
+  }
+  function rgb(c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; }
+  function griser(c, g) {
+    var lum = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    return c.map(function (v) { return v + (lum * 0.92 - v) * g; });
+  }
+  function appliquerFond(code) {
+    var f = '';
+    if (code >= 95) f = 'orage';
+    else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) f = 'pluie';
+    $('fond-meteo').setAttribute('data-fond', f);
+  }
+  function meteoCiel(M) {
+    var code = M.c.weather_code, nu = M.c.cloud_cover;
+    var brume = code === 45 || code === 48;
+    var pluie = (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
+    var neige = code >= 71 && code <= 77;
+    var gris = Math.min(1, nu / 100 * 0.65 + (pluie ? 0.3 : 0) + (neige ? 0.25 : 0) + (brume ? 0.6 : 0));
+    return { nu: nu, brume: brume, gris: gris };
+  }
+  // chaque étape : [hauteur du soleil, couleur haute, couleur basse]
+  var P_CIEL = [
+    [-18, [8, 12, 32],    [14, 22, 50]],
+    [-8,  [18, 28, 66],   [58, 52, 100]],
+    [-3,  [44, 58, 110],  [214, 112, 96]],
+    [0,   [74, 98, 152],  [244, 150, 84]],
+    [6,   [88, 138, 200], [250, 196, 140]],
+    [20,  [70, 130, 208], [160, 200, 236]],
+    [45,  [46, 110, 200], [130, 184, 232]]
+  ];
+  var P_NUAGES = [
+    [-18, [38, 46, 74],    [20, 25, 44]],
+    [-8,  [92, 82, 118],   [50, 45, 76]],
+    [-2,  [255, 168, 138], [150, 88, 108]],
+    [4,   [255, 206, 172], [172, 130, 132]],
+    [14,  [240, 238, 238], [168, 176, 192]],
+    [40,  [252, 253, 255], [178, 188, 206]]
+  ];
+  function couleursCiel(el, E, droite) {
+    var f = $('fond-meteo'), c = interp(P_CIEL, el);
+    var haut = griser(c[0], E.gris * 0.9), bas = griser(c[1], E.gris);
+    if (E.brume) bas = bas.map(function (v) { return Math.min(255, v + 35); });
+    f.style.setProperty('--ciel-haut', rgb(haut));
+    f.style.setProperty('--ciel-bas', rgb(bas));
+    var lueur = Math.max(0, 1 - Math.abs(el - 1) / 9) * (1 - E.gris * 0.7);
+    f.style.setProperty('--lueur', 'rgba(255,125,55,' + (0.6 * lueur).toFixed(2) + ')');
+    f.style.setProperty('--lueur-x', droite ? '82%' : '18%');
+    return bas;
+  }
+  function couleursSoleil(a, el) {
+    // chaque étape : [hauteur, cœur, bord, halo] en [r, g, b, alpha]
+    var P = [
+      [0,  [255, 190, 110, 1], [255, 130, 50, .65],  [255, 100, 40, .26]],
+      [8,  [255, 226, 160, 1], [255, 200, 110, .55], [255, 175, 80, .2]],
+      [30, [255, 247, 214, 1], [255, 236, 175, .5],  [255, 226, 150, .16]]
+    ];
+    var e = Math.max(0, Math.min(30, el)), i = e < 8 ? 0 : 1;
+    var t = (e - P[i][0]) / (P[i + 1][0] - P[i][0]);
+    function mix(k) {
+      var A = P[i][k], B = P[i + 1][k];
+      return 'rgba(' + [0, 1, 2].map(function (q) { return Math.round(A[q] + (B[q] - A[q]) * t); }).join(',') + ',' + (A[3] + (B[3] - A[3]) * t).toFixed(2) + ')';
+    }
+    a.style.setProperty('--sol-coeur', mix(1));
+    a.style.setProperty('--sol-bord', mix(2));
+    a.style.setProperty('--sol-halo', mix(3));
+  }
+  function ombreLune(a, jour) {
+    var s = a.querySelector('svg.phase');
+    if (jour) { if (s) s.remove(); return; }
+    var L = lune(new Date()), SYN = 29.530588853;
+    var c = Math.cos(2 * Math.PI * L.age / SYN);
+    var rx = Math.max(0.01, 100 * Math.abs(c)), sw = c > 0 ? 1 : 0;
+    var d = 'M100,0 A100,100 0 0 1 100,200 A' + rx.toFixed(2) + ',100 0 0 ' + sw + ' 100,0 Z';
+    var flip = L.age < SYN / 2 ? ' transform="translate(200,0) scale(-1,1)"' : '';
+    var cle = d + flip;
+    if (s && a.getAttribute('data-ph') === cle) return;
+    a.setAttribute('data-ph', cle);
+    if (s) s.remove();
+    a.insertAdjacentHTML('beforeend',
+      '<svg class="phase" viewBox="0 0 200 200" style="position:absolute;inset:0;width:100%;height:100%;clip-path:circle(50%);pointer-events:none">'
+      + '<defs><filter id="flou-phase"><feGaussianBlur stdDeviation="3"/></filter></defs>'
+      + '<g filter="url(#flou-phase)"><path d="' + d + '" fill="rgba(5,8,24,.9)"' + flip + '/></g></svg>');
+  }
+  // Étoiles : générées une fois par taille d'écran, seule leur opacité varie
+  function dessinerEtoiles(svg, W, H, vis) {
+    var cle = W + 'x' + Math.round(H / 120) + (MOBILE ? 'm' : ''), ge;
+    if (svg.getAttribute('data-cle') !== cle) {
+      svg.setAttribute('data-cle', cle);
+      svg.setAttribute('width', W);
+      svg.setAttribute('height', H);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var r = gen(42), nb = MOBILE ? 70 : 150, g = ['', '', ''], k, x, y, ray, op, t, s;
+      for (k = 0; k < nb; k++) {
+        x = r() * W; y = r() * H * 0.72; t = r();
+        ray = t > 0.94 ? 1.5 + r() * 0.7 : 0.4 + r() * 0.8;
+        op = 0.35 + r() * 0.6;
+        s = '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + ray.toFixed(2) + '" fill="#fff" opacity="' + op.toFixed(2) + '"/>';
+        if (t > 0.94) s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (ray * 3).toFixed(2) + '" fill="#cfe0ff" opacity=".12"/>';
+        g[Math.floor(r() * 3)] += s;
+      }
+      svg.innerHTML = '<g id="etoiles" style="opacity:0;transition:opacity 2s"><g class="sc sc1">' + g[0] + '</g><g class="sc sc2">' + g[1] + '</g><g class="sc sc3">' + g[2] + '</g></g>';
+    }
+    ge = svg.querySelector('#etoiles');
+    if (ge) setTimeout(function () { ge.style.opacity = vis.toFixed(2); }, 50);
+  }
+  // Nuages : amas d'ellipses déformées par feTurbulence puis floutées
+  var COUCHES = [
+    { top: 5,  op: .55, taille: [170, 300], dur: 420, graine: 5,  echelle: 60,  flou: 9 },
+    { top: 15, op: .75, taille: [240, 400], dur: 300, graine: 17, echelle: 80,  flou: 11 },
+    { top: 25, op: .9,  taille: [320, 540], dur: 210, graine: 29, echelle: 100, flou: 14 }
+  ];
+  function filtre(id, seed, echelle, flou) {
+    return '<filter id="' + id + '" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">'
+      + '<feTurbulence type="fractalNoise" baseFrequency="0.007 0.014" numOctaves="' + (MOBILE ? 2 : 4) + '" seed="' + seed + '" result="b"/>'
+      + '<feDisplacementMap in="SourceGraphic" in2="b" scale="' + echelle + '" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+      + '<feGaussianBlur in="d" stdDeviation="' + flou + '"/></filter>';
+  }
+  function amas(cx, cy, w, r) {
+    var o = '', lu = '', k, nb = 3 + Math.floor(r() * 3), ex, ey, rx, ry;
+    for (k = 0; k < nb; k++) {
+      rx = w * (0.22 + r() * 0.2); ry = rx * (0.45 + r() * 0.2);
+      ex = cx + (r() - 0.5) * w * 0.8; ey = cy - r() * w * 0.12;
+      o += '<ellipse cx="' + ex.toFixed(0) + '" cy="' + (ey + ry * 0.45).toFixed(0) + '" rx="' + rx.toFixed(0) + '" ry="' + ry.toFixed(0) + '"/>';
+      lu += '<ellipse cx="' + ex.toFixed(0) + '" cy="' + (ey - ry * 0.1).toFixed(0) + '" rx="' + (rx * 0.92).toFixed(0) + '" ry="' + (ry * 0.85).toFixed(0) + '"/>';
+    }
+    return [o, lu];
+  }
+  function dessinerNuages(W, H, nu) {
+    var box = $('nuages');
+    if (!box) return;
+    var seuil = nu < 15 ? 0 : Math.ceil(nu / 12);
+    var cle = W + 'x' + Math.round(H / 120) + ':' + seuil + (MOBILE ? 'm' : '');
+    if (box.getAttribute('data-cle') === cle) return;
+    box.setAttribute('data-cle', cle);
+    if (!seuil) { box.innerHTML = ''; return; }
+    var couches = COUCHES.slice(MOBILE ? 1 : 0), html = '';
+    var LW = Math.round(W * 1.4), LH = Math.round(H * 0.42), k = Math.max(0.55, Math.min(1, W / 1400));
+    var total = Math.round(nu / 100 * (MOBILE ? 7 : 12)) + 1;
+    couches.forEach(function (C, idx) {
+      var r = gen(C.graine + seuil), nb = Math.max(1, Math.round(total / couches.length)), o = '', lu = '', q, w, cx, cy, A;
+      for (q = 0; q < nb; q++) {
+        w = (C.taille[0] + r() * (C.taille[1] - C.taille[0])) * k;
+        cx = w * 0.6 + r() * Math.max(10, LW - w * 1.2);
+        cy = LH * 0.3 + r() * LH * 0.4;
+        A = amas(cx, cy, w, r);
+        o += A[0]; lu += A[1];
+      }
+      html += '<div class="couche-nuages" style="top:' + C.top + '%;opacity:' + C.op + ';animation-duration:' + C.dur + 's' + (idx % 2 ? ';animation-direction:alternate-reverse' : '') + '">'
+        + '<svg width="' + LW + '" height="' + LH + '" viewBox="0 0 ' + LW + ' ' + LH + '"><defs>' + filtre('nf' + idx, C.graine, C.echelle, C.flou) + '</defs>'
+        + '<g filter="url(#nf' + idx + ')"><g class="nu-o">' + o + '</g><g class="nu-l">' + lu + '</g></g></svg></div>';
+    });
+    box.innerHTML = html;
+  }
+  function couleursNuages(el, E) {
+    var box = $('nuages');
+    if (!box) return;
+    var c = interp(P_NUAGES, el);
+    function fin(col) { return rgb(griser(col, E.gris).map(function (v) { return v * (1 - 0.3 * E.gris); })); }
+    box.style.setProperty('--nu-haut', fin(c[0]));
+    box.style.setProperty('--nu-bas', fin(c[1]));
+    box.style.opacity = Math.min(1, 0.5 + E.nu / 100 * 0.6).toFixed(2);
+  }
+  // Collines : trois crêtes, formes tracées une seule fois, seules les couleurs changent
+  function crete(base, amp, graine, f) {
+    var r = gen(graine), N = 120, p1 = r() * 6.283, p2 = r() * 6.283, p3 = r() * 6.283, d = 'M0,300', k, t, y;
+    for (k = 0; k <= N; k++) {
+      t = k / N;
+      y = base - amp * (0.55 * Math.sin(t * f * 6.283 + p1) + 0.3 * Math.sin(t * f * 2.3 * 6.283 + p2) + 0.15 * Math.sin(t * f * 5.1 * 6.283 + p3)) - amp * 0.1 * r();
+      d += ' L' + (t * 1000).toFixed(1) + ',' + y.toFixed(1);
+    }
+    return d + ' L1000,300 Z';
+  }
+  function dessinerCollines() {
+    var sv = $('collines');
+    if (!sv || sv.getAttribute('data-ok')) return;
+    sv.setAttribute('data-ok', '1');
+    sv.innerHTML = '<path class="c1" d="' + crete(160, 34, 11, 1.1) + '"/><path class="c2" d="' + crete(205, 38, 23, 1.7) + '"/><path class="c3" d="' + crete(250, 30, 37, 2.5) + '"/>';
+  }
+  function couleursCollines(bas) {
+    var s = $('collines');
+    if (!s) return;
+    [['--col1', 0.86], ['--col2', 0.6], ['--col3', 0.36]].forEach(function (x) {
+      s.style.setProperty(x[0], rgb(bas.map(function (v) { return v * x[1]; })));
+    });
+  }
+  function placerAstre() {
+    var M = METEO, a = $('astre'), svg = $('ciel-svg');
+    if (!M || !a || !svg || document.hidden) return;
+    var j = M.j, jour = M.c.is_day === 1, deb, fin;
+    function ms(s) { return new Date(s).getTime(); }
+    var now = Date.now();
+    if (jour) { deb = ms(j.sunrise[1]); fin = ms(j.sunset[1]); }
+    else if (now >= ms(j.sunset[1])) { deb = ms(j.sunset[1]); fin = ms(j.sunrise[2]); }
+    else { deb = ms(j.sunset[0]); fin = ms(j.sunrise[1]); }
+    var p = Math.max(0, Math.min(1, (now - deb) / (fin - deb)));
+    var W = window.innerWidth, H = window.innerHeight;
+    a.className = jour ? 'soleil' : 'lune';
+    var rad = Math.PI / 180, lat = POS ? POS.lat : 50.5;
+    var doy = Math.floor((now - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+    var dec = 23.44 * Math.sin(2 * Math.PI * (doy - 81) / 365) * rad;
+    var midi = (ms(j.sunrise[1]) + ms(j.sunset[1])) / 2;
+    var ha = ((now - midi) / 86400000) * 2 * Math.PI;
+    var elev = Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(ha)) / rad;
+    var E = meteoCiel(M);
+    var bas = couleursCiel(elev, E, ha > 0);
+    ombreLune(a, jour);
+    couleursSoleil(a, elev);
+    couleursNuages(elev, E);
+    couleursCollines(bas);
+    a.style.opacity = Math.max(0.3, 1 - E.nu / 100 * 0.6 - (E.brume ? 0.35 : 0)).toFixed(2);
+    a.style.left = (p * (W - 80)) + 'px';
+    var menuH = 80;
+    a.style.top = (menuH + H * 0.08 + (H * 0.35) * (1 - Math.sin(p * Math.PI))) + 'px';
+    var vis = Math.max(0, Math.min(1, (-elev - 4) / 10)) * (1 - E.nu / 100 * 0.9) * (1 - 0.55 * lune(new Date()).ill / 100) * (E.brume ? 0.2 : 1);
+    dessinerEtoiles(svg, W, H, vis);
+    dessinerNuages(W, H, E.nu);
+    dessinerCollines();
+  }
+  // ── Détails : vent, pluie, UV, pression, lune ──
+  function dessinerDetails() {
+    var M = METEO, zone = $('petites');
+    if (!M || !zone) return;
+    var hh = M.hh, i = M.i, idx = [], k;
+    for (k = i; k < Math.min(i + 24, hh.time.length); k++) idx.push(k);
+    function col(nom) { return idx.map(function (q) { return hh[nom][q]; }); }
+    function maxi(a) { return Math.max.apply(null, a.map(function (v) { return v || 0; })); }
+    var et = idx.map(function (q) { return hh.time[q].slice(11, 13); });
+    var vent = col('wind_speed_10m'), raf = col('wind_gusts_10m'), pluie = col('precipitation'), uv = col('uv_index'), risque = col('precipitation_probability');
+    var tot = 0, prochaine = -1;
+    pluie.forEach(function (v, q) { tot += v || 0; if (prochaine < 0 && (v || 0) >= 0.1) prochaine = q; });
+    var pic = maxi(uv), hpic = uv.indexOf(pic);
+    var niveauUV = pic < 3 ? 'faible' : pic < 6 ? 'modéré' : pic < 8 ? 'élevé' : pic < 11 ? 'très élevé' : 'extrême';
+    var lu = lune(new Date()), c = M.c;
+    var d3 = i >= 3 ? hh.pressure_msl[i] - hh.pressure_msl[i - 3] : null;
+    var d6 = i >= 6 ? hh.pressure_msl[i] - hh.pressure_msl[i - 6] : null;
+    var t3 = tendance(d3), t6 = tendance(d6);
+    zone.innerHTML =
+      '<div class="panneau"><h3>Vent · 24 h</h3>' + barres(vent, et, Math.max(10, maxi(raf)))
+      + l('Maintenant', n(vent[0]) + ' km/h ' + boussole(hh.wind_direction_10m[i]))
+      + l('Rafale max', n(maxi(raf)) + ' km/h') + '</div>'
+      + '<div class="panneau"><h3>Pluie · 24 h</h3>' + barres(pluie, et, Math.max(1, maxi(pluie)))
+      + l('Total', n(tot, 1) + ' mm')
+      + l('Prochaine pluie', prochaine < 0 ? 'aucune sur 24 h' : (prochaine === 0 ? 'en cours' : 'dans ' + prochaine + ' h'))
+      + l('Risque max', n(maxi(risque)) + ' %') + '</div>'
+      + '<div class="panneau"><h3>UV · 24 h</h3>' + barres(uv, et, Math.max(8, pic))
+      + l('Pic', pic > 0 ? n(pic, 1) + ' à ' + et[hpic] + ' h' : 'nul')
+      + l('Niveau', pic > 0 ? niveauUV : 'nul') + '</div>'
+      + '<div class="panneau"><h3>Pression</h3><div class="gros">' + n(c.pressure_msl) + '<small>hPa</small></div>'
+      + '<div class="sous"><span class="' + t3[1] + '">' + t3[0] + '</span></div>'
+      + l('Tendance 3 h', signe(d3) + ' hPa', t3[1]) + l('Tendance 6 h', signe(d6) + ' hPa', t6[1])
+      + l('Visibilité', hh.visibility[i] !== null ? n(hh.visibility[i] / 1000, 1) + ' km' : '–') + '</div>'
+      + '<div class="panneau"><h3>Lune</h3><div class="gros">' + lu.icone + ' ' + lu.ill + '<small>% éclairée</small></div>'
+      + '<div class="sous">' + lu.nom + '</div>'
+      + l('Âge', n(lu.age, 1) + ' j sur 29,5')
+      + l('Pleine lune', lu.pleine) + l('Nouvelle lune', lu.nouvelle) + '</div>';
+  }
+  // ── Pêche : bandeau + détail ──
+  function dessinerPeche() {
+    var M = METEO, zone = $('peche-graph'), hero = $('hero-peche');
+    if (!M || !hero) return;
+    var hh = M.hh, i = M.i, k, sc = [], et = [], vals, rep, suite, dt, tend, mx, mn, a, b, fen, bande;
+    for (k = i; k < Math.min(i + 24, hh.time.length); k++) {
+      sc.push(evaluerPeche(groupePeche, ctxHeure(M, k)));
+      et.push(hh.time[k].slice(11, 13));
+    }
+    vals = sc.map(function (r) { return r.score; });
+    rep = sc[0];
+    suite = vals.length > 3 ? (vals[1] + vals[2] + vals[3]) / 3 : vals[0];
+    dt = suite - vals[0];
+    tend = dt >= 5 ? '↗ en amélioration' : dt <= -5 ? '↘ en baisse' : '→ stable';
+    mx = Math.max.apply(null, vals); mn = Math.min.apply(null, vals);
+    a = vals.indexOf(mx); b = a;
+    while (a > 0 && vals[a - 1] >= mx - 5) a--;
+    while (b < vals.length - 1 && vals[b + 1] >= mx - 5) b++;
+    fen = (mx - mn < 10) ? 'Conditions stables sur 24 h' : 'Meilleure fenêtre : ' + hhmm(Number(et[a])) + ' – ' + hhmm((Number(et[b]) + 1) % 24) + ' · ' + mx + '/100';
+    hero.innerHTML = '<h3>Pêche · maintenant</h3>'
+      + '<div class="groupes">' + Object.keys(GROUPES).map(function (g) {
+          return '<button type="button" data-g="' + g + '" aria-pressed="' + (g === groupePeche) + '">' + GROUPES[g] + '</button>';
+        }).join('') + '</div>'
+      + '<div class="verdict" style="--c:' + couleur(rep.score) + '"><div class="v-txt"><span class="v-lib">' + libelle(rep.score) + '</span><span class="v-tend">' + tend + '</span></div>'
+      + '<span class="score">' + rep.score + '<small>/100</small></span></div>'
+      + '<div class="jauge"><span style="left:' + rep.score + '%"></span></div>'
+      + '<div class="fenetre">' + fen + '</div>'
+      + '<div class="sous">Indice maison</div>';
+    bande = '<div class="bande">' + vals.map(function (v, q) {
+        return '<span' + ((mx - mn >= 10 && q >= a && q <= b) ? ' class="top"' : '') + ' style="background:' + couleur(v) + '" title="' + et[q] + ' h · ' + v + '/100"></span>';
+      }).join('') + '</div><div class="bande-et">' + et.map(function (e, q) { return '<span>' + (q % 3 === 0 ? e : '') + '</span>'; }).join('') + '</div>';
+    var html = '';
+    rep.raisons.forEach(function (c) {
+      var p = Math.round(c[1]);
+      html += '<div class="l"><span>' + esc(c[0]) + '</span><span' + (c[2] ? '' : ' class="' + (p > 0 ? 'hausse' : 'baisse') + '"') + '>' + (c[2] ? '' : (p > 0 ? '+' : '') + n(p)) + '</span></div>';
+    });
+    html += '<details><summary>Sources et limites</summary><p>Ce score est un indice maison de conditions favorables, pas une prédiction de prises ni une mesure scientifique. Il part de 50 (neutre) et ajoute ou retire des points de façon progressive, sans seuil brutal : chaque ligne ci-dessus indique son effet. Les conditions sont lissées sur ±2 h et le score est arrondi de 5 en 5, pour qu\'il ne saute pas à chaque mise à jour. Les poids sont des choix arbitraires : seuls des écarts nets (par exemple 80 contre 50) ont un sens. Température de l\'eau : estimée, pas mesurée, à partir de la moyenne de l\'air des 7 derniers jours (l\'eau réagit lentement) ; plage idéale retenue : carnassiers 10–20 °, carpes 14–26 °, blancs 8–20 °, autres 10–22 °. Carnassiers : faible lumière (aube, crépuscule, ciel couvert) et vent modéré favorables (étude Shaw et al. 2021, PLOS ONE, doré et maskinongé, un lac du Wisconsin, et article de Carnassiers.com) ; la nuit, pas de données sur la lumière. Carpes : température, avec un bonus la nuit (études de laboratoire, captures en compétition). Blancs et autres : peu de données, donc température et vent fort seulement, et un score plafonné plus bas. Pour tous : orage, pluie marquée, rafales fortes et coup de froid (baisse de l\'air d\'au moins 3 ° sur 48 h) pénalisent. La pression et la lune n\'entrent pas dans le score : aucun effet démontré n\'a été retenu. Dans les 7 jours, chaque jour affiche la moyenne de ses 6 meilleures heures.</p></details>';
+    if (zone) zone.innerHTML = '<div class="sous">Score heure par heure · ' + GROUPES[groupePeche] + '</div>' + bande;
+    hero.insertAdjacentHTML('beforeend', html);
+    Array.prototype.forEach.call(document.querySelectorAll('.pj'), function (el) {
+      var s = scoreJour(M, M.j.time[Number(el.getAttribute('data-m'))]);
+      if (s === null) { el.textContent = '–'; return; }
+      el.innerHTML = '<span class="pt" style="background:' + couleur(s) + '"></span>' + s;
+      el.title = libelle(s) + ' (' + s + '/100) · moyenne des meilleures heures';
+    });
+  }
+    window.dessinerPecheGraph = dessinerPeche;
+  document.addEventListener('b88-groupe-chip', function (e) {
+    if (!GROUPES[e.detail]) return;
+    groupePeche = e.detail;
+    try { localStorage.setItem('groupePeche', groupePeche); } catch (er) {}
+    dessinerPeche();
+  });
+  // ── Points d'eau (carte / liste) ──
+  var POS = null, tous = [], PAGE = 20, affiches = PAGE;
+  var carte = null, couche = null, ongletActif = 'meteo', chargeOk = false;
+  function sansNom(p) { return !p.nom || p.nom === 'Sans nom'; }
+  function libelleType(t) { return t === 'peche' ? '🎣 Pêche' : '💧 Plan d\'eau'; }
+  function normType(t) { return (t === 'peche' || String(t).indexOf('Pêche') >= 0) ? 'peche' : 'plan_eau'; }
+  function lienGM(p) { return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng; }
+
+  function filtrer() {
+    var masquer = $('f-nom').checked, type = $('f-type').value, src = $('f-src').value;
+    var dist = Number($('f-dist').value), q = $('f-q').value.trim().toLowerCase();
+    return tous.filter(function (p) {
+      if (masquer && sansNom(p)) return false;
+      if (type && p.type !== type) return false;
+      if (src && p.src !== src) return false;
+      if (dist && p.km > dist) return false;
+      if (q && (p.nom || '').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function dessinerListe(tab) {
+    var html = '<div class="liste">';
+    tab.slice(0, affiches).forEach(function (p) {
+      html += '<a class="poi" href="' + lienGM(p) + '" target="_blank" rel="noopener">'
+        + '<div><div class="nom">' + esc(sansNom(p) ? 'Sans nom' : p.nom) + '</div>'
+        + '<div class="type">' + libelleType(p.type) + (p.src === 'manuel' ? ' · ⭐ manuel' : '') + '</div></div>'
+        + '<div class="km">' + n(p.km, 1) + ' km</div></a>';
+    });
+    html += '</div>';
+    if (tab.length > affiches) html += '<button class="plus" id="plus" type="button">Afficher plus (' + (tab.length - affiches) + ')</button>';
+    $('liste-lacs').innerHTML = tab.length ? html : '<div class="etat">Aucun point avec ces filtres.</div>';
+    var b = $('plus');
+    if (b) b.addEventListener('click', function () { affiches += PAGE; dessinerListe(tab); });
+  }
+  function dessinerCarte(tab, recentrer) {
+    if (!carte) return;
+    couche.clearLayers();
+    tab.forEach(function (p) {
+      var coul = p.type === 'peche' ? '#e0813a' : '#3b8fd9';
+      var m = L.circleMarker([p.lat, p.lng], { radius: 7, weight: 2, fillOpacity: 0.85, color: coul, fillColor: coul });
+      m.bindPopup('<div class="pop"><div class="nom">' + esc(sansNom(p) ? 'Sans nom' : p.nom) + '</div>'
+        + '<div class="info">' + libelleType(p.type) + ' · ' + n(p.km, 1) + ' km</div>'
+        + '<a class="gm" href="' + lienGM(p) + '" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div>');
+      couche.addLayer(m);
+    });
+    if (recentrer && POS) {
+      var d = Number($('f-dist').value);
+      carte.setView([POS.lat, POS.lng], !d ? 9 : d <= 10 ? 12 : d <= 25 ? 10 : d <= 50 ? 9 : d <= 100 ? 8 : 7);
+    }
+  }
+  function initCarte() {
+    if (carte || !POS) return;
+    carte = L.map('carte').setView([POS.lat, POS.lng], 9);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(carte);
+    couche = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 50 });
+    carte.addLayer(couche);
+    L.circleMarker([POS.lat, POS.lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#d33', fillOpacity: 1 }).addTo(carte).bindTooltip('Toi');
+  }
+  function majVues(recentrer) {
+    if (!chargeOk) return;
+    var tab = filtrer();
+    $('compte').textContent = tab.length + ' point' + (tab.length > 1 ? 's' : '');
+    if (ongletActif === 'liste') dessinerListe(tab);
+    if (ongletActif === 'carte') { initCarte(); carte.invalidateSize(); dessinerCarte(tab, recentrer); }
+  }
+  function ouvrir(nom) {
+    ongletActif = nom;
+    Array.prototype.forEach.call(document.querySelectorAll('.onglets button'), function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === nom ? 'true' : 'false');
+    });
+    $('tab-meteo').hidden = nom !== 'meteo';
+    $('tab-carte').hidden = nom !== 'carte';
+    $('tab-liste').hidden = nom !== 'liste';
+    $('bloc-filtres').hidden = nom === 'meteo';
+    if (nom === 'meteo') majFrise();
+    affiches = PAGE;
+    majVues(nom === 'carte' && !carte);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.onglets button'), function (b) {
+    b.addEventListener('click', function () { ouvrir(b.getAttribute('data-tab')); });
+  });
+  ['f-nom', 'f-type', 'f-src'].forEach(function (id) {
+    $(id).addEventListener('change', function () { affiches = PAGE; majVues(false); });
+  });
+  $('f-dist').addEventListener('change', function () { affiches = PAGE; majVues(true); });
+  $('f-q').addEventListener('input', function () { affiches = PAGE; majVues(false); });
+
+  function chargerLacs() {
+    fetch('lacs.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('lacs.json : HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        tous = (d.lacs || []).map(function (r) {
+          return { id: r[0], nom: r[1], type: normType(r[2]), src: r[5] || 'auto', lat: r[3], lng: r[4], km: distKm(POS.lat, POS.lng, r[3], r[4]) };
+        }).sort(function (a, b) { return a.km - b.km; });
+        var maj = d.maj ? new Date(d.maj).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+        $('maj-lacs').textContent = maj ? 'Liste mise à jour le ' + maj : '';
+        chargeOk = true;
+        majVues(ongletActif === 'carte' && !carte);
+      })
+      .catch(function (e) { $('compte').textContent = 'Liste des étangs indisponible (' + e.message + ').'; });
+  }
+  // ── Météo ──
+  var DERNIERE = 0;
+  // ── Frise 24 h ──
+  function frise24(hh, i) {
+    var s = '', a, risque, raf, mm, nulle, minuit, nuages;
+    for (a = i; a < Math.min(i + 25, hh.time.length); a++) {
+      risque = hh.precipitation_probability[a]; raf = hh.wind_gusts_10m[a]; mm = hh.precipitation[a]; nuages = hh.cloud_cover[a];
+      nulle = !mm && (risque || 0) < 20;
+      minuit = hh.time[a].slice(11, 13) === '00';
+      s += '<div class="heure' + (a === i ? ' now' : '') + (hh.is_day[a] === 0 ? ' nuit' : '') + (minuit ? ' minuit' : '') + '">'
+        + '<div class="rep">' + (minuit ? new Date(hh.time[a].slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) : '') + '</div>'
+        + '<div class="t">' + h(hh.time[a]) + '</div>'
+        + '<div class="temp">' + n(hh.temperature_2m[a]) + '°</div>'
+        + '<div class="m' + (nulle ? ' zero' : '') + '"><span class="v' + (risque >= 50 ? ' alerte' : '') + '">💧 ' + n(mm, 1) + ' mm</span><span class="d">risque ' + n(risque) + ' %</span></div>'
+        + '<div class="m"><span class="v">💨 ' + n(hh.wind_speed_10m[a]) + ' ' + boussole(hh.wind_direction_10m[a]) + '</span><span class="d' + (raf >= 50 ? ' alerte' : '') + '">raf. ' + n(raf) + '</span></div>'
+        + '<div class="m' + (nuages <= 5 ? ' zero' : '') + '"><span class="v">☁️ ' + n(nuages) + ' %</span></div>'
+        + '</div>';
+    }
+    return s;
+  }
+  function majFrise() {
+    var z = $('heures'), f = $('frise');
+    if (!z || !f) return;
+    var max = z.scrollWidth - z.clientWidth, x = z.scrollLeft, g = x > 4, d = x < max - 4;
+    z.style.setProperty('--fg', g ? '56px' : '0px');
+    z.style.setProperty('--fd', d ? '56px' : '0px');
+    f.querySelector('.frise-fl.g').classList.toggle('on', g);
+    f.querySelector('.frise-fl.d').classList.toggle('on', d);
+  }
+  var meteoEl = $('meteo'), glisse = null;
+  meteoEl.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'heures') majFrise(); }, true);
+  window.addEventListener('resize', majFrise);
+  meteoEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.frise-fl') : null, z = $('heures');
+    if (!b || !z) return;
+    z.scrollBy({ left: (b.classList.contains('g') ? -1 : 1) * Math.round(z.clientWidth * 0.7), behavior: 'smooth' });
+  });
+  meteoEl.addEventListener('wheel', function (e) {
+    var z = e.target.closest ? e.target.closest('#heures') : null;
+    if (!z || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    var max = z.scrollWidth - z.clientWidth;
+    if ((e.deltaY < 0 && z.scrollLeft <= 0) || (e.deltaY > 0 && z.scrollLeft >= max - 1)) return;
+    e.preventDefault();
+    z.scrollLeft += e.deltaY;
+  }, { passive: false });
+  meteoEl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    var z = e.target.closest ? e.target.closest('#heures') : null;
+    if (z) glisse = { z: z, x: e.clientX, g: z.scrollLeft, bouge: false };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!glisse) return;
+    var dx = e.clientX - glisse.x;
+    if (!glisse.bouge && Math.abs(dx) < 4) return;
+    glisse.bouge = true;
+    glisse.z.classList.add('glisse');
+    glisse.z.scrollLeft = glisse.g - dx;
+  });
+  window.addEventListener('pointerup', function () {
+    if (glisse) glisse.z.classList.remove('glisse');
+    glisse = null;
+  });
+  function majSilencieux(c, hh, j, i) {
+    var t = $('meteo').querySelector('.hero-meteo');
+    if (t) {
+      t.querySelector('.panneau h3').textContent = 'Maintenant · ' + h(c.time);
+      t.querySelector('.temp').textContent = n(c.temperature_2m, 1) + '°';
+      t.querySelector('.ciel').textContent = ciel(c.weather_code, c.is_day) + ' · ressenti ' + n(c.apparent_temperature, 1) + '°';
+      var chips = t.querySelectorAll('.chip b');
+      if (chips[0]) chips[0].textContent = n(c.wind_speed_10m) + ' km/h ' + boussole(c.wind_direction_10m);
+      if (chips[1]) chips[1].textContent = n(c.wind_gusts_10m);
+      if (chips[2]) chips[2].textContent = n(c.precipitation, 1) + ' mm';
+      if (chips[3]) chips[3].textContent = n(c.cloud_cover) + ' %';
+      if (chips[4]) chips[4].textContent = n(c.relative_humidity_2m) + ' %';
+      if (chips[5]) chips[5].textContent = h(j.sunrise[1]) + ' → ' + h(j.sunset[1]);
+    }
+    var z = $('heures');
+    if (z) { var x = z.scrollLeft; z.innerHTML = frise24(hh, i); z.scrollLeft = x; majFrise(); }
+    dessinerDetails();
+    dessinerPeche();
+  }
+  function chargerMeteo(lat, lng, silencieux) {
+    var app = $('meteo');
+    if (!silencieux) app.innerHTML = '<div class="etat">Chargement météo…</div>';
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng
+      + '&current=is_day,temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
+      + '&hourly=is_day,weather_code,uv_index,temperature_2m,precipitation_probability,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset,uv_index_max,sunshine_duration,daylight_duration'
+      + '&past_days=1&forecast_days=7&timezone=auto';
+    fetch(url)
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { return HIST_P.then(function () { return d; }); })
+      .then(function (d) {
+        var c = d.current, hh = d.hourly, j = d.daily, i = 0, k;
+        for (k = 0; k < hh.time.length; k++) { if (hh.time[k].slice(0, 13) === c.time.slice(0, 13)) { i = k; break; } }
+        METEO = { c: c, hh: hh, j: j, i: i };
+        DERNIERE = Date.now();
+        appliquerFond(c.weather_code);
+        placerAstre();
+        dessinerDetails();
+        dessinerPeche();
+        if (silencieux) {
+        majSilencieux(c, hh, j, i);
+        return;
+        }
+        var html = '';
+    // 1. Bandeau « Maintenant » (j[1] = aujourd'hui, la requête inclut past_days=1)
+          html += '<section class="haut">'
+          + '<div class="carte-bloc hero-meteo"><div class="panneau" style="border:0;padding:0;background:none"><h3>Maintenant · ' + h(c.time) + '</h3></div>'
+          + '<div class="temp">' + n(c.temperature_2m, 1) + '°</div>'
+          + '<div class="ciel">' + ciel(c.weather_code, c.is_day) + ' · ressenti ' + n(c.apparent_temperature, 1) + '°</div>'
+          + '<div class="chips">'
+          + '<span class="chip">Vent <b>' + n(c.wind_speed_10m) + ' km/h ' + boussole(c.wind_direction_10m) + '</b></span>'
+          + '<span class="chip">Rafales <b>' + n(c.wind_gusts_10m) + '</b></span>'
+          + '<span class="chip">Pluie <b>' + n(c.precipitation, 1) + ' mm</b></span>'
+          + '<span class="chip">Nuages <b>' + n(c.cloud_cover) + ' %</b></span>'
+          + '<span class="chip">Humidité <b>' + n(c.relative_humidity_2m) + ' %</b></span>'
+          + '<span class="chip">Soleil <b>' + h(j.sunrise[1]) + ' → ' + h(j.sunset[1]) + '</b></span>'
+          + '</div></div>'
+          + '<div class="carte-bloc panneau" id="hero-peche"></div>'
+          + '<div class="petites" id="petites"></div></section>';
+    // 2. Prochaines 24 h
+        html += '<div id="slot-poissons"></div>';
+        html += '<section><h2 class="bloc">Prochaines 24 h</h2><div class="frise" id="frise">'
+          + '<button type="button" class="frise-fl g" aria-label="Heures précédentes">‹</button>'
+          + '<div class="heures" id="heures">' + frise24(hh, i) + '</div>'
+          + '<button type="button" class="frise-fl d" aria-label="Heures suivantes">›</button>'
+          + '</div></section>';
+        // 4. 7 jours
+        html += '<section><h2 class="bloc">7 jours</h2><div class="jours">';
+        for (var m = 1; m < j.time.length; m++) {
+          var rj = j.precipitation_probability_max[m], gj = j.wind_gusts_10m_max[m];
+          html += '<div class="jour">'
+            + '<div class="nom">' + jourFr(j.time[m]) + '</div>'
+            + '<div class="ciel">' + (CODES[j.weather_code[m]] || '–') + '</div>'
+            + '<div class="minmax">' + n(j.temperature_2m_min[m]) + '° <small>/</small> ' + n(j.temperature_2m_max[m]) + '°</div>'
+            + l('Pluie', n(j.precipitation_sum[m], 1) + ' mm · ' + n(rj) + '%', rj >= 50 ? 'alerte' : '')
+            + l('Vent', n(j.wind_speed_10m_max[m]) + ' km/h')
+            + l('Rafales', n(gj) + ' km/h', gj >= 50 ? 'alerte' : '')
+            + l('Soleil', n(heures(j.sunshine_duration[m]), 1) + ' h')
+            + l('UV', n(j.uv_index_max[m], 1))
+            + '<div class="l"><span>Pêche</span><span class="pj" data-m="' + m + '"></span></div>'
+            + '</div>';
+        }
+        html += '</div></section>';
+        // « À pêcher en [mois] » est rangée dans #meteo : on la remet dehors avant de reconstruire
+        var pm = $('poissons-mois'), defil = [];
+        if (pm && app.contains(pm)) $('tab-meteo').appendChild(pm);
+        Array.prototype.forEach.call(app.querySelectorAll('.heures, .jours'), function (el) { defil.push(el.scrollLeft); });
+        app.innerHTML = html;
+        Array.prototype.forEach.call(app.querySelectorAll('.heures, .jours'), function (el, q) { el.scrollLeft = defil[q] || 0; });
+                var slot = $('slot-poissons');
+        if (slot && pm) slot.appendChild(pm);
+        majFrise();
+        dessinerDetails();
+        dessinerPeche();
+      })
+      .catch(function (e) { if (!silencieux) { app.innerHTML = ''; erreur('Météo indisponible : ' + e.message); } });
+  }
+  // Choix du groupe (délégué : le bandeau est redessiné à chaque clic)
+  $('meteo').addEventListener('click', 
+  function (e) {
+    var b = e.target.closest ? e.target.closest('.groupes button') : null;
+    if (!b) return;
+    groupePeche = b.getAttribute('data-g');
+    try { localStorage.setItem('groupePeche', groupePeche); } catch (er) {}
+  dessinerPeche();
+    document.dispatchEvent(new CustomEvent('b88-groupe-hero', { detail: groupePeche }));
+  });
+  function demarrer(lat, lng) {
+    POS = { lat: lat, lng: lng };
+    var pos = $('pos');
+    pos.textContent = lat.toFixed(4) + ', ' + lng.toFixed(4);
+    pos.className = 'pos';
+    chargerHistorique(lat, lng);
+    chargerMeteo(lat, lng);
+    chargerLacs();
+    window.addEventListener('resize', placerAstre);
+    setInterval(placerAstre, 30000);
+    setInterval(function () {
+      if (document.hidden) return;
+      if (HIST && Date.now() - HIST.t > 6 * 3600 * 1000) chargerHistorique(POS.lat, POS.lng);
+      chargerMeteo(POS.lat, POS.lng, true);
+    }, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', function () {
+      document.body.classList.toggle('pause', document.hidden);
+    if (document.hidden) return;
+    if (Date.now() - DERNIERE > 2 * 60 * 1000) chargerMeteo(POS.lat, POS.lng, true);
+    else placerAstre();
+    });
+  }
+  B88.geo($('consentement-gps'), function (p) {
+    if (!p) {
+      $('pos').textContent = 'Position par défaut : Namur';
+      $('pos').className = 'pos warn';
+      demarrer(50.4669, 4.8674);
+      return;
+    }
+
+    demarrer(p.lat, p.lon);
+
+    if (p.accuracy > 5000) {
+      var b = $('pos');
+      b.textContent += ' · ±' + Math.round(p.accuracy / 1000) + ' km';
+      b.className = 'pos warn';
+    }
+  });
+})();
+</script>
+<script>
+// ── À pêcher en [mois] ──
+// Photos : ajoute dans peche/photos/ un fichier nommé comme l'espèce en minuscules sans accents
+// (ex. brochet.jpg, carpe-commune.jpg). Sans photo, une icône 🐟 s'affiche.
+(function () {
+  var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  var MOIS_C = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+var MILIEUX = { douce: 'Eau douce', mer: 'Mer' };
+var SOUS_GROUPES = {
+  douce: { tous: 'Tous', carnassiers: 'Carnassiers', carpes: 'Carpes', blancs: 'Blancs', autres: 'Autres' },
+  mer: { tous: 'Tous', plats: 'Plats', 'gadidés': 'Gadidés', 'pélagiques': 'Pélagiques', 'sparidés': 'Sparidés', mer: 'Autres' }
+};
+  var GROUPES_MER = { plats: 1, 'gadidés': 1, 'pélagiques': 1, 'sparidés': 1, mer: 1 };
+  var LIEN_REGLES = 'https://environnement.wallonie.be/';
+  var sec = document.getElementById('poissons-mois');
+  var mois = new Date().getMonth(), moisNow = mois, groupe = 'tous', milieu = 'douce', choisi = null, liste = [];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
+  function slug(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function statut(r) { var m = /Statut : ([^.]*)\./.exec(r[5] || ''); return m ? m[1] : ''; }
+  function rang(r) { var s = statut(r).toLowerCase(); return s.indexOf('commune') === 0 ? 0 : (s.indexOf('indigène') === 0 ? 1 : 2); }
+  function alerte(r) { return (r[5] || '').indexOf('Vérifier impérativement') >= 0; }
+  function photo(r) {
+    return '<span class="pm-photo"><img src="photos/' + slug(r[0]) + '.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain" onerror="this.parentNode.textContent=\'🐟\'"></span>';
+  }
+  function especesDuMois() {
+    return liste.filter(function (r) {
+      return r[3].charAt(mois) === '1' && (milieu === 'mer') === !!GROUPES_MER[r[2]] && (groupe === 'tous' || r[2] === groupe);
+    }).sort(function (a, b) { return rang(a) - rang(b) || a[0].localeCompare(b[0], 'fr'); });
+  }
+  function detail(r) {
+    var an = '';
+    for (var k = 0; k < 12; k++) an += '<span class="' + (r[3].charAt(k) === '1' ? 'on' : '') + (k === moisNow ? ' now' : '') + '" title="' + MOIS[k] + '">' + MOIS_C[k] + '</span>';
+    var note = (r[5] || '').replace(/^Statut : [^.]*\.\s*/, '');
+var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon le pays' : '<a href="' + LIEN_REGLES + '" target="_blank" rel="noopener">Réglementation (Wallonie)</a>';
+    if (/^https:\/\//.test(r[6] || '')) liens += ' · <a href="' + esc(r[6]) + '" target="_blank" rel="noopener">Fiche FishBase</a>';
+    return '<div class="pm-detail"><h3>' + esc(r[0]) + '</h3><div class="pm-sci">' + esc(r[1]) + '</div>'
+      + '<div class="pm-an">' + an + '</div>'
+      + '<div class="pm-ligne-info">Groupe : ' + esc(r[2]) + (statut(r) ? ' · ' + esc(statut(r)) : '') + '</div>'
+      + (note ? '<div class="pm-ligne-info">' + esc(note) + '</div>' : '')
+      + '<div class="pm-ligne-info">Fermeture légale : ' + esc(r[4] || 'à vérifier') + '</div>'
+      + (alerte(r) ? '<div class="pm-ligne-info" style="color:var(--accent)">⚠ Vérifie impérativement les interdictions de capture et de détention.</div>' : '')
+      + '<div class="pm-ligne-info">' + liens + '</div></div>';
+  }
+  function dessiner(garder) {
+    var ancienne = sec.querySelector('.pm-ligne'), scrollAvant = (garder && ancienne) ? ancienne.scrollLeft : 0;
+    var tab = especesDuMois();
+    var html = '<div class="pm-tete"><button type="button" class="pm-nav" data-act="prec" aria-label="Mois précédent">‹</button>'
+      + '<div class="pm-titre">À pêcher en ' + MOIS[mois] + ' <span class="pm-sci">· ' + tab.length + ' espèce' + (tab.length > 1 ? 's' : '') + '</span></div>'
+      + '<button type="button" class="pm-nav" data-act="suiv" aria-label="Mois suivant">›</button></div>'
+      + '<div class="pm-milieux">' + Object.keys(MILIEUX).map(function (m) {
+          return '<button type="button" class="pm-milieu" data-m="' + m + '" aria-pressed="' + (m === milieu) + '">' + MILIEUX[m] + '</button>';
+        }).join('') + '</div>'
+      + '<div class="pm-chips">' + Object.keys(SOUS_GROUPES[milieu]).map(function (g) {
+          return '<button type="button" class="pm-chip" data-g="' + g + '" aria-pressed="' + (g === groupe) + '">' + SOUS_GROUPES[milieu][g] + '</button>';
+        }).join('') + '</div>'
+      + '<div class="pm-graph" id="peche-graph"' + (milieu === 'mer' ? ' hidden' : '') + '></div>';
+    if (!tab.length) html += '<div class="etat">Aucune espèce listée ce mois-ci pour ce groupe.</div>';
+    else html += '<div class="pm-ligne">' + tab.map(function (r) {
+      var i = liste.indexOf(r), tag = alerte(r) ? '⚠ à vérifier' : statut(r);
+      return '<button type="button" class="pm-carte" data-i="' + i + '" aria-pressed="' + (choisi === i) + '">'
+        + photo(r) + '<span class="pm-nom">' + esc(r[0]) + '</span><span class="pm-sci">' + esc(r[1]) + '</span>'
+        + (tag ? '<span class="pm-tag' + (alerte(r) ? ' alerte' : '') + '">' + esc(tag) + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+    if (choisi !== null && liste[choisi]) html += detail(liste[choisi]);
+    html += '<p class="pm-avert">Saison biologique indicative, pas une autorisation de pêche. Vérifie les fermetures, tailles minimales et règles de ton cours d\'eau avant de partir.</p>';
+    sec.innerHTML = html;
+    if (window.dessinerPecheGraph) window.dessinerPecheGraph();    var nouvelle = sec.querySelector('.pm-ligne');
+    if (nouvelle) nouvelle.scrollLeft = scrollAvant;  }
+  sec.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if (b.getAttribute('data-act') === 'prec') { mois = (mois + 11) % 12; choisi = null; }
+    else if (b.getAttribute('data-act') === 'suiv') { mois = (mois + 1) % 12; choisi = null; }
+    else if (b.getAttribute('data-m')) { milieu = b.getAttribute('data-m'); groupe = 'tous'; choisi = null; }
+    else if (b.getAttribute('data-g')) {
+      groupe = b.getAttribute('data-g'); choisi = null;
+      if (milieu === 'douce' && groupe !== 'tous') document.dispatchEvent(new CustomEvent('b88-groupe-chip', { detail: groupe }));
+    }    else if (b.getAttribute('data-i') !== null) { var i = Number(b.getAttribute('data-i')); choisi = (choisi === i) ? null : i; }
+    else return;
+    dessiner(b.getAttribute('data-i') !== null);
+  });
+    document.addEventListener('b88-groupe-hero', function (e) {
+    if (milieu !== 'douce' || groupe === 'tous' || !liste.length) return;
+    groupe = e.detail; choisi = null; dessiner();
+  });
+  fetch('poissons.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { liste = d.especes || []; dessiner(); })
+    .catch(function (e) { sec.innerHTML = '<div class="etat">Liste des espèces indisponible (poissons.json : ' + esc(e.message) + ').</div>'; });
+})();
+</script>
+</body>
+</html>

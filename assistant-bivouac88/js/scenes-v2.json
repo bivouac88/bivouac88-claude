@@ -1,0 +1,1224 @@
+{
+  "version": 2,
+  "exportedAt": "2026-11-25T13:55:25.021Z",
+  "avatar": {
+    "hitbox": {
+      "width": 76,
+      "height": 257,
+      "offsetX": 3,
+      "offsetY": -126
+    }
+  },
+  "scenes": [
+    {
+      "id": 2,
+      "name": "Excited Permanente",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "test"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "load",
+        "delay": 0
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": false
+      },
+      "points": {
+        "A": {
+          "selector": "div.test-page:nth-of-type(1) > main.test-main",
+          "ax": 82.93,
+          "ay": 2.69,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 82.14,
+            "yPct": 16.03
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Excited",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 21.1112060546875,
+            "y": -217.7777099609375
+          },
+          "form": {
+            "x": -117.7777099609375,
+            "y": -81.11102294921875
+          },
+          "bubbleSide": "right"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 2133,
+          "height": 1018
+        },
+        "scrollY": 0,
+        "date": "2026-11-19T12:07:05.574Z"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Thankfull",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "test"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "avatar-click",
+        "delay": 0
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": false
+      },
+      "points": {
+        "A": {
+          "selector": "div.test-page:nth-of-type(1) > main.test-main",
+          "ax": 82.93,
+          "ay": 2.69,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "follow",
+          "fallback": {
+            "xPct": 82.29,
+            "yPct": 18.59
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Thankfull",
+          "at": "A",
+          "duration": 6,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 21.1112060546875,
+            "y": -217.7777099609375
+          },
+          "form": {
+            "x": -117.7777099609375,
+            "y": -81.11102294921875
+          },
+          "bubbleSide": "right"
+        }
+      ],
+      "end": {
+        "action": "chain",
+        "next": 2,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 2133,
+          "height": 1018
+        },
+        "scrollY": 0,
+        "date": "2026-11-19T12:07:47.318Z"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Shy Etape",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "etapes"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "load",
+        "delay": 0
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": null,
+          "ax": null,
+          "ay": null,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 94.69,
+            "yPct": 29.34
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Debout mains dos shy",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 66,
+            "height": 239,
+            "offsetX": 2,
+            "offsetY": -124
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": -24,
+            "y": -209
+          },
+          "form": {
+            "x": -18,
+            "y": -74
+          },
+          "bubbleSide": "left"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-19T23:16:50.339Z"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Chill Resume",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "load",
+        "delay": 0
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": "#map",
+          "ax": 70.14,
+          "ay": 5.46,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "follow",
+          "fallback": {
+            "xPct": 43.23,
+            "yPct": 58.78
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Male Laying Pose",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 194,
+            "height": 75,
+            "offsetX": -16,
+            "offsetY": -38
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 37,
+            "y": -65
+          },
+          "form": {
+            "x": 0,
+            "y": 0
+          },
+          "bubbleSide": "top"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 93,
+        "date": "2026-11-20T14:10:03.722Z"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Cycle Stats",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "stats"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "load",
+        "delay": 0
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": "main > section.section:nth-of-type(1) > div.progression > div.hero.revele:nth-of-type(1)",
+          "ax": 92.63,
+          "ay": 103.92,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "follow",
+          "fallback": {
+            "xPct": 54.06,
+            "yPct": 25.63
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Flying Bicycle Kick",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 301,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 142,
+            "height": 113,
+            "offsetX": -14,
+            "offsetY": -174
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": -36,
+            "y": -222
+          },
+          "form": {
+            "x": -240,
+            "y": -202
+          },
+          "bubbleSide": "top"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-19T23:23:31.691Z"
+      }
+    },
+    {
+      "id": 7,
+      "name": "Visite #1",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:1sur9"
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": "main > div:nth-of-type(6)",
+          "ax": 79.71,
+          "ay": 58.23,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 57.65,
+            "yPct": 14.29
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Happy",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 89,
+            "height": 222,
+            "offsetX": 0,
+            "offsetY": -125
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 18,
+            "y": -220
+          },
+          "form": {
+            "x": -134,
+            "y": -59
+          },
+          "bubbleSide": "right"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-20T14:15:43.538Z"
+      }
+    },
+    {
+      "id": 8,
+      "name": "Visite #2",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:2sur9"
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "B": {
+          "selector": "main > div.ligne-haut:nth-of-type(1)",
+          "ax": 70.57,
+          "ay": 344.45,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 67.39,
+            "yPct": 51.25
+          }
+        },
+        "A": {
+          "selector": "main > div.zone-carte-etapes:nth-of-type(4) > section.section-journal:nth-of-type(2) > div.journal-en-tete",
+          "ax": 22.77,
+          "ay": 246.69,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 67.39,
+            "yPct": 51.25
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Classique_Pose",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 113,
+            "height": 254,
+            "offsetX": 8,
+            "offsetY": -142
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 64,
+            "y": -169
+          },
+          "form": {
+            "x": -134,
+            "y": -59
+          },
+          "bubbleSide": "right"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-20T14:16:17.322Z"
+      }
+    },
+    {
+      "id": 9,
+      "name": "Visite #3",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:3sur9"
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": "main > div.ligne-haut:nth-of-type(1)",
+          "ax": 94.49,
+          "ay": 267.6,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 88.07,
+            "yPct": 60.3
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Pose assi regarde droite",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 325,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 78,
+            "height": 176,
+            "offsetX": 22,
+            "offsetY": -92
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": -2,
+            "y": -115
+          },
+          "form": {
+            "x": 182,
+            "y": -45
+          },
+          "bubbleSide": "left"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-20T14:15:07.562Z"
+      }
+    },
+    {
+      "id": 10,
+      "name": "Visite #4",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:4sur9"
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": "main",
+          "ax": 0.09,
+          "ay": 34.77,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 5.42,
+            "yPct": 57.36
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Pose cool",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 62,
+            "height": 236,
+            "offsetX": -4,
+            "offsetY": -123
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 12,
+            "y": -230
+          },
+          "form": {
+            "x": 10,
+            "y": -121
+          },
+          "bubbleSide": "right"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-20T14:19:30.050Z"
+      }
+    },
+    {
+      "id": 11,
+      "name": "Visite #5",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:5sur9"
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": "main > footer.pied",
+          "ax": 10.27,
+          "ay": 36.54,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 15.26,
+            "yPct": 4.25
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Sitting_Pose",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 128,
+            "height": 103,
+            "offsetX": 21,
+            "offsetY": -103
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": -9,
+            "y": -158
+          },
+          "form": {
+            "x": 30,
+            "y": -28
+          },
+          "bubbleSide": "top"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 93,
+        "date": "2026-11-20T14:23:54.706Z"
+      }
+    },
+    {
+      "id": 12,
+      "name": "Visite #7",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:7sur9"
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": "#s-km-detail",
+          "ax": 78.62,
+          "ay": 80.09,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 44.27,
+            "yPct": 70.12
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Pose chill main tete",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 50,
+            "y": 90,
+            "z": 319
+          },
+          "hitbox": {
+            "width": 190,
+            "height": 123,
+            "offsetX": 0,
+            "offsetY": -84
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 86,
+            "y": -116
+          },
+          "form": {
+            "x": -173,
+            "y": -69
+          },
+          "bubbleSide": "right"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-25T13:53:35.637Z"
+      }
+    },
+    {
+      "id": 13,
+      "name": "Visite #6",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:6sur9"
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": null,
+          "ax": null,
+          "ay": null,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 15.26,
+            "yPct": -5.89
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Sitting move legth",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 132,
+            "height": 168,
+            "offsetX": 21,
+            "offsetY": -134
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": -9,
+            "y": -158
+          },
+          "form": {
+            "x": 30,
+            "y": -28
+          },
+          "bubbleSide": "top"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-25T13:54:03.253Z"
+      }
+    },
+    {
+      "id": 14,
+      "name": "Visite #8",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:8sur9"
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": "main",
+          "ax": 42.62,
+          "ay": 25.29,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 43.07,
+            "yPct": 67.17
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Thankfull",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 70,
+            "height": 244,
+            "offsetX": 5,
+            "offsetY": -124
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 14,
+            "y": -17
+          },
+          "form": {
+            "x": 168,
+            "y": 30
+          },
+          "bubbleSide": "bottom"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-25T13:54:22.325Z"
+      }
+    },
+    {
+      "id": 15,
+      "name": "Visite #9",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:9sur9"
+      },
+      "conditions": {
+        "frequency": "session",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "B": {
+          "selector": null,
+          "ax": null,
+          "ay": null,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 93.91,
+            "yPct": 15.15
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Styling_Flip",
+          "at": "B",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 275,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 140,
+            "height": 145,
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 14,
+            "y": -17
+          },
+          "form": {
+            "x": 168,
+            "y": 30
+          },
+          "bubbleSide": "bottom"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-25T13:54:37.101Z"
+      }
+    },
+    {
+      "id": 16,
+      "name": "Visite #9 Finish",
+      "enabled": true,
+      "priority": 0,
+      "pages": [
+        "resume"
+      ],
+      "devices": [
+        "pc"
+      ],
+      "trigger": {
+        "type": "event",
+        "delay": 0,
+        "eventName": "b88:10sur9"
+      },
+      "conditions": {
+        "frequency": "always",
+        "cooldownSeconds": 0,
+        "interruptible": true
+      },
+      "points": {
+        "A": {
+          "selector": "main > div:nth-of-type(6) > p",
+          "ax": 71.33,
+          "ay": 37.55,
+          "offsetX": 0,
+          "offsetY": 0,
+          "mode": "screen",
+          "fallback": {
+            "xPct": 54.9,
+            "yPct": 14.28
+          }
+        }
+      },
+      "steps": [
+        {
+          "animation": "Blow_a_Kiss",
+          "at": "A",
+          "duration": null,
+          "pause": 0,
+          "move": {
+            "type": "instant"
+          },
+          "rotation": {
+            "x": 0,
+            "y": 3,
+            "z": 0
+          },
+          "hitbox": {
+            "width": 81,
+            "height": 250,
+            "offsetX": -2,
+            "offsetY": -124
+          },
+          "autoFace": false,
+          "bubble": {
+            "x": 14,
+            "y": -17
+          },
+          "form": {
+            "x": 168,
+            "y": 30
+          },
+          "bubbleSide": "bottom"
+        }
+      ],
+      "end": {
+        "action": "hold",
+        "next": null,
+        "repeat": 1
+      },
+      "recorded": {
+        "viewport": {
+          "width": 1920,
+          "height": 917
+        },
+        "scrollY": 0,
+        "date": "2026-11-25T13:54:57.701Z"
+      }
+    }
+  ]
+}
