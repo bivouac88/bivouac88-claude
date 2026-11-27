@@ -143,39 +143,56 @@
 }
 .etape .meta span.sep { color: var(--trait-actif); }
 
-/* ---------- Étapes secrètes : brouillard, rien ne doit filtrer ---------- */
+/* ---------- Étapes secrètes : cachet de carnet d'expédition, rien ne doit filtrer ---------- */
 .etape.mystere {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: 140px;
+  min-height: 190px;
   border-style: dashed;
   background:
-    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(156,144,123,0.12), transparent 70%),
+    radial-gradient(ellipse 140% 90% at 50% 115%, rgba(156,144,123,0.14), transparent 70%),
     var(--carte);
   overflow: hidden;
 }
-.etape.mystere::before {
+.etape.mystere::before,
+.etape.mystere::after {
   content: '';
-  position: absolute; inset: -20%;
-  background-image: radial-gradient(circle, var(--discret) 1px, transparent 1px);
-  background-size: 16px 16px;
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--discret) 0%, transparent 70%);
   opacity: 0.05;
-  animation: b88-brume 14s linear infinite;
+  filter: blur(2px);
 }
-@keyframes b88-brume { from { transform: translate(0,0); } to { transform: translate(-16px,-16px); } }
-@media (prefers-reduced-motion: reduce) { .etape.mystere::before { animation: none; } }
+.etape.mystere::before { width: 220px; height: 90px; left: -40px; top: 20%; animation: b88-derive-brume 16s ease-in-out infinite; }
+.etape.mystere::after { width: 180px; height: 70px; right: -30px; bottom: 15%; animation: b88-derive-brume 13s ease-in-out infinite reverse; }
+@keyframes b88-derive-brume {
+  0%, 100% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(26px) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) { .etape.mystere::before, .etape.mystere::after { animation: none; } }
 .etape.mystere .badge { color: var(--discret-sombre); }
 .mystere-contenu {
   text-align: center;
-  font: 500 14px var(--mono);
+  font: 500 13px var(--mono);
   letter-spacing: 0.06em;
   color: var(--discret);
-  padding: 10px 0 2px;
+  padding: 8px 18px 2px;
   position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
 }
-.mystere-icone { font-size: 22px; opacity: 0.8; margin-bottom: 2px; }
+.mystere-sceau {
+  width: 58px; height: 58px; flex: 0 0 auto;
+  border: 1.5px dashed var(--trait-actif);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  animation: b88-respire 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .mystere-sceau { animation: none; } }
+@keyframes b88-respire { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+.mystere-sceau svg { width: 26px; height: 26px; stroke: var(--discret); }
+.mystere-sous { font: 400 italic 11px var(--serif); color: var(--discret-sombre); letter-spacing: 0.01em; }
 
 /* ---------- Météo ---------- */
 .meteo-bloc {
@@ -492,7 +509,11 @@ function afficherJournal(etapes, tout) {
           '<span class="jour"><span class="point"></span>Étape ' + esc(e.jour) + '</span>' +
           '<span class="badge">Secret</span>' +
           '</div>' +
-          '<div class="mystere-contenu"><div class="mystere-icone">🌫️</div>Destination tenue secrète</div>' +
+          '<div class="mystere-contenu">' +
+          '<div class="mystere-sceau"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="4.5"/></svg></div>' +
+          '<div>Destination tenue secrète</div>' +
+          '<div class="mystere-sous">Révélée une fois validée</div>' +
+          '</div>' +
           '</div>';
         ol.appendChild(li);
         return;
