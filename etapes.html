@@ -51,11 +51,11 @@
 #journal {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: 18px;
 }
 
-/* ---------- Carte étape ---------- */
+/* ---------- Carte étape : rectangulaire, jamais carrée ---------- */
 .etape {
   background: var(--carte);
   border: 1px solid var(--trait);
@@ -66,13 +66,13 @@
   position: relative;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.etape:hover { transform: translateY(-3px); border-color: var(--accent-trait); }
+.etape:hover { transform: translateY(-3px); border-color: var(--accent-trait); box-shadow: 0 16px 34px -18px rgba(0,0,0,0.5); }
 .etape.fait { border-color: var(--accent-trait); }
-.etape-corps { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+.etape-corps { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
 
-/* Bandeau photo de couverture (étapes faites avec photo) */
+/* Bandeau photo de couverture (étapes faites avec photo) : format panoramique */
 .etape-couverture {
-  position: relative; height: 150px; overflow: hidden; background: var(--carte-hover);
+  position: relative; aspect-ratio: 20 / 7; min-height: 110px; overflow: hidden; background: var(--carte-hover);
 }
 .etape-couverture img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
 .etape:hover .etape-couverture img { transform: scale(1.05); }
@@ -228,24 +228,25 @@
   font-style: italic;
 }
 
-/* Galerie (quand pas de couverture, ou photos supplémentaires) */
+/* Galerie (quand pas de couverture, ou photos supplémentaires) : s'adapte
+   proprement à 1, 2 ou 3 photos restantes, sans case vide bancale */
 .galerie-photos {
   margin-top: 10px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 6px;
 }
 .galerie-photos .avis-photo {
   width: 100%;
-  height: 92px;
+  height: 100px;
   object-fit: cover;
   border-radius: 8px;
   border: 1px solid var(--trait);
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease;
   display: block;
 }
-.galerie-photos .avis-photo:hover { opacity: 0.82; }
+.galerie-photos .avis-photo:hover { opacity: 0.86; transform: scale(1.02); }
 
 /* ---------- Lightbox ---------- */
 .lightbox {
@@ -490,7 +491,7 @@ function afficherJournal(etapes, tout) {
       if (!liste[i].fait) { premierAVenir = liste[i].jour; break; }
     }
 
-    liste.forEach(function (e) {
+    liste.forEach(function (e, index) {
       var li = document.createElement('li');
       var estSecrete = !e.fait && e.jour !== premierAVenir;
       var estProchaine = !e.fait && e.jour === premierAVenir;
@@ -500,6 +501,8 @@ function afficherJournal(etapes, tout) {
       if (estProchaine) classe += ' prochaine';
       if (estSecrete) classe += ' mystere';
       li.className = classe;
+      // Petite cascade façon carnet qu'on feuillette (plafonnée pour rester vive)
+      li.style.transitionDelay = (Math.min(index, 8) * 70) + 'ms';
 
       // Étape secrète : case "vide", aucune donnée ne doit filtrer
       if (estSecrete) {
