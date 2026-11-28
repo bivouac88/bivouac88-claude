@@ -178,6 +178,7 @@
     .rythme-case.fait.actif, .rythme-case.fait:hover { opacity: 1; }
     .rythme-case:not(.fait):hover, .rythme-case:not(.fait).actif { background: var(--trait-actif); }
     .rythme-case:hover { transform: scaleY(1.15); }
+    .rythme-case.secrete { background: repeating-linear-gradient(135deg, var(--trait-subtil) 0 4px, transparent 4px 8px); cursor: default; }
 
     /* ================= GRAPHIQUES à onglets ================= */
     .onglets { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -202,6 +203,8 @@
     .barre-col.fait .barre-val { background: linear-gradient(180deg, var(--accent-hover), var(--accent)); opacity: 0.92; }
     .barre-col:hover .barre-val, .barre-col.actif .barre-val { opacity: 1; }
     .barre-col.actif .barre-val { box-shadow: 0 0 0 2px var(--papier); }
+    .barre-col.secrete .barre-val { background: repeating-linear-gradient(135deg, var(--trait-subtil) 0 4px, transparent 4px 8px); opacity: 0.6; }
+    .barre-col.secrete:hover .barre-val, .barre-col.secrete.actif .barre-val { opacity: 0.6; box-shadow: none; }
     .barre-num { display: block; margin-top: 5px; font: 400 10px var(--mono); color: var(--discret); text-align: center; }
     .graphique-info { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--trait-subtil); font: 400 13px var(--mono); color: var(--discret); min-height: 30px; }
     .graphique-info strong { color: var(--papier); font-weight: 500; }
@@ -394,6 +397,13 @@
   var REDUIT = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TACTILE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   var $ = function (id) { return document.getElementById(id); };
+  // ---- SÉCURITÉ DE POSITION : ne jamais afficher, dans un graphique, un
+  // classement ou une bulle d'info, le trajet (villes) ni l'ampleur réelle
+  // (km/dénivelé/durée) d'une étape au-delà de la toute prochaine. Même
+  // règle que etapes.html/resume.html : une seule étape d'avance visible,
+  // le reste reste « secret ». Ne pas modifier cette logique. ----
+  var premierAVenir = null;
+  function visible(e) { return !!e && (e.fait || e.jour === premierAVenir); }
   var fmt = function (n) { return Number(n || 0).toLocaleString('fr-FR'); };
   var fmtDec = function (n, d) {
     return Number(n || 0).toLocaleString('fr-FR', {
@@ -421,7 +431,11 @@
     if (texte !== undefined) el.textContent = texte;
     return el;
   }
-  function trajet(e) { return e ? ('Étape ' + e.jour + ' · ' + e.depart + ' → ' + e.arrivee) : ''; }
+  function trajet(e) {
+    if (!e) return '';
+    if (!visible(e)) return 'Étape ' + e.jour + ' · secrète';
+    return 'Étape ' + e.jour + ' · ' + e.depart + ' → ' + e.arrivee;
+  }
   function extreme(etapes, f, plusGrand) {
     var meilleure = null;
     etapes.forEach(function (e) {
@@ -527,6 +541,9 @@
 
     if (!etapes.length) return;
     var etapesTriees = etapes.slice().sort(function (a, b) { return (Number(a.jour) || 0) - (Number(b.jour) || 0); });
+    premierAVenir = null;
+    for (var pv = 0; pv < etapesTriees.length; pv++) { if (!etapesTriees[pv].fait) { premierAVenir = etapesTriees[pv].jour; break; } }
+    var etapesVisibles = etapesTriees.filter(visible);
     var kmTotal = somme(etapes, kmDe);
     var denTotal = somme(etapes, denDe);
     var minTotal = somme(etapes, minDe);
@@ -538,9 +555,9 @@
 
     // --- Records ---
     var rail = $('rail-records');
-    var plusLongue = extreme(etapes, kmDe, true);
-    var plusCourte = extreme(etapes, kmDe, false);
-    var plusGrosD = extreme(etapes, denDe, true);
+    var plusLongue = extreme(etapesVisibles, kmDe, true);
+    var plusCourte = extreme(etapesVisibles, kmDe, false);
+    var plusGrosD = extreme(etapesVisibles, denDe, true);
     var plusVite = extreme(faites, function (e) { return minDe(e) ? kmDe(e) / (minDe(e) / 60) : 0; }, true);
     if (plusLongue) rail.appendChild(record('🚴', 'Plus longue étape', fmtDec(plusLongue.km, 1) + ' km', plusLongue));
     if (plusGrosD) rail.appendChild(record('⛰️', 'Plus gros dénivelé', '+' + fmt(plusGrosD.denivele) + ' m', plusGrosD));
@@ -563,7 +580,7 @@
 
     // --- Temps ---
     var gt = $('grille-temps');
-    var plusLongueDuree = extreme(etapes, minDe, true);
+    var plusLongueDuree = extreme(etapesVisibles, minDe, true);
     gt.appendChild(carte('Temps total estimé', formaterDuree(minTotal), pluriel(etapes.length, 'étape'), 'carte-stat'));
     gt.appendChild(carte('Déjà roulé', formaterDuree(minFait), pluriel(faites.length, 'étape') + ' faite' + (faites.length > 1 ? 's' : ''), 'carte-stat'));
     gt.appendChild(carte('Reste à rouler', formaterDuree(minTotal - minFait), pluriel(restants, 'étape') + ' restante' + (restants > 1 ? 's' : ''), 'carte-stat'));
@@ -626,10 +643,23 @@
     var W = 1400, H = 260, PAD = 10;
     var n = etapes.length;
     if (n < 2 || !kmTotal) return;
-    var cumul = 0;
+    // Sécurité de position : la forme réelle jour par jour (pentes) n'est
+    // tracée que jusqu'à la dernière étape visible (faite + la prochaine) ;
+    // au-delà, on relie en ligne droite jusqu'au total connu, sans jamais
+    // dessiner le relief réel des étapes encore secrètes.
+    var dernierVisibleIdx = -1;
+    etapes.forEach(function (e, i) { if (visible(e)) dernierVisibleIdx = i; });
+    var cumul = 0, cumulVisible = dernierVisibleIdx >= 0 ? 0 : null;
     var pts = etapes.map(function (e, i) {
       cumul += kmDe(e);
-      return { x: PAD + (i / (n - 1)) * (W - PAD * 2), y: H - PAD - (cumul / kmTotal) * (H - PAD * 2), e: e, cumul: cumul };
+      var cum;
+      if (i <= dernierVisibleIdx) { cumulVisible = cumul; cum = cumul; }
+      else {
+        var base = cumulVisible || 0;
+        var t = (dernierVisibleIdx >= 0) ? (i - dernierVisibleIdx) / (n - 1 - dernierVisibleIdx) : (i / (n - 1));
+        cum = base + (kmTotal - base) * t;
+      }
+      return { x: PAD + (i / (n - 1)) * (W - PAD * 2), y: H - PAD - (cum / kmTotal) * (H - PAD * 2), e: e, cumul: cum };
     });
     var dernierFaitIdx = -1;
     etapes.forEach(function (e, i) { if (e.fait) dernierFaitIdx = i; });
@@ -691,7 +721,7 @@
     function montrer(p) {
       infoEl.textContent = '';
       infoEl.appendChild(creer('strong', '', trajet(p.e)));
-      infoEl.appendChild(document.createTextNode(' · ' + fmt(Math.round(p.cumul)) + ' km cumulés' + (p.e.fait ? ' · faite' : ' · à venir')));
+      if (visible(p.e)) infoEl.appendChild(document.createTextNode(' · ' + fmt(Math.round(p.cumul)) + ' km cumulés' + (p.e.fait ? ' · faite' : ' · à venir')));
     }
   }
 
@@ -700,22 +730,23 @@
     var zone = $('rythme');
     var info = $('rythme-info');
     var max = 0;
-    etapes.forEach(function (e) { if (kmDe(e) > max) max = kmDe(e); });
+    etapes.forEach(function (e) { if (visible(e) && kmDe(e) > max) max = kmDe(e); });
     var dernierFaitIdx = -1;
     etapes.forEach(function (e, i) { if (e.fait) dernierFaitIdx = i; });
     etapes.forEach(function (e) {
-      var largeur = max ? Math.max(0.5, kmDe(e) / max) : 0.5;
-      var intensite = max ? Math.ceil(kmDe(e) / max * 4) || 1 : 1;
-      var btn = creer('button', 'rythme-case' + (e.fait ? ' fait i' + Math.min(4, intensite) : ''));
+      var vis = visible(e);
+      var largeur = (vis && max) ? Math.max(0.5, kmDe(e) / max) : 0.5;
+      var intensite = (vis && max) ? (Math.ceil(kmDe(e) / max * 4) || 1) : 1;
+      var btn = creer('button', 'rythme-case' + (e.fait ? ' fait i' + Math.min(4, intensite) : '') + (vis ? '' : ' secrete'));
       btn.type = 'button';
       btn.style.flexGrow = String(largeur * 3 + 0.3);
-      btn.title = trajet(e) + ' · ' + fmtDec(kmDe(e), 1) + ' km';
+      btn.title = vis ? (trajet(e) + ' · ' + fmtDec(kmDe(e), 1) + ' km') : trajet(e);
       function montrer() {
         zone.querySelectorAll('.actif').forEach(function (c) { c.classList.remove('actif'); });
         btn.classList.add('actif');
         info.textContent = '';
         info.appendChild(creer('strong', '', trajet(e)));
-        info.appendChild(document.createTextNode(' · ' + fmtDec(kmDe(e), 1) + ' km' + (e.fait ? ' · faite' : ' · à venir')));
+        if (vis) info.appendChild(document.createTextNode(' · ' + fmtDec(kmDe(e), 1) + ' km' + (e.fait ? ' · faite' : ' · à venir')));
       }
       btn.addEventListener('click', montrer);
       btn.addEventListener('mouseenter', montrer);
@@ -735,7 +766,7 @@
     var zone = $(idBarres), info = $(idInfo);
     zone.textContent = '';
     var max = 0;
-    etapes.forEach(function (e) { if (valeurDe(e) > max) max = valeurDe(e); });
+    etapes.forEach(function (e) { if (visible(e) && valeurDe(e) > max) max = valeurDe(e); });
     var colActive = null;
     function afficherInfo(e, col) {
       if (colActive) colActive.classList.remove('actif');
@@ -743,12 +774,13 @@
       col.classList.add('actif');
       info.textContent = '';
       info.appendChild(creer('strong', '', trajet(e)));
-      info.appendChild(document.createTextNode(' · ' + formater(valeurDe(e)) + (e.fait ? ' · faite' : ' · à venir')));
+      if (visible(e)) info.appendChild(document.createTextNode(' · ' + formater(valeurDe(e)) + (e.fait ? ' · faite' : ' · à venir')));
     }
     etapes.forEach(function (e) {
-      var col = creer('button', 'barre-col' + (e.fait ? ' fait' : ''));
+      var vis = visible(e);
+      var col = creer('button', 'barre-col' + (e.fait ? ' fait' : '') + (vis ? '' : ' secrete'));
       col.type = 'button';
-      col.title = trajet(e) + ' · ' + formater(valeurDe(e));
+      col.title = vis ? (trajet(e) + ' · ' + formater(valeurDe(e))) : trajet(e);
       var z = creer('span', 'barre-zone');
       var b = creer('span', 'barre-val');
       b.style.height = '0%';
@@ -759,7 +791,7 @@
       col.addEventListener('mouseenter', function () { afficherInfo(e, col); });
       zone.appendChild(col);
       requestAnimationFrame(function () {
-        b.style.height = (max ? Math.max(2, valeurDe(e) / max * 100) : 0) + '%';
+        b.style.height = (vis && max ? Math.max(2, valeurDe(e) / max * 100) : 2) + '%';
       });
     });
   }
