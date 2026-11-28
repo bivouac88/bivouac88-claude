@@ -185,6 +185,10 @@ h2.titre-section{font-size:clamp(17px,2.2vw,21px);font-weight:600;margin:0 0 16p
 .etape .meta{font:400 13px var(--mono);color:var(--discret);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .etape .meta span.separateur{color:var(--trait-actif)}
 .etape-masquee{display:none!important}
+.etape.secrete{cursor:default}
+.etape.secrete:hover,.etape.secrete:active{opacity:.6;background:none;transform:none}
+.etape-corps.mystere{width:100%}
+.etape-corps.mystere .etape-entete-ligne{width:100%}
 a.fleche-suite{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-top:10px;padding:11px 16px;border:1px solid var(--trait);border-radius:10px;font:500 12px var(--mono);color:var(--discret);background:var(--carte);transition:color .15s ease,border-color .15s ease,background-color .15s ease,transform .15s ease}
 a.fleche-suite:hover{color:var(--accent);border-color:var(--accent-trait);background:var(--carte-hover);transform:translateY(-1px)}
 a.fleche-suite svg{width:14px;height:14px;transition:transform .15s ease}
@@ -538,20 +542,42 @@ function afficherJournal(etapes) {
     etapes.forEach(function (e, index) {
       etapesParJour[e.jour] = e;
       var estProchaine = (index === premierNonFait);
-      var classe = 'etape' + (e.fait ? ' fait' : '') + (estProchaine ? ' prochaine-liste' : '') + ((index < debut || index > fin) ? ' etape-masquee' : '');
-      var badge = e.fait ? 'Faite' : (estProchaine ? 'À venir' : '');
+      // Sécurité de position : au-delà de la toute prochaine étape, aucune
+      // vraie donnée (ville, km, dénivelé) ni action de zoom carte ne doit
+      // être accessible, même pour une entrée comprise dans la fenêtre
+      // d'affichage. Même règle que etapes.html/stats.html. Ne pas modifier.
+      var estSecrete = !e.fait && !estProchaine;
+      var classe = 'etape' + (e.fait ? ' fait' : '') + (estProchaine ? ' prochaine-liste' : '') + (estSecrete ? ' secrete' : '') + ((index < debut || index > fin) ? ' etape-masquee' : '');
 
       var li = document.createElement('li');
       li.className = classe;
       li.setAttribute('data-index', index);
+      li.style.transitionDelay = (Math.min(Math.max(index - debut, 0), 4) * 60) + 'ms';
+
+      if (estSecrete) {
+        li.innerHTML =
+          '<div class="etape-puce-col"><div class="etape-puce">' + esc(e.jour) + '</div></div>' +
+          '<div class="etape-corps mystere">' +
+            '<div class="etape-entete-ligne"><span class="jour">Étape ' + esc(e.jour) + '</span>' +
+              '<span class="etape-badge-etat">Secret</span></div>' +
+            '<div class="mystere-contenu">' +
+              '<div class="mystere-sceau"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="4.5"/></svg></div>' +
+              '<div>Destination tenue secrète</div>' +
+              '<div class="mystere-sous">Révélée une fois validée</div>' +
+            '</div>' +
+          '</div>';
+        ol.appendChild(li);
+        return;
+      }
+
+      var badge = e.fait ? 'Faite' : 'À venir';
       li.setAttribute('role', 'button');
       li.tabIndex = 0;
-      li.style.transitionDelay = (Math.min(Math.max(index - debut, 0), 4) * 60) + 'ms';
       li.innerHTML =
         '<div class="etape-puce-col"><div class="etape-puce">' + esc(e.jour) + '</div></div>' +
         '<div class="etape-corps">' +
           '<div class="etape-entete-ligne"><span class="jour">Étape ' + esc(e.jour) + '</span>' +
-            (badge ? '<span class="etape-badge-etat">' + badge + '</span>' : '') + '</div>' +
+            '<span class="etape-badge-etat">' + badge + '</span></div>' +
       '<div class="trajet"><span>' + esc(e.depart) + '</span><i>→</i><span>' + esc(e.arrivee) + '</span></div>' +
       (e.fait
         ? '<div class="meta"><span>' + fmtDec(e.km, 1) + ' km</span><span class="separateur">·</span>' +
