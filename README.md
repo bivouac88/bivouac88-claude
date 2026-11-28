@@ -124,9 +124,17 @@ Un seul moteur pour tous les écrans, dans la page elle-même :
 - La **cartouche d'étape** (`cartoucheHTML`) n'est rendue que pour une étape
   `fait === true` : une étape à venir n'entre jamais dans la table
   `parEtape`. C'est la règle de sécurité de position, côté journal.
-- Le **ruban de route** (sous 1100px), le **signet** (`b88-carnet-page` dans
-  `localStorage`) et la **visionneuse photo** sont construits en fin de
-  `bureau()`.
+- Le **ruban de route** (sous 1100px), les **onglets de chapitre**, le
+  **signet** (`b88-carnet-page` dans `localStorage`) et la **visionneuse
+  photo** sont construits en fin de `bureau()`.
+- Navigation par sections : les onglets de tranche (`.onglet`) vivent sur
+  le côté du livre, donc hors cadre quand une seule page est visible.
+  Sous 1100px c'est `.onglets-chap` qui prend le relais, une rangée
+  d'onglets au-dessus du carnet. Chaque chapitre retient `q` **et** `cote`,
+  sinon on tombe sur la mauvaise moitié de la feuille.
+- Au-delà de 14 pages le ruban passe en `.long` : les pastilles ne sont
+  même pas construites, il ne reste que « Chapitre · page X sur Y ». Les
+  sections se rejoignent alors par les onglets.
 - Les photos portent `data-galerie="journal"` et `data-date` : c'est le
   point d'accroche de la future galerie du hub.
 - Le **tampon de date** est positionné en absolu en bas de page, jamais

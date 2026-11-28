@@ -443,6 +443,63 @@ body.page-journal .pied {
   }
   [data-theme="light"] .ruban-nom { color: rgba(40, 25, 12, 0.8); text-shadow: none; }
   [data-theme="light"] .ruban .repere::before { box-shadow: 0 0 0 3px rgba(235, 227, 210, 0.7); background: rgba(120, 90, 50, 0.4); }
+  /* Carnet long : une pastille par page deviendrait illisible, on garde
+     le trait et le libellé, les sections se rejoignent par les onglets. */
+  .ruban.long .ruban-piste { display: none; }
+  .ruban.long .ruban-nom { margin-top: 0; }
+}
+
+/* ---------- Onglets de chapitre (écrans étroits) ----------
+   Les onglets de tranche sont sur le côté du livre, donc invisibles
+   quand une seule page tient à l'écran. Ceux-ci les remplacent : une
+   rangée d'onglets de classeur posés sur le haut du carnet. */
+.onglets-chap { display: none; }
+@media (max-width: 1099px) {
+  .onglets-chap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 5px;
+    max-width: min(560px, 100% - 24px);
+    margin: 4px auto -2px;
+    padding: 0 2px 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .onglets-chap::-webkit-scrollbar { display: none; }
+  .onglets-chap .ong {
+    flex: 0 0 auto;
+    max-width: 46vw;
+    overflow: hidden;
+    padding: 8px 14px 10px;
+    border: 0;
+    border-radius: 9px 9px 0 0;
+    background: linear-gradient(180deg, #e2d2ac, #c4b089);
+    color: #4a3a26;
+    font: 700 11px/1 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    opacity: 0.68;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 -2px 7px rgba(0, 0, 0, 0.3);
+    transition: opacity 0.2s, transform 0.2s, background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .onglets-chap .ong:hover { opacity: 0.88; }
+  .onglets-chap .ong.actif {
+    opacity: 1;
+    transform: translateY(-2px);
+    background: linear-gradient(180deg, #f5e9cd, #dcc89c);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 -3px 11px rgba(0, 0, 0, 0.34);
+  }
+  .onglets-chap .ong:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .onglets-chap .ong { transition: none; }
+    .onglets-chap .ong.actif { transform: none; }
+  }
 }
 
 /* ---------- Une photo en grand ---------- */
@@ -463,6 +520,7 @@ body.page-journal .pied {
 .photo-plein img {
   max-width: 100%;
   max-height: 78vh;
+  max-height: 78svh;
   padding: 10px;
   background: #fffdf7;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
@@ -658,6 +716,18 @@ body.page-journal .pied {
     .livre .feuille-date { bottom: 18px; right: 22px; font-size: 13px; padding: 6px 16px 7px; }
     .livre .face.g .feuille-date { right: 22px; }
   }
+  @media (max-width: 420px) {
+    /* Le tampon ne doit pas manger la moitié de la page. */
+    .livre .feuille-date {
+      bottom: 14px;
+      right: 16px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 5px 11px 6px;
+    }
+    .livre .face.g .feuille-date { right: 16px; }
+    .livre .feuille-date::before { font-size: 8px; letter-spacing: 0.22em; }
+  }
   /* Onglets de chapitre : collés au feuillet, ils changent de côté avec lui */
   .livre .onglet {
     position: absolute; z-index: 1; cursor: pointer; transform-style: preserve-3d; transition: opacity 0.3s;
@@ -728,6 +798,7 @@ body.page-journal .pied {
     width: 200%;
     margin-left: -100%;
     height: min(74vh, 620px);
+    height: min(74svh, 620px);
     perspective: 1500px;
   }
   /* Le coin « page précédente » vit à gauche du livre, donc hors cadre :
@@ -769,7 +840,7 @@ body.page-journal .pied {
   .livre .ex-libris strong { font-size: 27px; }
 }
 @media (max-width: 420px) {
-  .livre { height: min(70vh, 540px); }
+  .livre { height: min(70vh, 540px); height: min(70svh, 540px); }
   .feuille { --x-marge: 26px; }
   .livre .feuille-int { padding: 16px 14px 86px calc(var(--x-marge) + 12px); }
 }
@@ -782,6 +853,7 @@ html.carnet-js .carnet:not(.livre-actif) {
   position: relative;
   /* Hauteur proche de celle du livre monté : la page ne saute pas. */
   height: min(68vh, 580px);
+  height: min(68svh, 580px);
   overflow: hidden;
 }
 html.carnet-js .carnet:not(.livre-actif) > * { visibility: hidden; }
@@ -818,7 +890,7 @@ html.carnet-js .carnet:not(.livre-actif) > .carnet-attente::before {
   html.carnet-js .carnet:not(.livre-actif) > .carnet-attente::before { animation: none; }
 }
 @media (min-width: 1100px) {
-  html.carnet-js .carnet:not(.livre-actif) { height: min(84vh, 760px); }
+  html.carnet-js .carnet:not(.livre-actif) { height: min(84vh, 760px); height: min(84svh, 760px); }
 }
 
 /* =========================================================
@@ -1126,6 +1198,7 @@ html.carnet-js .carnet:not(.livre-actif) > .carnet-attente::before {
   .livre .feuille.garde .garde-montagnes {
     bottom: 34px;
     height: clamp(72px, 16vh, 110px);
+    height: clamp(72px, 16svh, 110px);
   }
 }
 
@@ -1166,6 +1239,7 @@ html.carnet-js .carnet:not(.livre-actif) > .carnet-attente::before {
   .livre .feuille.garde .garde-montagnes {
     bottom: 28px;
     height: clamp(58px, 13vh, 88px);
+    height: clamp(58px, 13svh, 88px);
   }
 }
 
@@ -1477,6 +1551,9 @@ function demarrerCarnet() {
     chaps.forEach(function (c, idx) {
       var kf = Math.floor(c.j / 2) + 1;
       c.q = Math.min(maxQ, kf + (c.j % 2));
+      /* Sur écran étroit on affiche une page : il faut aussi savoir
+         laquelle des deux moitiés porte la première feuille du chapitre. */
+      c.cote = (c.j % 2) ? 'g' : 'd';
       var o = div('onglet');
       o.setAttribute('role', 'button');
       o.tabIndex = 0;
@@ -1574,9 +1651,25 @@ function demarrerCarnet() {
       var q = cur();
       cg.hidden = q <= 0;
       cd.hidden = q <= 0 || (q >= maxQ && (deuxPages() || cote === dernierCote));
-      var e = (2 * q - 2 < n) ? 2 * q - 2 : 2 * q - 3;
-      var nomActif = (q >= 1 && e > 0 && feuilles[e]) ? feuilles[e].getAttribute('data-chap') : '';
-      chaps.forEach(function (c) { c.el.classList.toggle('actif', c.nom === nomActif); });
+      var e = deuxPages()
+        ? ((2 * q - 2 < n) ? 2 * q - 2 : 2 * q - 3)
+        : ((cote === 'd') ? 2 * q - 2 : 2 * q - 3);
+      var nomActif = (q >= 1 && e >= 0 && feuilles[e]) ? feuilles[e].getAttribute('data-chap') : '';
+      chaps.forEach(function (c) {
+        c.el.classList.toggle('actif', c.nom === nomActif);
+        if (c.bouton) {
+          var etait = c.bouton.classList.contains('actif');
+          c.bouton.classList.toggle('actif', c.nom === nomActif);
+          if (c.nom === nomActif) {
+            c.bouton.setAttribute('aria-current', 'true');
+            /* Beaucoup de sections : la rangée défile, on ramène
+               l'onglet courant sous les yeux sans bouger la page. */
+            if (!etait && c.bouton.scrollIntoView) {
+              try { c.bouton.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (x) {}
+            }
+          } else c.bouton.removeAttribute('aria-current');
+        }
+      });
     }
 
     /* Animation d'un feuillet vers un angle cible */
@@ -1757,6 +1850,25 @@ function demarrerCarnet() {
     }
     appelT = setTimeout(appel, 3000);
 
+    /* ---------- Onglets de chapitre, écrans étroits ----------
+       Les onglets de tranche vivent sur le côté du livre, donc hors cadre
+       quand une seule page est visible. On les remonte au-dessus du
+       carnet pour que les sections restent accessibles en un geste. */
+    var ongletsChap = document.createElement('nav');
+    ongletsChap.className = 'onglets-chap';
+    ongletsChap.setAttribute('aria-label', 'Sections du carnet');
+    chaps.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ong';
+      b.textContent = c.nom;
+      b.setAttribute('aria-label', 'Aller à la section : ' + c.nom);
+      b.addEventListener('click', function () { aller(c.q, c.cote); });
+      ongletsChap.appendChild(b);
+      c.bouton = b;
+    });
+    if (chaps.length) carnet.parentNode.insertBefore(ongletsChap, carnet);
+
     /* ---------- Ruban de route ----------
        Un trait pointillé au-dessus du carnet, un repère par double page,
        le nom du chapitre en dessous. C'est la navigation des écrans
@@ -1773,7 +1885,9 @@ function demarrerCarnet() {
 
     /* Un repère par page lue, pas par feuillet : sur un écran étroit on
        voit une page à la fois, le ruban doit dire la même chose. */
-    for (var r = 0; r < nbPages; r++) {
+    /* Carnet long : les pastilles ne sont même pas construites. */
+    var rubanLong = nbPages > 14;
+    for (var r = 0; !rubanLong && r < nbPages; r++) {
       (function (indice) {
         var b = document.createElement('button');
         b.type = 'button';
@@ -1787,7 +1901,11 @@ function demarrerCarnet() {
       })(r);
     }
     ruban.append(rubanPistes, rubanNom);
-    carnet.parentNode.insertBefore(ruban, carnet);
+    /* Le ruban passe au-dessus des onglets : repères d'abord, sections
+       juste contre le livre. */
+    carnet.parentNode.insertBefore(ruban, ongletsChap.parentNode ? ongletsChap : carnet);
+
+    ruban.classList.toggle('long', rubanLong);
 
     function majRuban() {
       var q = cur();
