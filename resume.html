@@ -341,11 +341,8 @@ main{padding:14px 12px 64px}
   var REDUIT = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TACTILE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   // Toute donnée venant de l'API passe par esc() avant d'être mise dans du HTML
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
+  // (fonction partagée, déjà exposée par commun.js — même motif que etapes.html)
+  var esc = B88.esc;
   function compteur(el, val, suffixe, duree) {
     if (REDUIT || !el) { if (el) el.textContent = fmt(val) + (suffixe || ''); return; }
     var depart = null;
@@ -691,7 +688,7 @@ function afficherVilles(etapes) {
   });
 
   // ---- Données : cache local puis réseau ----
-  function valide(d) { return !!d && typeof d === 'object' && !d.erreur && !!d.totaux && Array.isArray(d.etapes); }
+  var valide = B88.donneesValides;
   // ---- Compte à rebours ----
   var minuteur = null;
   function compte(depart) {

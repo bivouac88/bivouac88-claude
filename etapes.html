@@ -581,7 +581,7 @@ function afficherJournal(etapes, tout) {
   }
   // ---- Cache local (partagé avec l'accueil et les stats) : affichage immédiat, puis mise à jour ----
   var CLE_CACHE = 'b88-cache-v1';
-  function valide(d) { return !!d && typeof d === 'object' && !d.erreur && !!d.totaux && Array.isArray(d.etapes); }
+  var valide = B88.donneesValides;
   function message(txt) {
     var errEl = $('erreur');
     errEl.textContent = txt || '';

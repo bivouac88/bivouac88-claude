@@ -815,7 +815,7 @@
 
   // ---- Cache local (partagé avec l'accueil) : affichage immédiat, puis mise à jour ----
   var CLE_CACHE = 'b88-cache-v1';
-  function valide(d) { return !!d && typeof d === 'object' && !d.erreur && !!d.totaux && Array.isArray(d.etapes); }
+  var valide = B88.donneesValides;
   function vider() {
     ['rail-records', 'grille-moyennes', 'grille-temps', 'grille-meteo', 'graph-km', 'graph-d', 'graph-t', 'rythme']
       .forEach(function (id) { $(id).textContent = ''; });

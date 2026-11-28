@@ -14,6 +14,11 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  // Un payload d'étapes reçu de l'API ressemble-t-il à ce qu'on attend ? (resume.html,
+  // etapes.html, stats.html partagent exactement cette vérification avant de l'utiliser)
+  function donneesValides(d) {
+    return !!d && typeof d === 'object' && !d.erreur && !!d.totaux && Array.isArray(d.etapes);
+  }
 function b88Cache(cle, fetcher, callback) {
   try {
     var brut = localStorage.getItem(cle);
@@ -137,7 +142,8 @@ window.B88 = Object.freeze({
   racine: dossier,
   esc: esc,
   cache: b88Cache,
-  geo: b88Geo
+  geo: b88Geo,
+  donneesValides: donneesValides
 });
 
    
