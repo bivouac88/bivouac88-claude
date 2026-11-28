@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="canonical" href="https://bivouac88.github.io/journal.html">
   <title>Journal de bord · Bivouac88</title>
   <link rel="icon" href="images/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
@@ -16,9 +17,15 @@
   <meta property="og:title" content="Journal de bord · Bivouac88">
   <meta property="og:description" content="Préparatifs, route et coulisses du Tour d'Europe à vélo.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bivouac88">
+  <meta property="og:locale" content="fr_FR">
   <meta property="og:url" content="https://bivouac88.github.io/journal.html">
   <meta property="og:image" content="https://bivouac88.github.io/images/og-image.png">
+  <meta property="og:image:alt" content="Bivouac88, tour d'Europe à vélo">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Journal de bord · Bivouac88">
+  <meta name="twitter:description" content="Préparatifs, route et coulisses du Tour d'Europe à vélo.">
+  <meta name="twitter:image" content="https://bivouac88.github.io/images/og-image.png">
   <script src="commun.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1970,11 +1977,8 @@ function demarrerCarnet() {
   var API = B88.API;
   var carnet = document.querySelector('.carnet');
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
+  /* Règle du dépôt : on passe par B88 plutôt que de recopier un utilitaire. */
+  var esc = B88.esc;
 
   function paragraphes(texte) {
     return String(texte).split(/\n\s*\n/).map(function (p) {

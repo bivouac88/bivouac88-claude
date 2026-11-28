@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org blob:; connect-src 'self' https://api.open-meteo.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://bivouac88.github.io/peche/meteo.html">
 <title>Météo &amp; pêche · Bivouac88</title>
 <link rel="icon" href="../images/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
@@ -15,9 +16,15 @@
 <meta property="og:title" content="Météo &amp; pêche · Bivouac88">
 <meta property="og:description" content="Météo en direct et plans d'eau proches de toi, par Bivouac88.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Bivouac88">
+<meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://bivouac88.github.io/peche/meteo.html">
-<meta property="og:image" content="https://bivouac88.github.io/og-image.png">
+<meta property="og:image" content="https://bivouac88.github.io/images/og-image.png">
+<meta property="og:image:alt" content="Bivouac88, tour d'Europe à vélo">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Météo &amp; pêche · Bivouac88">
+<meta name="twitter:description" content="Météo en direct et plans d'eau proches de toi, par Bivouac88.">
+<meta name="twitter:image" content="https://bivouac88.github.io/images/og-image.png">
 <script src="../commun.js"></script>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../lib/leaflet.min.css">
@@ -252,7 +259,7 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
 <div id="nuages"></div>
 <svg id="collines" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" preserveAspectRatio="none"></svg>
   <main data-credit="Données : Open-Meteo · OpenStreetMap">
-  <div class="ligne-haut">
+  <div class="ligne-haut" data-niamh="banniere">
     <div id="entete-site"></div>
   </div>
   <h1 class="titre-page">Météo &amp; pêche</h1>
@@ -330,7 +337,9 @@ function $(id) { return document.getElementById(id); }
     return Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
   }
   function heures(s) { return (s === null || s === undefined) ? null : s / 3600; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  /* Règle du dépôt : on passe par B88 plutôt que de recopier un utilitaire.
+     B88.esc échappe aussi l'apostrophe, ce que ces copies ne faisaient pas. */
+  var esc = B88.esc;
   function signe(v) { return v === null ? '–' : (v >= 0 ? '+' : '') + n(v, 1); }
   function boussole(deg) { return ['N','NE','E','SE','S','SO','O','NO'][Math.round(deg / 45) % 8]; }
   function h(t) { return t ? t.slice(11, 16) : '–'; }
@@ -1168,7 +1177,9 @@ var SOUS_GROUPES = {
   var LIEN_REGLES = 'https://environnement.wallonie.be/';
   var sec = document.getElementById('poissons-mois');
   var mois = new Date().getMonth(), moisNow = mois, groupe = 'tous', milieu = 'douce', choisi = null, liste = [];
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); }
+  /* Règle du dépôt : on passe par B88 plutôt que de recopier un utilitaire.
+     B88.esc échappe aussi l'apostrophe, ce que ces copies ne faisaient pas. */
+  var esc = B88.esc;
   function slug(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function statut(r) { var m = /Statut : ([^.]*)\./.exec(r[5] || ''); return m ? m[1] : ''; }
   function rang(r) { var s = statut(r).toLowerCase(); return s.indexOf('commune') === 0 ? 0 : (s.indexOf('indigène') === 0 ? 1 : 2); }
