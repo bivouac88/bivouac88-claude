@@ -57,7 +57,7 @@
   const r2 = (value) => Math.round(value * 100) / 100;
 
   const PAGES = [
-    ['test', 'Index'],
+    ['hub', 'Accueil'],
     ['resume', 'Résumé'],
     ['stats', 'Stats'],
     ['etapes', 'Étapes'],

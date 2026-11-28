@@ -717,6 +717,12 @@
     document.removeEventListener('keydown', toucheClavier);
     terminer(true);
 
+    // Fin de la visite de cette page : une scène de Niamh peut s'y
+    // accrocher (déclencheur « événement », nom « b88:visite-fin »).
+    // Sur une page qui enchaîne, la navigation suit aussitôt : une scène
+    // de fin n'a de sens que sur la dernière page de la chaîne.
+    document.dispatchEvent(new CustomEvent('b88:visite-fin'));
+
     // Enchaînement : on reprend la visite sur la page suivante
     if (config && config.suivante) {
       location.href = RACINE + config.suivante.url + '?visite=1';
