@@ -66,6 +66,11 @@
       animation: derive 60s linear infinite;
     }
     @keyframes derive { from { background-position: 0 0; } to { background-position: -420px -420px; } }
+    /* Tablette : anneau et chiffres côte à côte, « ça représente » dessous */
+    @media (min-width: 768px) and (max-width: 899px) {
+      .hero-stats { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 32px 32px; }
+      .hero-stats .equivalences { grid-column: 1 / -1; }
+    }
     @media (min-width: 900px) {
       .hero-stats { grid-template-columns: auto minmax(0, 1fr) minmax(220px, 300px); align-items: center; padding: 40px 48px; gap: 40px; }
     }
@@ -122,6 +127,11 @@
     .records-rail {
       display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 10px; scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
+    }
+    /* Tablette et PC : les records tiennent tous sur une ligne, sans défilement */
+    @media (min-width: 768px) {
+      .records-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); overflow-x: visible; }
+      .records-rail .record { width: auto; }
     }
     .records-rail::-webkit-scrollbar { height: 6px; }
     .records-rail::-webkit-scrollbar-thumb { background: var(--trait-actif); border-radius: 99px; }
@@ -210,9 +220,10 @@
 
     /* ================= GRILLE générique (moyennes / temps) ================= */
     .grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    @media (min-width: 640px) { .grille { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+    @media (min-width: 768px) { .grille { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
     .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
-    @media (min-width: 900px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* côte à côte seulement sur PC : en dessous, 8 cartes sur une ligne sont trop serrées */
+    @media (min-width: 1100px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .carte-stat {
       background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 14px 16px; min-height: 86px;
       display: flex; flex-direction: column; justify-content: space-between;
@@ -223,7 +234,7 @@
 
     /* ================= MÉTÉO ================= */
     .meteo-grille { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
-    @media (min-width: 640px) { .meteo-grille { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; } }
+    @media (min-width: 768px) { .meteo-grille { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; } }
     @media (min-width: 1300px) { .meteo-grille { grid-template-columns: repeat(8, minmax(0,1fr)); } }
     .meteo-carte {
       background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px; text-align: center;
