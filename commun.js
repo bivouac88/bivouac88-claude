@@ -19,6 +19,12 @@
   function donneesValides(d) {
     return !!d && typeof d === 'object' && !d.erreur && !!d.totaux && Array.isArray(d.etapes);
   }
+  // Formats de nombres français, partagés par resume.html/etapes.html/stats.html
+  function fmt(n) { return Number(n || 0).toLocaleString('fr-FR'); }
+  function fmtDec(n, d) {
+    d = (d !== undefined) ? d : 1;
+    return Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
 function b88Cache(cle, fetcher, callback) {
   try {
     var brut = localStorage.getItem(cle);
@@ -143,7 +149,9 @@ window.B88 = Object.freeze({
   esc: esc,
   cache: b88Cache,
   geo: b88Geo,
-  donneesValides: donneesValides
+  donneesValides: donneesValides,
+  fmt: fmt,
+  fmtDec: fmtDec
 });
 
    

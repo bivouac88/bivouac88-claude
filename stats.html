@@ -401,13 +401,8 @@
   // le reste reste « secret ». Ne pas modifier cette logique. ----
   var premierAVenir = null;
   function visible(e) { return !!e && (e.fait || e.jour === premierAVenir); }
-  var fmt = function (n) { return Number(n || 0).toLocaleString('fr-FR'); };
-  var fmtDec = function (n, d) {
-    return Number(n || 0).toLocaleString('fr-FR', {
-      minimumFractionDigits: d !== undefined ? d : 1,
-      maximumFractionDigits: d !== undefined ? d : 1
-    });
-  };
+  var fmt = B88.fmt;
+  var fmtDec = B88.fmtDec;
   var pluriel = function (n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); };
   function parseMinutes(str) {
     if (!str) return 0;

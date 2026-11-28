@@ -333,11 +333,8 @@ main{padding:14px 12px 64px}
   var API = 'https://script.google.com/macros/s/AKfycbyptX2-OXsxh8yXqk9Hi_ygvcxP1_4vD0AT-KzZPcTFzR9AfEKHbQnBvgi3Pvw5a-LL/exec';
   var CLE_CACHE = 'b88-cache-v1';
   var $ = function (id) { return document.getElementById(id); };
-  var fmt = function (n) { return Number(n || 0).toLocaleString('fr-FR'); };
-  var fmtDec = function (n, d) {
-    d = (d !== undefined) ? d : 1;
-    return Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  };
+  var fmt = B88.fmt;
+  var fmtDec = B88.fmtDec;
   var REDUIT = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TACTILE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   // Toute donnée venant de l'API passe par esc() avant d'être mise dans du HTML
