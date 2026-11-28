@@ -229,7 +229,7 @@ main{padding:14px 12px 64px}
 <div id="erreur" class="erreur" role="status" aria-live="polite"></div>
 
 <!-- HERO : poste de contrôle — tout ce qui compte, affiché une seule fois -->
-<section class="hero-resume reveal" id="hero-resume">
+<section class="hero-resume reveal" id="hero-resume" data-niamh="banniere">
   <div class="hero-corps">
     <div class="anneau-zone">
       <svg class="anneau-svg" viewBox="0 0 220 220">
@@ -255,12 +255,12 @@ main{padding:14px 12px 64px}
 
     <div class="hero-statut-principal">
       <span class="badge-enroute" id="badge-enroute"><i></i>En route</span>
-      <div id="bloc-prochaine" class="prochaine-carte">
+      <div id="bloc-prochaine" data-niamh="prochaine" class="prochaine-carte">
         <div class="prochaine-etiquette">Prochaine étape</div>
         <div class="prochaine-trajet"><span id="p-jour"></span><span id="p-dep"></span><i>→</i><span id="p-arr"></span></div>
         <div class="prochaine-meta"><span id="p-km">–</span><span id="p-denivele">–</span><span id="p-temps">–</span></div>
       </div>
-      <div id="compte" class="compte" aria-label="Compte à rebours avant le départ">
+      <div id="compte" data-niamh="compte" class="compte" aria-label="Compte à rebours avant le départ">
         <span class="compte-titre">Départ dans</span>
         <div class="flips">
           <div class="flip-unit"><div class="flip-carte"><b id="c-j">--</b></div><small>Jours</small></div>
@@ -271,10 +271,10 @@ main{padding:14px 12px 64px}
       </div>
     </div>
 
-    <div class="equivalences" id="equivalences-resume"></div>
+    <div class="equivalences" id="equivalences-resume" data-niamh="equivalences"></div>
   </div>
 
-  <div class="hero-stats-rangee" aria-label="Statistiques principales">
+  <div class="hero-stats-rangee" data-niamh="chiffres" aria-label="Statistiques principales">
     <div class="stat-boite">
       <svg class="icone-stat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>
       <small>Étapes</small><b id="s-etapes">–</b><div id="s-etapes-detail" class="stat-sous-titre">–</div>
@@ -297,7 +297,7 @@ main{padding:14px 12px 64px}
 
 <div class="zone-carte-etapes">
   <div class="conteneur-carte reveal">
-    <div id="map" role="region" aria-label="Carte du parcours"></div>
+    <div id="map" data-niamh="carte" role="region" aria-label="Carte du parcours"></div>
     <div class="carte-legende" aria-hidden="true"><span><i class="fait"></i>Parcouru</span><span><i class="avenir"></i>À venir</span></div>
     <button id="btn-recentrer" class="bouton-carte-recentrer" type="button" title="Centrer sur le parcours">Centrer sur le parcours</button>
   </div>
@@ -323,7 +323,7 @@ main{padding:14px 12px 64px}
 
   <section class="section-journal reveal">
     <div class="journal-en-tete"><h2>Étapes</h2><span id="journal-compteur"></span></div>
-    <ol id="journal"></ol>
+    <ol id="journal" data-niamh="journal"></ol>
     <a id="fleche-suite" class="fleche-suite" href="etapes.html" aria-label="Voir toutes les étapes" title="Voir toutes les étapes">Voir toutes les étapes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
   </section>
 </div>

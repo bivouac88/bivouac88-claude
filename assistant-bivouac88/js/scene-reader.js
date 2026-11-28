@@ -32,12 +32,31 @@
     }
   }
 
+  // Une zone est un repère posé dans la page : data-niamh="carte".
+  // Elle survit aux retouches de mise en page, contrairement à un
+  // sélecteur enregistré du genre « main > div:nth-of-type(6) ».
+  function elementDeZone(nom) {
+    if (!nom) return null;
+
+    const element = document.querySelector(
+      '[data-niamh="' + String(nom).replace(/"/g, '\\"') + '"]'
+    );
+
+    if (!element) return null;
+
+    // Une zone masquée ou vide ne sert pas de repère.
+    const rect = element.getBoundingClientRect();
+
+    return rect.width > 0 && rect.height > 0 ? element : null;
+  }
+
   function resolvePoint(point) {
     if (!point || typeof point !== 'object') {
       return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     }
 
-    const element = getElement(point.selector);
+    // Zone d'abord, ancien sélecteur ensuite, position d'écran en dernier.
+    const element = elementDeZone(point.zone) || getElement(point.selector);
 
     if (element) {
       const rect = element.getBoundingClientRect();
@@ -942,6 +961,12 @@ const attachAll = () => {
   // L'aperçu admin ne consomme pas les conditions de fréquence.
   window.b88PlayScene = function (scene) {
     runScene(scene, { preview: true });
+  };
+
+  // Arrêt d'une relecture en cours (bouton « ■ Arrêter » de l'éditeur).
+  window.b88StopScene = function () {
+    cancelCurrentScene();
+    clearPositionUpdater();
   };
 
 })();

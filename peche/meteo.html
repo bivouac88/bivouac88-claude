@@ -257,7 +257,7 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
   </div>
   <h1 class="titre-page">Météo &amp; pêche</h1>
   <p class="sous-titre-page">Météo en direct et plans d'eau proches de toi <span class="pos warn" id="pos">position…</span></p>
-  <div class="onglets" role="tablist">
+  <div class="onglets" data-niamh="onglets" role="tablist">
     <div class="onglets-groupe">
       <button type="button" role="tab" data-tab="meteo" aria-selected="true">Météo</button>
       <button type="button" role="tab" data-tab="carte" aria-selected="false">Carte</button>
@@ -267,8 +267,8 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
 <div id="erreur"></div>
 <div id="consentement-gps"></div>
 <div id="tab-meteo">
-    <div id="meteo"><div class="etat">Localisation en cours…</div></div>
-    <section id="poissons-mois"><div class="etat">Chargement des espèces…</div></section>
+    <div id="meteo" data-niamh="meteo"><div class="etat">Localisation en cours…</div></div>
+    <section id="poissons-mois" data-niamh="poissons"><div class="etat">Chargement des espèces…</div></section>
   </div>
   <div id="bloc-filtres" hidden>
     <div class="filtres">
@@ -303,7 +303,7 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
   </div>
   <div id="tab-carte" hidden><div id="carte"></div></div>
   <div id="tab-liste" hidden>
-    <div id="liste-lacs"></div>
+    <div id="liste-lacs" data-niamh="lacs"></div>
     <p class="etat" id="maj-lacs"></p>
   </div>
 </main>
@@ -1207,7 +1207,7 @@ var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon l
       + '<div class="pm-chips">' + Object.keys(SOUS_GROUPES[milieu]).map(function (g) {
           return '<button type="button" class="pm-chip" data-g="' + g + '" aria-pressed="' + (g === groupe) + '">' + SOUS_GROUPES[milieu][g] + '</button>';
         }).join('') + '</div>'
-      + '<div class="pm-graph" id="peche-graph"' + (milieu === 'mer' ? ' hidden' : '') + '></div>';
+      + '<div class="pm-graph" id="peche-graph" data-niamh="graphique"' + (milieu === 'mer' ? ' hidden' : '') + '></div>';
     if (!tab.length) html += '<div class="etat">Aucune espèce listée ce mois-ci pour ce groupe.</div>';
     else html += '<div class="pm-ligne">' + tab.map(function (r) {
       var i = liste.indexOf(r), tag = alerte(r) ? '⚠ à vérifier' : statut(r);

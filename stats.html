@@ -273,7 +273,7 @@
   <div id="erreur"></div>
 
   <!-- 0. HERO : dial + gros chiffre + équivalences -->
-  <section class="section reveal" id="hero-section">
+  <section class="section reveal" id="hero-section" data-niamh="banniere">
     <div class="hero-stats" id="hero-stats">
       <div class="anneau-zone">
         <svg class="anneau-svg" viewBox="0 0 220 220">
@@ -289,7 +289,7 @@
           <line class="anneau-tick" x1="4" y1="110" x2="14" y2="110"/>
           <line class="anneau-tick" x1="206" y1="110" x2="216" y2="110"/>
           <circle class="anneau-fond" cx="110" cy="110" r="96"/>
-          <circle class="anneau-avance" id="anneau" cx="110" cy="110" r="96" stroke-dasharray="603" stroke-dashoffset="603"/>
+          <circle class="anneau-avance" id="anneau" data-niamh="anneau" cx="110" cy="110" r="96" stroke-dasharray="603" stroke-dashoffset="603"/>
         </svg>
         <div class="anneau-centre">
           <span class="anneau-pct" id="anneau-pct">0 %</span>
@@ -356,7 +356,7 @@
     </div>
     <div class="panneau-graph actif" id="g-km">
       <div class="graphique">
-        <div class="barres-defilement"><div class="barres" id="graph-km"></div></div>
+        <div class="barres-defilement"><div class="barres" id="graph-km" data-niamh="graphiques"></div></div>
         <div class="graphique-info" id="info-km">Touche ou survole une barre pour voir l'étape.</div>
         <div class="legende"><span><i style="background: var(--accent)"></i>Faite</span><span><i style="background: var(--trait-actif)"></i>À venir</span></div>
       </div>
@@ -380,7 +380,7 @@
   <div class="duo section reveal">
     <section>
       <h2 class="titre-section">Moyennes</h2>
-      <div class="grille" id="grille-moyennes"></div>
+      <div class="grille" id="grille-moyennes" data-niamh="moyennes"></div>
     </section>
     <section>
       <h2 class="titre-section">Temps de roulage</h2>
@@ -391,7 +391,7 @@
   <!-- 6. Météo -->
   <section class="section reveal" id="section-meteo" style="display: none;">
     <h2 class="titre-section">Météo <small id="meteo-compteur"></small></h2>
-    <div class="meteo-grille" id="grille-meteo"></div>
+    <div class="meteo-grille" id="grille-meteo" data-niamh="meteo"></div>
   </section>
 
   <a class="bouton-lien" href="etapes.html">Voir toutes les étapes <span class="fleche">→</span></a>
