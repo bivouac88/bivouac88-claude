@@ -132,7 +132,7 @@
     },
 
     'stats.html': {
-      suivante: { url: 'carte-poi.html', nom: 'Points d’intérêt' },
+      suivante: { url: 'peche/meteo.html', nom: 'Météo & pêche' },
       etapes: [
         {
           target: '#hero-stats',
@@ -158,7 +158,7 @@
     },
 
     'carte-poi.html': {
-      suivante: { url: 'peche/meteo.html', nom: 'Météo & pêche' },
+      suivante: null,
       etapes: [
         {
           target: '#carte',
@@ -179,7 +179,7 @@
     },
 
     'meteo.html': {
-      suivante: null,
+      suivante: { url: 'carte-poi.html', nom: 'Points d’intérêt' },
       etapes: [
         {
           target: '.onglets',
@@ -295,35 +295,27 @@
     var style = document.createElement('style');
     style.id = 'b88-tour-style';
     style.textContent = `
-      .b88-tour-highlight {
-        position: relative !important;
-        z-index: 10002 !important;
-        outline: 3px solid #e58e26 !important;
-        outline-offset: 5px;
-        border-radius: 5px;
-        box-shadow: 0 0 25px rgba(229,142,38,.45) !important;
+      /* Le voile n'est jamais posé par-dessus la cible : il est découpé en
+         quatre panneaux autour d'elle (haut, bas, gauche, droite). Un
+         simple z-index ne suffisait pas, car un parent qui crée un
+         contexte d'empilement (transform, filter, position) enferme la
+         cible sous le voile : les zones encadrées restaient sombres. */
+      .b88-tour-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        pointer-events: none;
       }
-.b88-tour-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  background: rgba(0,0,0,.78);
-  pointer-events: none;
-}
-
-.b88-tour-highlight {
-  position: relative !important;
-  z-index: 10002 !important;
-  outline: 3px solid #e58e26 !important;
-  outline-offset: 5px;
-  border-radius: 5px;
-  box-shadow:
-    0 0 0 9999px rgba(0,0,0,.78),
-    0 0 25px rgba(229,142,38,.45) !important;
-}
-.menu-site.b88-tour-highlight {
-  box-shadow: 0 0 25px rgba(229,142,38,.45) !important;
-}
+      .b88-tour-panneau {
+        position: fixed;
+        background: rgba(0,0,0,.72);
+      }
+      .b88-tour-highlight {
+        outline: 3px solid #e58e26 !important;
+        outline-offset: 4px;
+        border-radius: 5px;
+        box-shadow: 0 0 25px rgba(229,142,38,.5) !important;
+      }
       .b88-tour-card {
         position: fixed;
         z-index: 10003;
@@ -449,6 +441,70 @@
     document.head.appendChild(style);
   }
 
+  function poser(element, gauche, haut, largeur, hauteur) {
+    element.style.left = Math.max(0, gauche) + 'px';
+    element.style.top = Math.max(0, haut) + 'px';
+    element.style.width = Math.max(0, largeur) + 'px';
+    element.style.height = Math.max(0, hauteur) + 'px';
+  }
+
+  // Replace les quatre panneaux du voile autour des cibles de l'étape.
+  // Rien n'est jamais dessiné par-dessus elles : elles restent nettes.
+  function majTrou() {
+    if (!overlay) return;
+
+    var p = overlay.children;
+    var L = window.innerWidth;
+    var H = window.innerHeight;
+    var trou = null;
+
+    cibles.forEach(function (element) {
+      var b = element.getBoundingClientRect();
+      if (!b.width || !b.height) return;
+
+      if (!trou) {
+        trou = { haut: b.top, gauche: b.left, droite: b.right, bas: b.bottom };
+      } else {
+        trou.haut = Math.min(trou.haut, b.top);
+        trou.gauche = Math.min(trou.gauche, b.left);
+        trou.droite = Math.max(trou.droite, b.right);
+        trou.bas = Math.max(trou.bas, b.bottom);
+      }
+    });
+
+    if (!trou) {
+      // Étape sans cible : le voile couvre tout l'écran.
+      poser(p[0], 0, 0, L, H);
+      poser(p[1], 0, 0, 0, 0);
+      poser(p[2], 0, 0, 0, 0);
+      poser(p[3], 0, 0, 0, 0);
+      return;
+    }
+
+    // Marge : le contour fait 3 px avec 4 px de décalage.
+    var m = 9;
+    var haut = Math.max(0, trou.haut - m);
+    var bas = Math.min(H, trou.bas + m);
+    var gauche = Math.max(0, trou.gauche - m);
+    var droite = Math.min(L, trou.droite + m);
+
+    poser(p[0], 0, 0, L, haut);                        // au-dessus
+    poser(p[1], 0, bas, L, H - bas);                   // en dessous
+    poser(p[2], 0, haut, gauche, bas - haut);          // à gauche
+    poser(p[3], droite, haut, L - droite, bas - haut); // à droite
+  }
+
+  var trouDemande = false;
+
+  function replacerTrou() {
+    if (!actif || trouDemande) return;
+    trouDemande = true;
+    requestAnimationFrame(function () {
+      trouDemande = false;
+      majTrou();
+    });
+  }
+
   function nettoyerCibles() {
     cibles.forEach(function (element) {
       element.classList.remove('b88-tour-highlight');
@@ -465,6 +521,8 @@
     // Informe scene-reader.js que la visite est terminée.
     document.dispatchEvent(new CustomEvent('b88:tour-end'));
     document.removeEventListener('keydown', toucheClavier);
+    window.removeEventListener('scroll', replacerTrou);
+    window.removeEventListener('resize', replacerTrou);
 
     if (observateur) {
       observateur.disconnect();
@@ -498,6 +556,14 @@
   function creerPanneau() {
     overlay = document.createElement('div');
     overlay.className = 'b88-tour-overlay';
+
+    // Quatre panneaux : haut, bas, gauche, droite. Le trou entre eux
+    // laisse la zone mise en avant en pleine lumière.
+    for (var n = 0; n < 4; n++) {
+      var panneau = document.createElement('div');
+      panneau.className = 'b88-tour-panneau';
+      overlay.appendChild(panneau);
+    }
 
     carte = document.createElement('div');
     carte.className = 'b88-tour-card';
@@ -614,6 +680,9 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Le trou suit la cible : tout de suite, puis à la fin du défilement.
+    majTrou();
+
     carte.querySelector('.b88-tour-counter').textContent =
       (index + 1) + ' / ' + etapes.length;
 
@@ -631,6 +700,7 @@
     attendreFinDefilement(generation, function () {
       // Sur resume.html, etapes.length vaut 9 : les signaux restent
       // « b88:1sur9 » … « b88:9sur9 », ceux qu'attendent les scènes de Niamh.
+      majTrou();
       publierEtatVisite('b88:' + (index + 1) + 'sur' + etapes.length);
     });
   }
@@ -693,6 +763,10 @@
     document.dispatchEvent(new CustomEvent('b88:tour-start'));
 
     creerPanneau();
+
+    window.addEventListener('scroll', replacerTrou, { passive: true });
+    window.addEventListener('resize', replacerTrou);
+
     afficherEtape();
 
     return true;

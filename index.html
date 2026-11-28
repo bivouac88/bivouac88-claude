@@ -118,6 +118,10 @@
       display: flex;
     }
 
+    /* Le logo déborde sous la barre : le menu ouvert passe au-dessus,
+       sinon il masque la première entrée. */
+    .hub-nav-links { z-index: 6; }
+
     /* Grand écran : les liens sont dans la barre, plus de burger.
        Le seuil est haut (1366px) parce que les onglets + les boutons
        (Soutenir, Partager, Instagram, thème) doivent tenir à droite du
@@ -138,17 +142,34 @@
         border: 0;
         box-shadow: none;
       }
-      .hub-nav-links a {
+      /* De vrais onglets : chacun a son cadre, sinon la rangée se lit
+         comme une seule longue phrase. Le sélecteur est plus précis que
+         la règle de base plus bas dans la feuille, qui sert au menu
+         déroulant du burger. */
+      .hub-nav .hub-nav-links a {
         white-space: nowrap;
-        padding: 8px 10px;
+        padding: 7px 12px;
+        font-family: var(--mono, monospace);
         font-size: 12px;
-        font-weight: 500;
-        letter-spacing: .04em;
-        text-transform: uppercase;
-        color: var(--discret, #9c907b);
-        border-radius: 4px;
+        font-weight: 600;
+        letter-spacing: .03em;
+        text-transform: none;
+        color: var(--papier-doux, #ded2bd);
+        background: rgba(255, 255, 255, .025);
+        border: 1px solid var(--trait, #342a22);
+        border-radius: 999px;
+        transition: color .2s ease, border-color .2s ease, background .2s ease;
       }
-      .hub-nav-links a:hover { background: rgba(229, 142, 38, .1); }
+      /* Pas de chevron ni de glissement au survol sur les onglets :
+         ces deux effets sont réservés au menu déroulant. */
+      .hub-nav .hub-nav-links a::after { content: none; }
+      .hub-nav .hub-nav-links a:hover,
+      .hub-nav .hub-nav-links a:focus-visible {
+        padding: 7px 12px;
+        color: var(--accent, #e58e26);
+        border-color: var(--accent, #e58e26);
+        background: rgba(229, 142, 38, .12);
+      }
     }
 
     /* Soutenir / Partager / thème : même famille visuelle que le hub */
@@ -301,21 +322,45 @@
     .hub-burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
     .hub-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
-    /* MODIF : onglets plus grands et plus lisibles */
+    /* Menu déroulant du burger : une ligne par page, séparée de la
+       suivante, avec un chevron, pour qu'on voie des entrées de menu. */
     .hub-nav-links a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
       color: var(--papier, #f2ebd9);
       font-family: var(--mono, monospace);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
       text-decoration: none;
-      padding: 8px 2px;
-      transition: color .2s ease;
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--trait, #342a22);
+      transition: color .2s ease, padding-left .2s ease;
+    }
+
+    .hub-nav-links a:last-child {
+      border-bottom: 0;
+    }
+
+    .hub-nav-links a::after {
+      content: '\203A';
+      font-size: 17px;
+      line-height: 1;
+      color: var(--accent, #e58e26);
+      opacity: .65;
     }
 
     .hub-nav-links a:hover,
     .hub-nav-links a:focus-visible {
       color: var(--accent, #e58e26);
+      padding-left: 8px;
+    }
+
+    .hub-nav-links a:hover::after,
+    .hub-nav-links a:focus-visible::after {
+      opacity: 1;
     }
 
     /* Bannière principale */
@@ -761,7 +806,6 @@
       .hub-nav-links a {
         padding: 11px 2px;
         font-size: 14px;
-        text-align: right;
       }
 
       /* La bannière laisse la place au logo qui déborde dessus */
