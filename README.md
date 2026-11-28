@@ -36,7 +36,7 @@ un helper `visible(e)`/`premierAVenir` (stats.html) ou `estSecrete`
 | `carte-poi.html` | Carte des points d'intérêt (POI) |
 | `peche/meteo.html` | Météo + indice pêche |
 | `trace.html` | Visualiseur GPX minimal, embarquable (pas de menu/pied de page) |
-| `journal.html` | Journal narratif (page à part, pas encore harmonisée) |
+| `journal.html` | Journal narratif, présenté comme un carnet qui se feuillette |
 
 Toutes les pages sauf `trace.html` chargent `commun.js` et `style.css`.
 
@@ -93,17 +93,38 @@ intégré d'Instagram (plus petit, ~360px, hauteur mangée par ses barres).
   zooment au focus.
 - **`html.insta`** (posée par `commun.js` d'après le user-agent) : réservée
   aux vrais bugs du navigateur Instagram, jamais à la mise en page.
-  `journal.html` l'utilise encore (page pas encore harmonisée).
 
 Avant de livrer un changement visuel : vérifier chaque page touchée à
 320, 360 (Instagram), 390, 768, 820, 1024, 1280, 1440 et 1920px —
 aucun défilement horizontal, rien qui se chevauche.
 
+## Le carnet (`journal.html`)
+
+Un seul moteur pour tous les écrans, dans la page elle-même :
+
+- Le livre est en CSS 3D (`perspective` + `rotateY`, charnière au centre).
+  Au-dessus de 1100px on voit la double page ; en dessous, le livre est
+  dessiné en double largeur (`width: 200%; margin-left: -100%`) dans un
+  conteneur `overflow: hidden`, ce qui n'affiche qu'une page à la fois
+  **sans** changer la géométrie. Pas de rechargement au redimensionnement.
+- `journal/journal-3d.css` et `.js` ajoutent la lampe, l'ombre portée et la
+  poussière, sur tous les écrans, sauf en `prefers-reduced-motion`.
+- La **cartouche d'étape** (`cartoucheHTML`) n'est rendue que pour une étape
+  `fait === true` : une étape à venir n'entre jamais dans la table
+  `parEtape`. C'est la règle de sécurité de position, côté journal.
+- Le **ruban de route** (sous 1100px), le **signet** (`b88-carnet-page` dans
+  `localStorage`) et la **visionneuse photo** sont construits en fin de
+  `bureau()`.
+- Les photos portent `data-galerie="journal"` et `data-date` : c'est le
+  point d'accroche de la future galerie du hub.
+- Le **tampon de date** est positionné en absolu en bas de page, jamais
+  dans le flux : un titre long ne peut plus passer dessous.
+
 ## Sécurité (CSP)
 
 Chaque page a sa propre balise `Content-Security-Policy`, limitée à ses
 vraies dépendances externes (pas de wildcard de confort). Points communs à
-toutes les pages (sauf `journal.html`, pas encore passée en revue) :
+toutes les pages :
 - `form-action 'none'` partout : il n'y a aucun `<form>` sur le site.
 - `meta name="referrer" content="strict-origin-when-cross-origin"` partout.
 
