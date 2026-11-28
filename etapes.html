@@ -25,10 +25,9 @@
 <style>
 :root { --largeur: 1700px; }
 
-/* ---------- Révélation au scroll ---------- */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16,1,0.3,1); }
-.reveal.in-vue { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+/* Révélation au scroll : mécanisme commun dans style.css, distance/durée propres à
+   cette page (plus rapide que la valeur par défaut) */
+.reveal { --reveal-decalage: 18px; --reveal-duree: .6s; }
 
 /* ---------- En-tête récap ---------- */
 .recap-piste {

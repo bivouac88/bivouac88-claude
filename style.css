@@ -709,3 +709,18 @@ html.insta .pied img {
 @keyframes b88-respire { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 .mystere-sceau svg { width: 26px; height: 26px; stroke: var(--discret); }
 .mystere-sous { font: 400 italic 11px var(--serif); color: var(--discret-sombre); letter-spacing: 0.01em; }
+
+/* ===== Révélation au scroll : mécanisme commun (resume.html, etapes.html, stats.html).
+   Une page qui veut une distance/durée différente surcharge juste les deux variables,
+   par ex. : .reveal { --reveal-decalage: 18px; --reveal-duree: .6s; } */
+.reveal {
+  --reveal-decalage: 22px;
+  --reveal-duree: .7s;
+  opacity: 0;
+  transform: translateY(var(--reveal-decalage));
+  transition: opacity var(--reveal-duree) ease, transform var(--reveal-duree) cubic-bezier(.16, 1, .3, 1);
+}
+.reveal.in-vue { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}

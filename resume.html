@@ -40,10 +40,8 @@ main{padding-bottom:80px}
 .titre-page{margin-bottom:2px}
 .sous-titre-page{margin-bottom:22px}
 
-/* ---- Révélation au scroll ---- */
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1)}
-.reveal.in-vue{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+/* Révélation au scroll : mécanisme commun dans style.css (valeurs par défaut déjà celles
+   utilisées ici, aucun changement visuel) */
 
 h2.titre-section{font-size:clamp(17px,2.2vw,21px);font-weight:600;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--trait-subtil);display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 
