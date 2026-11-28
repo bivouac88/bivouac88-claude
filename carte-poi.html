@@ -23,7 +23,7 @@
 :root { --largeur: 1700px; }
 main { padding-bottom: 80px; }
 @media (min-width: 768px) { main { padding: 14px 20px 8px; } }
-@media (max-width: 600px) { main { padding: 14px 12px 64px; } }
+@media (max-width: 767px) { main { padding: 14px 12px 64px; } }
 
 .intro { margin: 0; font: 400 12px var(--mono); color: var(--discret); line-height: 1.5; }
 .erreur { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--trait); border-radius: 10px; color: var(--discret); font: 400 12px var(--mono); }
@@ -246,7 +246,7 @@ main { padding-bottom: 80px; }
     left: 10px; right: 10px; bottom: 10px; top: auto; width: auto; max-width: none;
     max-height: 56%;
   }
-  #panneau.replie { max-height: none; }
+  #panneau.replie { max-height: none; bottom: 10px; }
   .leaflet-top.leaflet-right { margin-top: 10px; }
   .leaflet-top.leaflet-right .leaflet-control { margin: 0 10px 0 0; }
 }
@@ -333,10 +333,19 @@ new ResizeObserver(function () { carte.invalidateSize(); }).observe(cadre);
     var panneau = document.getElementById('panneau');
     var toggle = document.getElementById('panneau-toggle');
     if (!panneau || !toggle) return;
-    toggle.addEventListener('click', function () {
-      var replie = panneau.classList.toggle('replie');
+    function majToggle(replie) {
       toggle.setAttribute('aria-expanded', String(!replie));
       toggle.setAttribute('aria-label', replie ? 'Déplier le panneau' : 'Replier le panneau');
+    }
+    // Téléphone (Instagram compris) : la carte d'abord, les filtres repliés
+    // en bas ; un toucher sur la flèche les déplie.
+    if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+      panneau.classList.add('replie');
+      majToggle(true);
+    }
+    toggle.addEventListener('click', function () {
+      var replie = panneau.classList.toggle('replie');
+      majToggle(replie);
       setTimeout(function () { carte.invalidateSize(); }, 320);
     });
   })();

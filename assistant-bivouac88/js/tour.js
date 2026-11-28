@@ -274,6 +274,15 @@
         background: #e58e26;
         color: #12100e;
       }
+      /* Téléphone : bouton plus discret, au-dessus de la barre système */
+      @media (max-width: 767px) {
+        .b88-tour-launch {
+          left: 12px;
+          bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+          padding: 8px 12px;
+          font-size: 12px;
+        }
+      }
       @media (max-width: 480px) {
         .b88-tour-card {
           bottom: 12px;
