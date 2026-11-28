@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#12100e">
@@ -29,7 +29,6 @@
   <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./assistant-bivouac88/css/dialogue.css">
 <link rel="stylesheet" href="./assistant-bivouac88/css/character.css">
-<link rel="stylesheet" href="./instagram/css/index.css">
   <title>Bivouac88 — Lost but Free</title>
   <style>
     *,
@@ -69,7 +68,7 @@
       justify-content: space-between;
       gap: 28px;
       width: 100%;
-      padding: 24px clamp(20px, 7vw, 110px); /* MODIF : 18px -> 24px */
+      padding: clamp(14px, 2vw + 8px, 24px) clamp(14px, 7vw, 110px);
       background: var(--carte, #1b1612);
       border-bottom: 1px solid var(--trait, #342a22);
     }
@@ -80,7 +79,7 @@
       top: 24px;
       left: clamp(24px, calc(5vw + 20px), 100px);
       display: block;
-      width: 200px;
+      width: clamp(150px, 10vw + 70px, 200px);
       height: auto;
     }
 
@@ -164,8 +163,8 @@
       position: relative;
       isolation: isolate;
       display: flex;
-      min-height: min(690px, 76vh);
-      padding: 100px 24px 110px;
+      min-height: min(690px, calc(var(--hauteur-ecran, 100vh) * .76));
+      padding: clamp(58px, 6vw + 36px, 100px) clamp(16px, 2vw + 8px, 24px) clamp(64px, 7vw + 38px, 110px);
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -182,17 +181,17 @@
       right: 0;
       bottom: 0;
       left: 0;
-      height: 110px;
+      height: clamp(75px, 4vw + 60px, 110px);
       background: linear-gradient(transparent, var(--fond, #12100e));
       content: "";
     }
 
     .test-eyebrow {
-      margin: 0 0 20px;
+      margin: 0 0 clamp(13px, 1vw + 9px, 20px);
       color: var(--papier-doux, #ded2bd);
       font-family: var(--mono, monospace);
-      font-size: 11px;
-      letter-spacing: .24em;
+      font-size: clamp(9px, .3vw + 8px, 11px);
+      letter-spacing: clamp(.17em, .4vw, .24em);
       text-transform: uppercase;
     }
 
@@ -200,7 +199,7 @@
       margin: 0;
       color: #fff;
       font-family: var(--serif, Georgia, serif);
-      font-size: clamp(48px, 9vw, 104px);
+      font-size: clamp(40px, 10vw + 6px, 104px);
       font-weight: 700;
       letter-spacing: .035em;
       line-height: .98;
@@ -214,10 +213,10 @@
     .test-hero > p:not(.test-eyebrow) {
       width: 100%;
       max-width: 1100px;
-      margin: 25px auto 0;
+      margin: clamp(17px, 1vw + 13px, 25px) auto 0;
       color: #f2ebd9;
       font-family: var(--serif, Georgia, serif);
-      font-size: clamp(16px, 2vw, 19px);
+      font-size: clamp(14px, .6vw + 12px, 19px);
       line-height: 1.8;
       text-align: center;
       text-shadow: 0 2px 12px rgba(0, 0, 0, .5);
@@ -225,9 +224,9 @@
 
     .test-button {
       display: inline-flex;
-      min-height: 46px;
-      margin-top: 34px;
-      padding: 13px 23px;
+      min-height: 44px;
+      margin-top: clamp(23px, 1.5vw + 18px, 34px);
+      padding: 12px clamp(18px, 1vw + 14px, 23px);
       align-items: center;
       justify-content: center;
       border: 1px solid var(--accent, #e58e26);
@@ -258,54 +257,54 @@
     }
 
     .test-content {
-      width: min(1100px, 100% - 44px);
+      width: min(1100px, 100% - clamp(36px, 2vw + 30px, 44px));
       margin: 0 auto;
-      padding: 35px 0 88px;
+      padding: 35px 0 clamp(52px, 5vw + 36px, 88px);
     }
 
     .test-section-heading {
       max-width: 760px;
-      margin: 0 auto 42px;
+      margin: 0 auto clamp(27px, 2vw + 20px, 42px);
       text-align: center;
     }
 
     .test-kicker {
-      margin: 0 0 13px;
+      margin: 0 0 clamp(10px, .4vw + 9px, 13px);
       color: var(--accent, #e58e26);
       font-family: var(--mono, monospace);
-      font-size: 10px;
+      font-size: clamp(9px, .2vw + 8.5px, 10px);
       letter-spacing: .2em;
       text-transform: uppercase;
     }
 
     .test-section-heading h2,
     .test-story-copy h2 {
-      margin: 0 0 18px;
+      margin: 0 0 clamp(13px, .6vw + 11px, 18px);
       color: var(--papier, #f2ebd9);
       font-family: var(--serif, Georgia, serif);
-      font-size: clamp(29px, 4vw, 43px);
+      font-size: clamp(26px, 2.5vw + 18px, 43px);
       font-weight: 600;
-      line-height: 1.15;
+      line-height: 1.13;
     }
 
     .test-section-heading p,
     .test-story-copy p {
       margin: 0;
       color: var(--discret, #9c907b);
-      font-size: 15px;
+      font-size: clamp(13px, .3vw + 12px, 15px);
       line-height: 1.9;
     }
 
     .test-cards {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      gap: clamp(11px, 1vw + 8px, 18px);
     }
 
     .test-card {
       display: block;
       min-height: 235px;
-      padding: 30px 27px;
+      padding: clamp(21px, 1.2vw + 17px, 30px) clamp(20px, .9vw + 17px, 27px);
       border: 1px solid var(--trait, #342a22);
       border-radius: 5px;
       background: var(--carte, #1b1612);
@@ -322,18 +321,18 @@
 
     .test-card-number {
       display: block;
-      margin-bottom: 27px;
+      margin-bottom: clamp(14px, 1.5vw + 9px, 27px);
       color: var(--accent, #e58e26);
       font-family: var(--mono, monospace);
-      font-size: 11px;
+      font-size: clamp(10px, .2vw + 9.5px, 11px);
       letter-spacing: .12em;
     }
 
     .test-card h3 {
-      margin: 0 0 12px;
+      margin: 0 0 clamp(8px, .5vw + 6px, 12px);
       color: var(--papier, #f2ebd9);
       font-family: var(--serif, Georgia, serif);
-      font-size: 23px;
+      font-size: clamp(21px, .3vw + 20px, 23px);
       font-weight: 600;
     }
 
@@ -349,7 +348,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-top: 38px;
+      margin-top: clamp(26px, 1.5vw + 21px, 38px);
       text-align: center;
     }
 
@@ -357,15 +356,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      min-width: 270px;
-      padding: 17px 28px;
+      gap: clamp(12px, .8vw + 9px, 18px);
+      width: min(100%, 320px);
+      min-width: min(100%, 270px);
+      padding: clamp(15px, .3vw + 14px, 17px) clamp(18px, 1.2vw + 14px, 28px);
       border: 1px solid var(--accent, #e58e26);
       border-radius: 4px;
       background: var(--accent, #e58e26);
       color: #17120d;
       font-family: var(--mono, monospace);
-      font-size: 12px;
+      font-size: clamp(11px, .2vw + 10.5px, 12px);
       font-weight: 700;
       letter-spacing: .12em;
       cursor: pointer;
@@ -393,9 +393,9 @@
     }
 
     .test-guided-wrapper p {
-      margin: 13px 0 0;
+      margin: clamp(10px, .4vw + 9px, 13px) 0 0;
       color: var(--discret, #9c907b);
-      font-size: 12px;
+      font-size: clamp(11px, .2vw + 10.5px, 12px);
       letter-spacing: .04em;
     }
 
@@ -408,12 +408,12 @@
 
     .test-story-inner {
       display: grid;
-      width: min(1100px, 100% - 44px);
+      width: min(1100px, 100% - clamp(36px, 2vw + 30px, 44px));
       margin: 0 auto;
-      padding: 78px 0;
+      padding: clamp(44px, 4vw + 30px, 78px) 0;
       grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr);
       align-items: center;
-      gap: 60px;
+      gap: clamp(22px, 4vw + 8px, 60px);
     }
 
     .test-story-copy h2 {
@@ -425,7 +425,7 @@
     }
 
     .test-story-note {
-      padding: 30px;
+      padding: clamp(20px, 1.2vw + 16px, 30px);
       border-left: 2px solid var(--accent, #e58e26);
       background: var(--fond, #12100e);
     }
@@ -434,14 +434,14 @@
       margin: 0;
       color: var(--papier-doux, #ded2bd);
       font-family: var(--serif, Georgia, serif);
-      font-size: 20px;
+      font-size: clamp(17px, .4vw + 16px, 20px);
       font-style: italic;
       line-height: 1.6;
     }
 
     /* Galerie photos (fond plus sombre que le bandeau au-dessus) */
     .test-photo-section {
-      padding: 88px 22px;
+      padding: clamp(48px, 4.5vw + 32px, 88px) clamp(18px, .5vw + 16px, 22px);
       background: var(--fond, #12100e);
       text-align: center;
     }
@@ -450,7 +450,7 @@
       margin: 0 0 14px;
       color: var(--papier, #f2ebd9);
       font-family: var(--serif, Georgia, serif);
-      font-size: clamp(28px, 4vw, 38px);
+      font-size: clamp(26px, 1.6vw + 20px, 38px);
       font-weight: 600;
     }
 
@@ -458,7 +458,7 @@
       max-width: 620px;
       margin: 0 auto;
       color: var(--discret, #9c907b);
-      font-size: 14px;
+      font-size: clamp(13px, .2vw + 12.5px, 14px);
       line-height: 1.8;
     }
 
@@ -466,9 +466,9 @@
     .test-coming {
       display: flex;
       max-width: 760px;
-      min-height: 260px;
-      margin: 46px auto 0;
-      padding: 56px 24px;
+      min-height: clamp(170px, 12vw + 125px, 260px);
+      margin: clamp(27px, 2.5vw + 18px, 46px) auto 0;
+      padding: clamp(35px, 3vw + 24px, 56px) clamp(18px, 1vw + 14px, 24px);
       align-items: center;
       justify-content: center;
       border: 2px dashed rgba(229, 142, 38, .45);
@@ -481,7 +481,7 @@
       margin: 0;
       color: var(--papier, #f2ebd9);
       font-family: var(--serif, Georgia, serif);
-      font-size: clamp(36px, 6vw, 58px);
+      font-size: clamp(34px, 3vw + 23px, 58px);
       font-weight: 700;
       font-style: italic;
       letter-spacing: .03em;
@@ -493,59 +493,82 @@
       outline-offset: 4px;
     }
 
-    /* Adaptation tablette et mobile */
-    @media (max-width: 760px) {
+    /* ---- Mobile (< 768px) : téléphones ET navigateur Instagram ----
+       Seuls les changements de structure sont ici : les tailles, elles,
+       glissent toutes seules grâce aux clamp() ci-dessus. Plus de fichier
+       séparé pour Instagram (ancien instagram/css/index.css). */
+    @media (max-width: 767px) {
+      .test-page { padding-top: 0; }
+
       .test-nav {
-        align-items: center;
+        position: relative;
+        overflow: visible;
         flex-direction: row;
-        gap: 14px;
-        padding: 17px 22px;
+        align-items: center;
+      }
+
+      /* Logo à cheval entre la barre du menu et la bannière */
+      .test-logo {
+        top: 100%;
+        left: clamp(12px, 4vw, 22px);
+        transform: translateY(-50%);
+        width: clamp(90px, 26vw, 140px);
+        margin: 0;
+        z-index: 5;
       }
 
       .test-burger {
-        flex-shrink: 0;
-        margin-left: auto;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        margin: 0 0 0 auto;
+        align-self: center;
+        touch-action: manipulation;
       }
 
       .test-nav-links {
-        justify-content: flex-start;
-        gap: 12px 20px;
+        right: 12px;
+        left: 12px;
+        min-width: 0;
+        padding: 12px 16px;
+        gap: 2px;
       }
 
+      .test-nav-links a {
+        padding: 11px 2px;
+        font-size: 14px;
+        text-align: right;
+      }
+
+      /* La bannière laisse la place au logo qui déborde dessus */
       .test-hero {
-        min-height: 520px;
-        padding: 80px 22px 95px;
+        min-height: 0;
+        padding-top: calc(clamp(90px, 26vw, 140px) / 2 + 28px);
+        background-position: center center;
       }
 
-      .test-content {
-        padding: 65px 0;
-      }
+      .test-hero > p:not(.test-eyebrow) { max-width: 440px; }
 
-      .test-cards {
-        grid-template-columns: 1fr;
-      }
+      .test-cards { grid-template-columns: 1fr; }
 
       .test-card {
-        min-height: auto;
+        min-height: 0;
         display: block;
         color: inherit;
         text-decoration: none;
       }
 
-      .test-story-inner {
-        padding: 62px 0;
-        grid-template-columns: 1fr;
-        gap: 30px;
-      }
+      .test-story-inner { grid-template-columns: 1fr; }
 
-      .test-photo-section {
-        padding: 60px 22px;
-      }
-
-      .test-coming {
-        min-height: 200px;
-        padding: 40px 18px;
-      }
+      /* Interlignes un peu plus serrés sur petit écran */
+      .test-hero > p:not(.test-eyebrow) { line-height: 1.55; }
+      .test-section-heading p,
+      .test-story-copy p { line-height: 1.7; }
+      .test-card p,
+      .test-photo-section p { line-height: 1.65; }
+      .test-photo-section h2 { line-height: 1.15; }
+      .test-story-note p { line-height: 1.5; }
+      .test-content { padding-top: 42px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
