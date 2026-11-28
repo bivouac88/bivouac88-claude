@@ -481,8 +481,12 @@ f.appendChild(document.createTextNode('Made with ♥ by Tito'));
   document.addEventListener('DOMContentLoaded', function () {
     if (!('IntersectionObserver' in window)) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var CIBLES = '.stat-boite, .stat-secondaire, .carte-stat, .carte-record, .hero, .graphique';
-    if (/etapes/.test(location.pathname)) CIBLES += ', #journal > .etape';
+    // .carte-record et .hero ne correspondent plus à rien dans le HTML actuel
+    // (classes renommées lors d'une refonte) ; #journal > .etape a été retiré
+    // d'ici car ces éléments portent déjà .reveal sur etapes.html et sont gérés
+    // par B88.creerRevelateur — les observer aussi ici les faisait apparaître
+    // deux fois, par deux mécanismes différents.
+    var CIBLES = '.stat-boite, .stat-secondaire, .carte-stat, .graphique';
     var obs = new IntersectionObserver(function (liste) {
       liste.forEach(function (it) {
         if (!it.isIntersecting) return;
