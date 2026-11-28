@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://static.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://static.cloudflareinsights.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#12100e">
 <meta name="description" content="Bivouac88 — le carnet de route d'un voyage à vélo à travers l'Europe.">
@@ -374,10 +374,13 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+      /* Illustration maison, servie depuis le dépôt : aucune dépendance
+         extérieure, 21 Ko, et la CSP n'a plus d'exception à faire.
+         Source vectorielle : images/accueil-foret.svg */
       background:
-        linear-gradient(180deg, rgba(18, 16, 14, .48), rgba(18, 16, 14, .82)),
-        url("https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=2000&q=85")
-        center 52% / cover no-repeat;
+        linear-gradient(180deg, rgba(18, 16, 14, .34), rgba(18, 16, 14, .78)),
+        url("images/accueil-foret.webp")
+        center 58% / cover no-repeat;
     }
 
     .hub-hero::after {
