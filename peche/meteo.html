@@ -918,9 +918,13 @@ function $(id) { return document.getElementById(id); }
   $('f-q').addEventListener('input', function () { affiches = PAGE; majVues(false); });
 
   function chargerLacs() {
-    fetch('lacs.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error('lacs.json : HTTP ' + r.status); return r.json(); })
-      .then(function (d) {
+    // Cache local « stale-while-revalidate » (données quasi statiques, mises à jour
+    // manuellement) : affichage immédiat dès la 2e visite, mise à jour en tâche de fond.
+    B88.chargerAvecCache({
+      cle: 'b88-lacs-v1',
+      url: 'lacs.json',
+      valide: function (d) { return !!(d && Array.isArray(d.lacs)); },
+      afficher: function (d) {
         tous = (d.lacs || []).map(function (r) {
           return { id: r[0], nom: r[1], type: normType(r[2]), src: r[5] || 'auto', lat: r[3], lng: r[4], km: distKm(POS.lat, POS.lng, r[3], r[4]) };
         }).sort(function (a, b) { return a.km - b.km; });
@@ -928,8 +932,11 @@ function $(id) { return document.getElementById(id); }
         $('maj-lacs').textContent = maj ? 'Liste mise à jour le ' + maj : '';
         chargeOk = true;
         majVues(ongletActif === 'carte' && !carte);
-      })
-      .catch(function (e) { $('compte').textContent = 'Liste des étangs indisponible (' + e.message + ').'; });
+      },
+      messageErreur: function (affiche) {
+        if (!affiche) $('compte').textContent = 'Liste des étangs indisponible.';
+      }
+    });
   }
   // ── Météo ──
   var DERNIERE = 0;
@@ -1225,10 +1232,16 @@ var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon l
     if (milieu !== 'douce' || groupe === 'tous' || !liste.length) return;
     groupe = e.detail; choisi = null; dessiner();
   });
-  fetch('poissons.json', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function (d) { liste = d.especes || []; dessiner(); })
-    .catch(function (e) { sec.innerHTML = '<div class="etat">Liste des espèces indisponible (poissons.json : ' + esc(e.message) + ').</div>'; });
+  // Cache local « stale-while-revalidate » : affichage immédiat dès la 2e visite.
+  B88.chargerAvecCache({
+    cle: 'b88-poissons-v1',
+    url: 'poissons.json',
+    valide: function (d) { return !!(d && Array.isArray(d.especes)); },
+    afficher: function (d) { liste = d.especes || []; dessiner(); },
+    messageErreur: function (affiche) {
+      if (!affiche) sec.innerHTML = '<div class="etat">Liste des espèces indisponible.</div>';
+    }
+  });
 })();
 </script>
 </body>

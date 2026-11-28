@@ -54,6 +54,48 @@
     var num = parseFloat(str);
     return isNaN(num) ? 0 : Math.round(num * 60);
   }
+  // Charge des données JSON avec cache local « stale-while-revalidate » : affiche
+  // immédiatement la dernière version connue (si elle est valide), puis va chercher la
+  // version à jour en tâche de fond et ne redessine que si le texte a changé. Partagé par
+  // resume.html/etapes.html/stats.html, qui utilisent la MÊME clé de cache : naviguer de
+  // l'une à l'autre profite déjà du cache rempli par la première page visitée.
+  //   opts.cle           : clé localStorage
+  //   opts.url           : URL à charger (texte, parsé en JSON ensuite)
+  //   opts.valide(d)      : les données ont-elles la forme attendue ?
+  //   opts.afficher(d, estCache) : appelé pour dessiner les données (une fois pour la
+  //                         version en cache si elle existe, puis à nouveau pour la
+  //                         version fraîche si le texte a changé)
+  //   opts.messageErreur(affiche) : appelé si le chargement réseau échoue ; `affiche`
+  //                         indique si une version en cache a pu être montrée malgré tout
+  //   opts.sansDonnees()  : optionnel, appelé seulement si le réseau échoue ET qu'aucune
+  //                         version en cache n'existait
+  //   opts.verifTaille(txt) : optionnel, garde-fou appelé sur le texte brut avant de le
+  //                         parser ; renvoyer false fait échouer le chargement comme une
+  //                         erreur réseau (ex. résume.html refuse une réponse > 2 Mo)
+  function chargerAvecCache(opts) {
+    var affiche = null;
+    try {
+      var brut = localStorage.getItem(opts.cle);
+      if (brut) {
+        var c = JSON.parse(brut);
+        if (opts.valide(c)) { opts.afficher(c, true); affiche = brut; }
+      }
+    } catch (e) { affiche = null; }
+
+    fetch(opts.url)
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
+      .then(function (txt) {
+        if (opts.verifTaille && !opts.verifTaille(txt)) throw new Error('taille');
+        var d = JSON.parse(txt);
+        if (!opts.valide(d)) throw new Error('format');
+        try { localStorage.setItem(opts.cle, txt); } catch (e) {}
+        if (txt !== affiche) opts.afficher(d, false);
+      })
+      .catch(function () {
+        opts.messageErreur(!!affiche);
+        if (!affiche && opts.sansDonnees) opts.sansDonnees();
+      });
+  }
   // Crée un activateur de révélation au scroll pour les éléments .reveal : observe une
   // racine donnée et leur ajoute .in-vue dès qu'ils entrent dans la zone visible (ou
   // immédiatement si mouvement réduit / pas d'IntersectionObserver). L'activateur
@@ -219,7 +261,8 @@ window.B88 = Object.freeze({
   iconeMeteo: iconeMeteo,
   compteur: compteur,
   parseMinutes: parseMinutes,
-  creerRevelateur: creerRevelateur
+  creerRevelateur: creerRevelateur,
+  chargerAvecCache: chargerAvecCache
 });
 
    

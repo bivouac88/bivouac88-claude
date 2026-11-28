@@ -706,30 +706,18 @@ function afficherVilles(etapes) {
   }
   function message(txt) { $('erreur').textContent = txt || ''; }
 
-  var affiche = null;
-  try {
-    var brut = localStorage.getItem(CLE_CACHE);
-    if (brut) {
-      var c = JSON.parse(brut);
-      if (valide(c)) { rendre(c); affiche = brut; }
-    }
-  } catch (e) { affiche = null; }
-
-  fetch(API + '?public=1')
-    .then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); })
-    .then(function (txt) {
-      if (txt.length > 2000000) throw new Error('taille');
-      var d = JSON.parse(txt);
-      if (!valide(d)) throw new Error('format');
-      try { localStorage.setItem(CLE_CACHE, txt); } catch (e) {}
-      if (txt !== affiche) rendre(d);
-      message('');
-    })
-    .catch(function () {
+  B88.chargerAvecCache({
+    cle: CLE_CACHE,
+    url: API + '?public=1',
+    valide: valide,
+    verifTaille: function (txt) { return txt.length <= 2000000; },
+    afficher: function (d) { rendre(d); message(''); },
+    messageErreur: function (affiche) {
       message(affiche
         ? 'Connexion impossible : affichage de la dernière version enregistrée. Réessaie dans un instant.'
         : 'Données indisponibles pour le moment. Réessaie dans un instant.');
-    });
+    }
+  });
 
   // ---- Révélation au scroll (purement visuel, indépendant des données) ----
   B88.creerRevelateur({ threshold: .1, rootMargin: '0px 0px -40px 0px' })(document);
