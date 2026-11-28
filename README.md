@@ -107,6 +107,18 @@ Un seul moteur pour tous les écrans, dans la page elle-même :
   dessiné en double largeur (`width: 200%; margin-left: -100%`) dans un
   conteneur `overflow: hidden`, ce qui n'affiche qu'une page à la fois
   **sans** changer la géométrie. Pas de rechargement au redimensionnement.
+  Corollaire : sous 1100px `.carnet` n'a **aucune** marge intérieure
+  horizontale, sinon la fenêtre de rognage est plus large qu'une demi-page
+  et on aperçoit la page voisine sur le côté.
+- En mode une page, `cote` (`'g'` ou `'d'`) dit quelle moitié on lit, et
+  `cam` déplace le livre de 0 à 50 %. Avancer fait soit glisser la vue sur
+  l'autre moitié, soit tourner la feuille quand on est au bord extérieur :
+  sans ça une page sur deux reste hors cadre. Le coin extérieur tourne la
+  feuille, le coin côté dos fait glisser la vue.
+- Le carnet est monté en JavaScript. `html.carnet-js` masque la pile de
+  pages brute jusqu'à `.livre-actif`, avec un bloc d'attente de la même
+  taille que le livre ; un repli de 8 s réaffiche tout si le montage
+  échoue, et sans JavaScript la classe n'est jamais posée.
 - `journal/journal-3d.css` et `.js` ajoutent la lampe, l'ombre portée et la
   poussière, sur tous les écrans, sauf en `prefers-reduced-motion`.
 - La **cartouche d'étape** (`cartoucheHTML`) n'est rendue que pour une étape

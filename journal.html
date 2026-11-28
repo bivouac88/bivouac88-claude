@@ -716,9 +716,12 @@ body.page-journal .pied {
 @media (max-width: 1099px) {
   .carnet {
     display: block;
-    max-width: 560px;
+    /* Pas de marge intérieure horizontale : la fenêtre de rognage doit
+       faire exactement la largeur d'une demi-page, sinon on aperçoit un
+       bout de la page voisine sur le côté. L'air se prend en marge. */
+    max-width: min(560px, 100% - 24px);
     margin: 8px auto 48px;
-    padding: 12px 30px 26px 10px;
+    padding: 12px 0 26px;
     overflow: hidden;
   }
   .livre {
@@ -730,8 +733,15 @@ body.page-journal .pied {
   /* Le coin « page précédente » vit à gauche du livre, donc hors cadre :
      on le ramène juste après la charnière. */
   .livre .coin { width: 58px; height: 58px; }
-  .livre .coin.g { left: 50%; }
-  .livre .coin.d { right: 50%; }
+  /* Les coins restent aux deux bords de la page visible : celui du bord
+     extérieur tourne la feuille, celui du dos fait glisser la vue. */
+  .livre.vue-d .coin.d { right: 0; left: auto; }
+  .livre.vue-d .coin.g { left: 50%; right: auto; }
+  .livre.vue-g .coin.d { right: 50%; left: auto; }
+  .livre.vue-g .coin.g { left: 0; right: auto; }
+  /* Glissement d'une moitié à l'autre : seul ce moment est animé en CSS,
+     le reste du temps c'est le JS qui pose la position à chaque image. */
+  .livre.pan { transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1); }
   /* Les onglets de chapitre déborderaient : la navigation passe par le
      ruban de route, au-dessus du livre. */
   .livre .onglet { display: none; }
@@ -762,6 +772,53 @@ body.page-journal .pied {
   .livre { height: min(70vh, 540px); }
   .feuille { --x-marge: 26px; }
   .livre .feuille-int { padding: 16px 14px 86px calc(var(--x-marge) + 12px); }
+}
+
+/* =========================================================
+   CHARGEMENT — on ne montre rien avant que le livre soit monté
+   ========================================================= */
+.carnet-attente { display: none; }
+html.carnet-js .carnet:not(.livre-actif) {
+  position: relative;
+  /* Hauteur proche de celle du livre monté : la page ne saute pas. */
+  height: min(68vh, 580px);
+  overflow: hidden;
+}
+html.carnet-js .carnet:not(.livre-actif) > * { visibility: hidden; }
+html.carnet-js .carnet:not(.livre-actif) > .carnet-attente {
+  visibility: visible;
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin: 0;
+  /* Une masse sombre à la place du livre : rien ne clignote, et la page
+     garde exactement la même silhouette une fois le carnet monté. */
+  background: linear-gradient(158deg, #3c2819 0%, #2a1b11 56%, #1f140c 100%);
+  border-radius: 10px;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(240, 200, 140, 0.13);
+  color: rgba(240, 200, 140, 0.82);
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+html.carnet-js .carnet:not(.livre-actif) > .carnet-attente::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: carnetTourne 0.9s linear infinite;
+}
+@keyframes carnetTourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html.carnet-js .carnet:not(.livre-actif) > .carnet-attente::before { animation: none; }
+}
+@media (min-width: 1100px) {
+  html.carnet-js .carnet:not(.livre-actif) { height: min(84vh, 760px); }
 }
 
 /* =========================================================
@@ -1197,6 +1254,17 @@ body.page-journal .pied {
 
 <script src="journal/journal-3d.js" defer></script>
 
+<script>
+  /* Le carnet se monte en JavaScript. Tant qu'il n'est pas monté, la pile
+     de pages brute ne doit pas s'afficher : c'est ce qui clignotait au
+     chargement. Sans JavaScript, la classe n'est jamais posée et le
+     contenu reste lisible ; si le montage échoue, le repli le réaffiche. */
+  document.documentElement.className += ' carnet-js';
+  setTimeout(function () {
+    document.documentElement.classList.remove('carnet-js');
+  }, 8000);
+</script>
+
 </head>
 <body class="page-journal" data-page="journal">
   <main>
@@ -1213,6 +1281,7 @@ body.page-journal .pied {
        juste avant sa première entrée.
        ============================================================ -->
   <section class="carnet" data-niamh="carnet">
+    <p class="carnet-attente" role="status">Ouverture du carnet</p>
 
     <!-- Couverture (titre, image et texte à personnaliser plus tard) -->
     <header class="couverture" data-niamh="couverture">
@@ -1333,6 +1402,11 @@ function demarrerCarnet() {
     var ang = [], tilt = [], jeton = [], cache = [], aOnglet = [];
     for (var i = 0; i < L; i++) { ang.push(0); tilt.push(null); jeton.push(0); cache.push(''); aOnglet.push(false); }
     var actifs = 0, verrou = false, drag = null;
+    /* Mode une page : quelle moitié du livre on regarde, et où en est
+       la caméra (0 % = moitié droite, 50 % = moitié gauche). */
+    var cote = 'd', cam = 0, panT = null;
+    var dernierCote = (n % 2) ? 'd' : 'g';   /* dernière page atteignable */
+    var nbPages = (n % 2) ? 2 * maxQ : 2 * maxQ - 1;
     var appelT = null, aTourne = false;
 
     /* Chaque feuille : zone qui défile + fondu du bas */
@@ -1476,9 +1550,22 @@ function demarrerCarnet() {
       }
       livre.style.setProperty('--os-d', osd.toFixed(2));
       livre.style.setProperty('--os-g', osg.toFixed(2));
-      livre.style.transform = deuxPages()
-        ? 'translateX(' + (-25 * (1 - ang[0] / 180)).toFixed(3) + '%)'
-        : 'none';
+      if (deuxPages()) {
+        cam = 0;
+        livre.style.transform = 'translateX(' + (-25 * (1 - ang[0] / 180)).toFixed(3) + '%)';
+        livre.classList.remove('vue-g');
+        livre.classList.remove('vue-d');
+      } else {
+        /* Une seule page visible : la caméra suit la feuille qui tourne,
+           puis se cale sur la moitié qu'on lit. */
+        var kv = -1;
+        if (drag && drag.moved && !drag.pan) kv = drag.k;
+        else for (k = 0; k < L; k++) { if (ang[k] > 0.4 && ang[k] < 179.6) { kv = k; break; } }
+        cam = (kv >= 0 && !verrou) ? 50 * ang[kv] / 180 : (cote === 'g' ? 50 : 0);
+        livre.style.transform = 'translateX(' + cam.toFixed(2) + '%)';
+        livre.classList.toggle('vue-g', cote === 'g');
+        livre.classList.toggle('vue-d', cote !== 'g');
+      }
       livre.classList.toggle('ferme', ang[0] < 90);
     }
 
@@ -1486,7 +1573,7 @@ function demarrerCarnet() {
     function etat() {
       var q = cur();
       cg.hidden = q <= 0;
-      cd.hidden = q <= 0 || q >= maxQ;
+      cd.hidden = q <= 0 || (q >= maxQ && (deuxPages() || cote === dernierCote));
       var e = (2 * q - 2 < n) ? 2 * q - 2 : 2 * q - 3;
       var nomActif = (q >= 1 && e > 0 && feuilles[e]) ? feuilles[e].getAttribute('data-chap') : '';
       chaps.forEach(function (c) { c.el.classList.toggle('actif', c.nom === nomActif); });
@@ -1498,7 +1585,7 @@ function demarrerCarnet() {
       var de = ang[k], id = ++jeton[k], t0 = null;
       if (!opt.doux) actifs++;
       function fin() { if (!opt.doux) actifs--; }
-      if (de === cible) { fin(); if (opt.fini) opt.fini(); return; }
+      if (de === cible) { fin(); render(); etat(); if (opt.fini) opt.fini(); return; }
       tilt[k] = null;
       function pas(t) {
         if (jeton[k] !== id) { fin(); return; }
@@ -1516,27 +1603,51 @@ function demarrerCarnet() {
       if (cur() >= 1) { aTourne = true; clearTimeout(appelT); }
     }
 
+    /* Mode une page : on glisse d'une moitié du livre à l'autre sans
+       tourner la feuille. C'est ce qui rend toutes les pages lisibles. */
+    function panVers(nouveau) {
+      if (cote === nouveau) return;
+      cote = nouveau;
+      livre.classList.add('pan');
+      render();
+      etat();
+      clearTimeout(panT);
+      panT = setTimeout(function () { livre.classList.remove('pan'); }, 500);
+    }
+
     /* Un tour de page (sens +1 : vers l'avant, -1 : vers l'arrière) */
     function tourner(sens) {
       if (actifs || verrou || drag) return;
       var q = cur();
+      if (!deuxPages() && q >= 1) {
+        /* D'abord la moitié voisine, la feuille ne tourne qu'au bord. */
+        if (sens > 0 && cote === 'g') {
+          if (q >= maxQ && dernierCote === 'g') return;
+          premier(); panVers('d'); return;
+        }
+        if (sens < 0 && cote === 'd') { premier(); panVers('g'); return; }
+      }
       if (sens > 0 && q >= maxQ) return;
       var k = sens > 0 ? q : q - 1;
       if (k < 0) return;
       premier();
       var cible = sens > 0 ? 180 : 0;
+      if (!deuxPages()) cote = sens > 0 ? 'g' : 'd';
       anim(k, cible, dureePour(k, cible));
     }
 
     /* Avance rapide vers un état (clic sur un onglet) */
-    function aller(cibleQ) {
+    function aller(cibleQ, cibleCote) {
       if (actifs || verrou || drag) return;
       cibleQ = clamp(cibleQ, 1, maxQ);
       var q = cur();
-      if (cibleQ === q) return;
+      var cc = deuxPages() ? null : (cibleCote || cote);
+      if (cibleQ === q) { if (cc) panVers(cc); return; }
       premier();
       var sens = cibleQ > q ? 1 : -1, nb = Math.abs(cibleQ - q), vite = reduit ? 250 : 520;
       verrou = true;
+      if (cc) { cote = cc; livre.classList.add('pan'); clearTimeout(panT);
+                panT = setTimeout(function () { livre.classList.remove('pan'); }, nb * 110 + vite + 80); }
       for (var s = 0; s < nb; s++) {
         (function (s) {
           var k = sens > 0 ? q + s : q - s - 1;
@@ -1551,6 +1662,8 @@ function demarrerCarnet() {
     function souleve(sens, on) {
       if (actifs || verrou || drag) return;
       var q = cur();
+      if (!deuxPages() && q >= 1 &&
+          ((sens > 0 && cote === 'g') || (sens < 0 && cote === 'd'))) return;
       var k = sens > 0 ? q : q - 1;
       if (k < 0 || k >= L) return;
       if (sens > 0 && q >= maxQ) return;
@@ -1567,23 +1680,31 @@ function demarrerCarnet() {
       if (e.button !== undefined && e.button !== 0) return;
       if (actifs || verrou) return;
       var q = cur();
+      var pan = !deuxPages() && q >= 1 &&
+                ((sens > 0 && cote === 'g') || (sens < 0 && cote === 'd'));
       var k = sens > 0 ? q : q - 1;
-      if (k < 0 || (sens > 0 && q >= maxQ)) return;
-      drag = { k: k, sens: sens, x0: e.clientX, y0: e.clientY, moved: false, pts: [{ x: e.clientX, t: performance.now() }] };
+      if (!pan && (k < 0 || (sens > 0 && q >= maxQ))) return;
+      drag = { k: k, sens: sens, pan: pan, x0: e.clientX, y0: e.clientY, moved: false, pts: [{ x: e.clientX, t: performance.now() }] };
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
       e.preventDefault();
     }
     function bouge(e) {
-      if (!drag) return;
+      if (!drag || drag.pan) return;
       if (!drag.moved && Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) < 8) return;
       if (drag.k === 0) return; /* la couverture s'ouvre au clic seulement */
       if (!drag.moved) { drag.moved = true; jeton[drag.k]++; }
       var r = livre.getBoundingClientRect();
-      // La charnière est toujours au milieu du livre, y compris quand
-      // une seule page est visible : le livre déborde alors du cadre.
-      var W = r.width / 2;
-      var c = clamp((e.clientX - (r.left + W)) / W, -1, 1);
-      var a = Math.acos(c) * 180 / Math.PI;
+      var W = r.width / 2, a;
+      if (deuxPages()) {
+        // La charnière est au milieu du livre, les deux pages sont visibles.
+        a = Math.acos(clamp((e.clientX - (r.left + W)) / W, -1, 1)) * 180 / Math.PI;
+      } else {
+        // Une seule page : la moitié gauche du livre est hors cadre, et la
+        // caméra bouge avec la feuille. On repart donc du livre au repos,
+        // et toute la largeur visible couvre les 180 degrés du tour.
+        var gauche = r.left - (cam / 100) * r.width;
+        a = clamp(180 * (1 - (e.clientX - (gauche + W)) / W), 0, 180);
+      }
       ang[drag.k] = a;
       tilt[drag.k] = clamp((e.clientY - (r.top + r.height / 2)) / r.height * 9, -5, 5) * Math.sin(a * Math.PI / 180);
       drag.pts.push({ x: e.clientX, t: performance.now() });
@@ -1594,7 +1715,7 @@ function demarrerCarnet() {
       if (!drag) return;
       var d = drag;
       drag = null;
-      if (!d.moved) { tourner(d.sens); return; }
+      if (!d.moved || d.pan) { tourner(d.sens); return; }
       var a = ang[d.k], p = d.pts, v = 0;
       if (p.length > 1) {
         var p0 = p[0], p1 = p[p.length - 1];
@@ -1605,6 +1726,7 @@ function demarrerCarnet() {
       else cible = (v > 0.5) ? 0 : (v < -0.5 ? 180 : (a < 90 ? 0 : 180));
       premier();
       tilt[d.k] = null;
+      if (!deuxPages()) cote = (cible >= 90) ? 'g' : 'd';
       anim(d.k, cible, 160 + Math.abs(cible - a) / 180 * 500);
     }
     [[cd, 1], [cg, -1]].forEach(function (paire) {
@@ -1649,13 +1771,17 @@ function demarrerCarnet() {
     var rubanNom = div('ruban-nom');
     var reperes = [];
 
-    for (var r = 1; r <= maxQ; r++) {
-      (function (q) {
+    /* Un repère par page lue, pas par feuillet : sur un écran étroit on
+       voit une page à la fois, le ruban doit dire la même chose. */
+    for (var r = 0; r < nbPages; r++) {
+      (function (indice) {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'repere';
-        b.setAttribute('aria-label', 'Aller à la page ' + q + ' sur ' + maxQ);
-        b.addEventListener('click', function () { aller(q); });
+        b.setAttribute('aria-label', 'Aller à la page ' + (indice + 1) + ' sur ' + nbPages);
+        b.addEventListener('click', function () {
+          aller(Math.floor(indice / 2) + 1, (indice % 2) ? 'd' : 'g');
+        });
         rubanPistes.appendChild(b);
         reperes.push(b);
       })(r);
@@ -1665,19 +1791,21 @@ function demarrerCarnet() {
 
     function majRuban() {
       var q = cur();
+      if (deuxPages()) { ruban.hidden = true; return; }
       ruban.hidden = q < 1;
+      /* Page courante : à gauche c'est le verso du feuillet précédent,
+         à droite le recto du feuillet courant. */
+      var ici = (q - 1) * 2 + (cote === 'd' ? 1 : 0);
       reperes.forEach(function (b, k) {
-        var ici = (k + 1) === q;
-        b.classList.toggle('ici', ici);
-        b.classList.toggle('passe', (k + 1) < q);
-        if (ici) b.setAttribute('aria-current', 'true');
+        b.classList.toggle('ici', k === ici);
+        b.classList.toggle('passe', k < ici);
+        if (k === ici) b.setAttribute('aria-current', 'true');
         else b.removeAttribute('aria-current');
       });
-      var e = (2 * q - 2 < n) ? 2 * q - 2 : 2 * q - 3;
-      var nom = (q >= 1 && e > 0 && feuilles[e]) ? feuilles[e].getAttribute('data-chap') : '';
-      rubanNom.textContent = nom
-        ? nom + ' · page ' + q + ' sur ' + maxQ
-        : 'page ' + q + ' sur ' + maxQ;
+      var e = (cote === 'd') ? 2 * q - 2 : 2 * q - 3;
+      var nom = (q >= 1 && e >= 0 && feuilles[e]) ? feuilles[e].getAttribute('data-chap') : '';
+      rubanNom.textContent = (nom ? nom + ' · ' : '') +
+        'page ' + (ici + 1) + ' sur ' + nbPages;
     }
 
     /* ---------- Le signet ----------
