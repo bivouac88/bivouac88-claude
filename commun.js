@@ -25,6 +25,21 @@
     d = (d !== undefined) ? d : 1;
     return Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  // Anime un nombre de 0 à sa valeur finale (ou l'affiche directement si
+  // mouvement réduit). Partagé par resume.html/stats.html.
+  function compteur(el, val, suffixe, duree) {
+    var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduit || !el) { if (el) el.textContent = fmt(val) + (suffixe || ''); return; }
+    var depart = null;
+    function pas(horodatage) {
+      if (!depart) depart = horodatage;
+      var p = Math.min(1, (horodatage - depart) / (duree || 1100));
+      var ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(val * ease)) + (suffixe || '');
+      if (p < 1) requestAnimationFrame(pas);
+    }
+    requestAnimationFrame(pas);
+  }
   // Émoji résumant des conditions météo, partagé par etapes.html/stats.html
   function iconeMeteo(conditions) {
     var c = (conditions && conditions[0]) || '';
@@ -164,7 +179,8 @@ window.B88 = Object.freeze({
   donneesValides: donneesValides,
   fmt: fmt,
   fmtDec: fmtDec,
-  iconeMeteo: iconeMeteo
+  iconeMeteo: iconeMeteo,
+  compteur: compteur
 });
 
    

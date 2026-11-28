@@ -340,18 +340,7 @@ main{padding:14px 12px 64px}
   // Toute donnée venant de l'API passe par esc() avant d'être mise dans du HTML
   // (fonction partagée, déjà exposée par commun.js — même motif que etapes.html)
   var esc = B88.esc;
-  function compteur(el, val, suffixe, duree) {
-    if (REDUIT || !el) { if (el) el.textContent = fmt(val) + (suffixe || ''); return; }
-    var depart = null;
-    function pas(horodatage) {
-      if (!depart) depart = horodatage;
-      var p = Math.min(1, (horodatage - depart) / (duree || 1100));
-      var ease = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(Math.round(val * ease)) + (suffixe || '');
-      if (p < 1) requestAnimationFrame(pas);
-    }
-    requestAnimationFrame(pas);
-  }
+  var compteur = B88.compteur;
   // Lueur qui suit la souris dans le hero (désactivée au tactile / reduced-motion)
   (function () {
     var zone = $('hero-resume');
