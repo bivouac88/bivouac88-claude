@@ -415,7 +415,7 @@ if (/Instagram/.test(navigator.userAgent)) document.documentElement.classList.ad
     // ---- Liens de don ----    
      document.querySelectorAll('a[data-don]').forEach(lienDon);
     // ---- Menu commun ----
-   if (!document.querySelector('.menu-site') && document.body.dataset.page !== 'test') {
+   if (!document.querySelector('.menu-site') && document.body.dataset.page !== 'hub') {
    var PAGES = [
       { id: 'resume',    nom: 'Résumé',          url: 'resume.html' },
       { id: 'etapes',    nom: 'Étapes',          url: 'etapes.html' },

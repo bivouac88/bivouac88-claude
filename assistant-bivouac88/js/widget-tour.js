@@ -1,11 +1,11 @@
 const STEPS = [
   {
-    selector: ".test-nav",
+    selector: ".hub-nav",
     title: "La navigation",
     text: "C'est ici que tu peux retrouver les différentes rubriques du site."
   },
   {
-    selector: ".test-hero",
+    selector: ".hub-hero",
     title: "Bienvenue dans l'aventure",
     text: "La présentation du projet et son esprit : voyager librement, sans itinéraire imposé."
   },
