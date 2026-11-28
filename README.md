@@ -68,6 +68,37 @@ Toutes les pages sauf `trace.html` chargent `commun.js` et `style.css`.
   dépôt, pas chargés depuis un CDN externe). Utilisé par `resume.html`,
   `carte-poi.html`, `peche/meteo.html`, `trace.html`.
 
+## Affichage responsive — une seule version par page
+
+Le site doit être parfait sur PC, tablette, mobile et dans le navigateur
+intégré d'Instagram (plus petit, ~360px, hauteur mangée par ses barres).
+**On ne crée jamais de copie d'une page ni de fichier CSS « mobile » ou
+« Instagram »** : un seul HTML, un seul CSS, qui s'adaptent.
+
+- **3 paliers communs** (mobile d'abord), documentés en tête de
+  `style.css` : mobile `< 768px` (Instagram compris), tablette
+  `@media (min-width: 768px)`, PC `@media (min-width: 1100px)`.
+  Un composant peut avoir son propre seuil si son contenu l'exige
+  (ex. carte-poi bascule son panneau à 800px), mais la mise en page
+  d'une page suit ces 3 paliers.
+- **Tailles fluides** : variables `--gouttiere`, `--titre-1`,
+  `--titre-2`, `--texte`, `--espace-section`, tailles de l'en-tête…
+  (toutes en `clamp()` dans `style.css`). Elles glissent toutes seules
+  entre 320px et le PC : pas besoin de règle pour 360px.
+- **Grilles** : `repeat(auto-fit, minmax(min(XXXpx, 100%), 1fr))` — le
+  `min(…, 100%)` empêche une colonne de déborder sur un petit écran.
+- **Hauteurs** : `svh`/`dvh` avec un repli en `vh`
+  (`height: 48vh; height: 48svh;`), ou `var(--hauteur-ecran)`.
+- **Champs de saisie** : 16px sur écran tactile, sinon iOS/Instagram
+  zooment au focus.
+- **`html.insta`** (posée par `commun.js` d'après le user-agent) : réservée
+  aux vrais bugs du navigateur Instagram, jamais à la mise en page.
+  `journal.html` l'utilise encore (page pas encore harmonisée).
+
+Avant de livrer un changement visuel : vérifier chaque page touchée à
+320, 360 (Instagram), 390, 768, 820, 1024, 1280, 1440 et 1920px —
+aucun défilement horizontal, rien qui se chevauche.
+
 ## Sécurité (CSP)
 
 Chaque page a sa propre balise `Content-Security-Policy`, limitée à ses
