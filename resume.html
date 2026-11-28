@@ -366,13 +366,7 @@ main{padding:14px 12px 64px}
   var generation = 0;         // invalide les GPX d'un rendu précédent
 
   // Temps "5 h 42", "4 h 07", "4h30", "4:30"
-  function parseMinutes(str) {
-    if (!str) return 0;
-    var m = String(str).match(/(\d+)\s*(?:h|:)\s*(\d+)?/i);
-    if (m) return (parseInt(m[1], 10) || 0) * 60 + (parseInt(m[2], 10) || 0);
-    var num = parseFloat(str);
-    return isNaN(num) ? 0 : Math.round(num * 60);
-  }
+  var parseMinutes = B88.parseMinutes;
   function formaterDuree(mt) {
     var h = Math.floor(mt / 60), min = mt % 60;
     return min === 0 ? h + ' h' : h + ' h ' + (min < 10 ? '0' : '') + min;

@@ -40,6 +40,15 @@
     }
     requestAnimationFrame(pas);
   }
+  // Lit un temps écrit "5 h 42", "4 h 07", "4h30" ou "4:30" en minutes.
+  // Partagé par resume.html/stats.html.
+  function parseMinutes(str) {
+    if (!str) return 0;
+    var m = String(str).match(/(\d+)\s*(?:h|:)\s*(\d+)?/i);
+    if (m) return (parseInt(m[1], 10) || 0) * 60 + (parseInt(m[2], 10) || 0);
+    var num = parseFloat(str);
+    return isNaN(num) ? 0 : Math.round(num * 60);
+  }
   // Émoji résumant des conditions météo, partagé par etapes.html/stats.html
   function iconeMeteo(conditions) {
     var c = (conditions && conditions[0]) || '';
@@ -180,7 +189,8 @@ window.B88 = Object.freeze({
   fmt: fmt,
   fmtDec: fmtDec,
   iconeMeteo: iconeMeteo,
-  compteur: compteur
+  compteur: compteur,
+  parseMinutes: parseMinutes
 });
 
    

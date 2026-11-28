@@ -404,13 +404,7 @@
   var fmt = B88.fmt;
   var fmtDec = B88.fmtDec;
   var pluriel = function (n, mot) { return n + ' ' + mot + (n > 1 ? 's' : ''); };
-  function parseMinutes(str) {
-    if (!str) return 0;
-    var m = String(str).match(/(\d+)\s*(?:h|:)\s*(\d+)?/i);
-    if (m) return (parseInt(m[1], 10) || 0) * 60 + (parseInt(m[2], 10) || 0);
-    var num = parseFloat(str);
-    return isNaN(num) ? 0 : Math.round(num * 60);
-  }
+  var parseMinutes = B88.parseMinutes;
   function formaterDuree(min) {
     min = Math.round(min);
     var h = Math.floor(min / 60), r = min % 60;
