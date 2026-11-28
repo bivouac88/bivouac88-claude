@@ -389,8 +389,8 @@
   // ---- Outils ----
   var API = B88.API;
   var EVEREST = 8849;
-  var TOUR_EIFFEL = 330;
-  var PARIS_MARSEILLE = 661;
+  var EVEREST = 8849;
+  var NORDKAPP_TARIFA = 6000; // extrêmes nord/sud de l'Europe, distance approximative à vélo
   var REDUIT = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TACTILE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   var $ = function (id) { return document.getElementById(id); };
@@ -497,12 +497,12 @@
     // --- Équivalences ---
     var kmFaits = Number(t.km_faits) || 0;
     var denFait = Number(t.denivele_fait) || 0;
-    $('eq-distance').innerHTML = kmFaits >= PARIS_MARSEILLE
-      ? 'Déjà l’équivalent de <b>' + fmtDec(kmFaits / PARIS_MARSEILLE, 1) + '×</b> Paris → Marseille à vélo'
-      : fmtDec(kmFaits / PARIS_MARSEILLE * 100, 0) + '<b> %</b> du trajet Paris → Marseille, déjà avalé';
-    $('eq-denivele').innerHTML = denFait >= TOUR_EIFFEL
-      ? 'Soit <b>' + fmtDec(denFait / TOUR_EIFFEL, 1) + '×</b> la hauteur de la Tour Eiffel grimpée'
-      : fmtDec(denFait / TOUR_EIFFEL * 100, 0) + '<b> %</b> d’une Tour Eiffel, en dénivelé cumulé';
+    $('eq-distance').innerHTML = kmFaits >= NORDKAPP_TARIFA
+      ? 'Déjà l’équivalent de <b>' + fmtDec(kmFaits / NORDKAPP_TARIFA, 1) + '×</b> un Nordkapp → Tarifa à vélo'
+      : fmtDec(kmFaits / NORDKAPP_TARIFA * 100, 0) + '<b> %</b> d’un Nordkapp → Tarifa (les extrêmes nord et sud de l’Europe), déjà avalé';
+    $('eq-denivele').innerHTML = denFait >= EVEREST
+      ? 'Soit <b>' + fmtDec(denFait / EVEREST, 1) + '×</b> la hauteur de l’Everest grimpée'
+      : fmtDec(denFait / EVEREST * 100, 0) + '<b> %</b> d’un Everest, en dénivelé cumulé';
 
     if (!etapes.length) return;
     var etapesTriees = etapes.slice().sort(function (a, b) { return (Number(a.jour) || 0) - (Number(b.jour) || 0); });
