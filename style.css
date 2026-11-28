@@ -1,6 +1,23 @@
 /* ============================================================
    Bivouac88 · style commun (repris de la page index)
    À charger avant le <style> propre à chaque page.
+
+   AFFICHAGE RESPONSIVE : une seule version de chaque page pour
+   tous les écrans. Pas de fichier « mobile » ni « Instagram ».
+   - 3 paliers communs, les mêmes sur tout le site (mobile d'abord) :
+       mobile    : < 768px  (téléphones ET navigateur Instagram)
+       tablette  : @media (min-width: 768px)
+       PC        : @media (min-width: 1100px)
+     (pour cibler seulement le mobile : @media (max-width: 767px))
+   - Entre deux paliers, les tailles glissent toutes seules grâce aux
+     variables fluides ci-dessous (clamp) : un écran de 360px
+     (Instagram) est servi sans règle spéciale.
+   - Hauteurs d'écran : utiliser svh/dvh (avec un repli en vh), pas
+     vh seul : les barres d'Instagram et de Safari mangent la hauteur.
+   - Grilles de cartes : repeat(auto-fit, minmax(min(XXXpx, 100%), 1fr))
+     ne déborde jamais, même sur 320px.
+   - html.insta (ajoutée par commun.js) est réservée aux vrais bugs du
+     navigateur Instagram, jamais à la mise en page.
    ============================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 :root {
@@ -26,6 +43,18 @@
   --filtre-tuiles: invert(1) hue-rotate(180deg) brightness(0.86) contrast(1.1) saturate(0.4);
   --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+  /* Tailles fluides (de 320px à ~1400px de large) */
+  --gouttiere: clamp(16px, 2.5vw + 8px, 24px);   /* marge latérale des pages */
+  --espace-section: clamp(28px, 5vw + 12px, 64px); /* entre deux grandes sections */
+  --titre-1: clamp(24px, 2.5vw + 16px, 34px);
+  --titre-2: clamp(20px, 1.6vw + 14px, 26px);
+  --texte: clamp(15px, 0.25vw + 14px, 16px);
+  --texte-petit: clamp(12px, 0.2vw + 11.5px, 13px);
+  --hauteur-ecran: 100vh;                        /* repli */
+}
+@supports (height: 100svh) {
+  :root { --hauteur-ecran: 100svh; }             /* hauteur réellement visible */
 }
 
 [data-theme="light"] {
@@ -57,13 +86,19 @@
 html {
   background: var(--fond);
   scroll-behavior: smooth;
+  /* Empêche les navigateurs mobiles (Instagram, Safari en paysage) de
+     grossir le texte d'eux-mêmes */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
+img, svg, video, canvas { max-width: 100%; }
 
 body {
   color: var(--papier);
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: var(--texte);
   line-height: 1.5;
+  overflow-wrap: break-word; /* un nom de ville très long ne pousse jamais la page */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background:
@@ -91,17 +126,14 @@ main {
   z-index: 1;
   max-width: var(--largeur, 900px);
   margin: 0 auto;
-  padding: 18px 16px 64px;
-}
-@media (min-width: 768px) {
-  main { padding: 24px 24px 64px; }
+  padding: clamp(18px, 1vw + 14px, 24px) var(--gouttiere) 64px;
 }
 
 /* ---------- Bouton thème ---------- */
 .bouton-theme {
   position: absolute;
   top: 18px;
-  right: 16px;
+  right: var(--gouttiere);
   z-index: 100;
   display: inline-flex;
   align-items: center;
@@ -220,7 +252,7 @@ main {
 
 /* ---------- Titres de page ---------- */
 h1.titre-page {
-  font-size: clamp(24px, 4vw, 32px);
+  font-size: var(--titre-1);
   font-weight: 600;
   letter-spacing: -0.02em;
   margin-bottom: 4px;
@@ -247,7 +279,7 @@ h1.titre-page {
 .pied {
   margin-top: 28px;
   text-align: center;
-  font: 400 12.5px/1.7 var(--mono);
+  font: 400 clamp(11.5px, 0.4vw + 10px, 12.5px)/1.7 var(--mono);
   letter-spacing: 0.08em;
   color: color-mix(in srgb, var(--papier-doux) 70%, var(--fond));
 }
@@ -271,25 +303,15 @@ h1.titre-page {
    ============================================================ */
 :root {
   --hauteur-menu: 60px;
-  /* Taille de l'en-tête (mobile) */
-  --logo: 104px;
-  --nom: 23px;
-  --sous: 14px;
-  --btn: 14px;
-  --btn-h: 41px;
-  --btn-pad: 6px 16px;
+  /* Taille de l'en-tête : glisse du petit téléphone (360px, Instagram) au PC */
+  --logo: clamp(76px, 12vw + 34px, 108px);
+  --nom: clamp(20px, 1vw + 17px, 24px);
+  --sous: clamp(13px, 0.4vw + 12px, 14.5px);
+  --btn: clamp(13px, 0.4vw + 12px, 14.5px);
+  --btn-h: clamp(38px, 1vw + 35px, 43px);
+  --btn-pad: 6px clamp(12px, 1.5vw + 7px, 17px);
 }
-@media (min-width: 768px) {
-  :root {
-    /* Taille de l'en-tête (PC) */
-    --logo: 108px;
-    --nom: 24px;
-    --sous: 14.5px;
-    --btn: 14.5px;
-    --btn-h: 43px;
-    --btn-pad: 7px 17px;
-  }
-}html { scroll-padding-top: calc(var(--hauteur-menu) + 8px); }
+html { scroll-padding-top: calc(var(--hauteur-menu) + 8px); }
 
 .menu-site {
   position: sticky;
@@ -315,13 +337,10 @@ h1.titre-page {
 
 .menu-site__barre {
   height: var(--hauteur-menu);
-  padding: 0 16px;
+  padding: 0 var(--gouttiere);
   display: flex;
   align-items: center;
   justify-content: center;
-}
-@media (min-width: 768px) {
-  .menu-site__barre { padding: 0 24px; }
 }
 
 /* Liens (PC) */
@@ -482,11 +501,14 @@ h1.titre-page {
 @media (prefers-reduced-motion: reduce) {
   .menu-site, .menu-site li { animation: none !important; }
 }
-/* Instagram : sous-titre sur sa propre ligne */
-.marque--insta small {
-  white-space: normal;
-  flex: 1 1 100%;
-  margin-left: 0;
+/* Mobile (Instagram compris) : sous-titre sur sa propre ligne, les deux
+   boutons ensemble en dessous */
+@media (max-width: 767px) {
+  .marque small {
+    white-space: normal;
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
 }
 @media print { .menu-site, .menu-voile { display: none; } }
 /* Menu en rangée sur téléphone large / tablette : plus grand, plus aéré, toujours sur une ligne */
@@ -495,11 +517,12 @@ h1.titre-page {
   .menu-site__barre { padding-top: 8px; }
   .menu-site__liens { gap: 2px; }
   .menu-site__liens a {
-    font-size: 16px;
-    padding: 14px 12px;
-    white-space: nowrap;
+    /* 6 onglets doivent tenir sur 768px : taille fluide, 2 lignes permises */
+    font-size: clamp(12.5px, 1.4vw + 2px, 16px);
+    letter-spacing: 0.04em;
+    padding: 10px clamp(4px, 0.8vw, 12px);
   }
-  .menu-site__liens a::after { left: 12px; right: 12px; }
+  .menu-site__liens a::after { left: 8px; right: 8px; }
 }
 /* Menu en rangée : texte centré dans chaque onglet, même sur 2 lignes */
 .menu-site__liens a {
@@ -513,24 +536,6 @@ h1.titre-page {
 .menu-site__liens li { flex: 1 1 auto; display: flex; }
 .menu-site__liens a { flex: 1; }
 
-/* Instagram : harmonisation du logo et du footer */
-html.insta .marque--insta .logo img {
-  width: 76px;
-  height: 76px;
-}
-
-html.insta .marque--insta .logo span {
-  font-size: 20px;
-}
-
-html.insta .pied {
-  white-space: nowrap;
-  font-size: 12px;
-}
-
-html.insta .pied img {
-  height: 16px;
-}
 
 /* Apparition douce au scroll (la classe est ajoutée par commun.js) */
 .revele {
