@@ -75,12 +75,10 @@ h2.bloc { display: flex; align-items: baseline; gap: 10px; font: 600 20px var(--
 .verdict .v-txt { display: flex; flex-direction: column; gap: 2px; }
 .verdict .v-lib { font: 600 19px var(--serif); color: var(--c, var(--papier)); }
 .verdict .v-tend { font: 400 12px var(--mono); color: var(--discret); }
-.verdict .score { margin-left: auto; flex: none; position: relative; display: flex; align-items: baseline; justify-content: center; gap: 2px; width: 84px; height: 84px; border-radius: 50%; color: var(--c, var(--papier)); font: 600 27px/1 var(--serif); background:
-    radial-gradient(closest-side, var(--carte) 74%, transparent 75% 100%),
-    conic-gradient(from 0deg, hsl(0,72%,50%), hsl(18,72%,50%) 25%, hsl(35,72%,50%) 50%, hsl(56,72%,50%) 62%, hsl(80,72%,50%) 75%, hsl(125,72%,50%) 100%);
-  box-shadow: 0 0 20px -6px var(--c, transparent); }
-.verdict .score::after { content: ''; position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--papier); border: 2px solid var(--carte); box-shadow: 0 0 0 1px var(--trait-actif), 0 0 6px 1px var(--c, transparent); transform: rotate(calc(var(--score, 0) * 3.6deg)) translateY(-37px); }
+.verdict .score { margin-left: auto; flex: none; display: flex; align-items: baseline; justify-content: center; gap: 2px; width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--c, var(--trait)); background: var(--carte); color: var(--c, var(--papier)); font: 600 27px/1 var(--serif); box-shadow: 0 0 20px -6px var(--c, transparent); }
 .verdict .score small { font: 400 10px var(--mono); color: var(--discret); }
+.jauge { position: relative; height: 10px; margin: 14px 2px 4px; border-radius: 6px; overflow: visible; background: linear-gradient(90deg, hsl(0,72%,50%), hsl(18,72%,50%) 25%, hsl(35,72%,50%) 50%, hsl(56,72%,50%) 62%, hsl(80,72%,50%) 75%, hsl(125,72%,50%)); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
+.jauge span { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--papier); border: 3px solid var(--carte); box-shadow: 0 0 0 1px var(--trait-actif), 0 2px 8px rgba(0,0,0,.35); }
 .fenetre { font: 500 13px var(--mono); margin: 14px 0 4px; color: var(--papier); }
 .pj { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .pj .pt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 6px -1px currentColor; }
@@ -803,8 +801,9 @@ function $(id) { return document.getElementById(id); }
       + '<div class="groupes">' + Object.keys(GROUPES).map(function (g) {
           return '<button type="button" data-g="' + g + '" aria-pressed="' + (g === groupePeche) + '">' + GROUPES[g] + '</button>';
         }).join('') + '</div>'
-      + '<div class="verdict" style="--c:' + couleur(rep.score) + ';--score:' + rep.score + '"><div class="v-txt"><span class="v-lib">' + libelle(rep.score) + '</span><span class="v-tend">' + tend + '</span></div>'
+      + '<div class="verdict" style="--c:' + couleur(rep.score) + '"><div class="v-txt"><span class="v-lib">' + libelle(rep.score) + '</span><span class="v-tend">' + tend + '</span></div>'
       + '<span class="score">' + rep.score + '<small>/100</small></span></div>'
+      + '<div class="jauge"><span style="left:' + rep.score + '%"></span></div>'
       + '<div class="fenetre">' + fen + '</div>'
       + '<div class="sous">Indice maison</div>';
     bande = '<div class="bande">' + vals.map(function (v, q) {
