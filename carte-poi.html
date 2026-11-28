@@ -31,26 +31,61 @@ main { padding-bottom: 80px; }
 
 .ligne-haut { margin-bottom: 4px; }
 .titre-page { margin-bottom: 2px; }
-.sous-titre-page { margin: 0 0 18px; font-variant-numeric: tabular-nums; }
+.sous-titre-page { margin: 0 0 16px; font-variant-numeric: tabular-nums; }
 
-@keyframes b88-entree { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-#app { animation: b88-entree .6s cubic-bezier(.16,1,.3,1) both; }
-@media (prefers-reduced-motion: reduce) { #app { animation: none; } }
-
-/* ================= Disposition générale ================= */
-#app { display: flex; gap: 16px; }
-
-/* ---- Panneau de filtres : carte "poste de pilotage" ---- */
-#panneau {
-  width: 330px; flex: none; height: 76vh; min-height: 460px; display: flex; flex-direction: column;
-  background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 14px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.14); overflow: hidden;
+/* ================= Carte plein cadre + panneau flottant ================= */
+#app {
+  position: relative;
+  height: 84vh; height: 84dvh; min-height: 560px;
+  border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--trait);
+  box-shadow: 0 18px 50px rgba(0,0,0,.22);
+  background: var(--fond-carte-leaflet);
 }
+#cadre { position: absolute; inset: 0; }
+#carte { position: absolute; inset: 0; background: var(--fond-carte-leaflet); z-index: 1; }
+.leaflet-tile-pane { filter: var(--filtre-tuiles); transition: filter .3s ease; }
+.leaflet-container { background: var(--fond-carte-leaflet); font-family: var(--mono); }
+#cadre.plein { position: fixed; inset: 0; z-index: 9999; border-radius: 0; }
+#app:has(#cadre.plein) { position: static; height: auto; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+
+/* ---- Panneau flottant : vraie carte "poste de pilotage" posée sur la carte ---- */
+#panneau {
+  position: absolute; z-index: 1200; top: 16px; left: 16px; bottom: 16px;
+  width: 320px; max-width: calc(100% - 32px);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: color-mix(in srgb, var(--carte) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid var(--trait); border-radius: 18px;
+  box-shadow: 0 16px 44px rgba(0,0,0,.3);
+  transition: max-height .3s cubic-bezier(.16,1,.3,1), height .3s cubic-bezier(.16,1,.3,1);
+}
+.panneau-entete {
+  display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; flex: none;
+  border-bottom: 1px solid var(--trait-subtil);
+}
+.panneau-entete .ic-filtre { width: 17px; height: 17px; color: var(--accent); flex: none; }
+.panneau-entete strong { font: 600 13px var(--serif); color: var(--papier); flex: 1; }
+.panneau-entete .pastille-nb {
+  font: 600 11px var(--mono); color: var(--accent); background: var(--accent-fond);
+  border: 1px solid var(--accent-trait); border-radius: 999px; padding: 2px 8px; flex: none;
+}
+#panneau-toggle {
+  flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  background: none; border: 1px solid var(--trait); border-radius: 8px; color: var(--discret); cursor: pointer;
+  transition: transform .3s cubic-bezier(.16,1,.3,1), color .15s ease, border-color .15s ease;
+}
+#panneau-toggle:hover { color: var(--accent); border-color: var(--accent-trait); }
+#panneau-toggle svg { width: 13px; height: 13px; }
+#panneau.replie #panneau-toggle svg { transform: rotate(-90deg); }
+#panneau.replie .panneau-corps { display: none; }
+#panneau.replie { bottom: auto; }
+
+.panneau-corps { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 14px 14px; overflow: hidden; }
 
 .champ-recherche { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
-.champ-recherche svg.ic-recherche {
-  position: absolute; left: 10px; width: 15px; height: 15px; color: var(--discret); pointer-events: none;
-}
+.champ-recherche svg.ic-recherche { position: absolute; left: 10px; width: 15px; height: 15px; color: var(--discret); pointer-events: none; }
 .rangee input[type=search] {
   flex: 1; min-width: 0; padding: 9px 30px 9px 32px;
   background: var(--fond); color: var(--papier);
@@ -69,7 +104,7 @@ main { padding-bottom: 80px; }
 #effacer-recherche:hover { color: var(--accent); background: var(--carte-hover); }
 #effacer-recherche:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.rangee { display: flex; gap: 7px; margin: 0 0 9px; }
+.rangee { display: flex; gap: 7px; margin: 0 0 9px; flex: none; }
 .rangee button {
   flex: 1; padding: 8px 6px; font: 500 11px var(--mono); letter-spacing: 0.04em;
   color: var(--papier-doux); background: var(--fond);
@@ -81,28 +116,40 @@ main { padding-bottom: 80px; }
 #tout-toggle { background: var(--accent-fond); border-color: var(--accent-trait); color: var(--accent); font-weight: 600; }
 .rangee button:focus-visible, .btn-plein:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-#aucun-resultat { margin: 2px 0 8px; padding: 8px 10px; border: 1px dashed var(--trait-actif); border-radius: 9px; }
+#aucun-resultat { margin: 2px 0 8px; padding: 8px 10px; border: 1px dashed var(--trait-actif); border-radius: 9px; flex: none; }
 
 #titre-liste {
   font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--discret);
-  margin: 2px 0 6px; padding-top: 6px; border-top: 1px solid var(--trait-subtil);
+  margin: 2px 0 8px; padding-top: 8px; border-top: 1px solid var(--trait-subtil); flex: none;
 }
-#liste { list-style: none; margin: 0; padding: 0 2px 0 0; overflow-y: auto; flex: 1; }
-#liste li { margin: 0 0 2px; }
+
+/* ---- Catégories en grille de chips (pas une liste de cases à cocher) ---- */
+#liste { list-style: none; margin: 0; padding: 0 2px 2px 0; overflow-y: auto; flex: 1; min-height: 0;
+  display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+#liste li { margin: 0; }
 #liste label {
-  display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px;
-  cursor: pointer; font-size: 13.5px; color: var(--papier-doux); position: relative;
-  border-left: 3px solid transparent; transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  --teinte: var(--accent);
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; border-radius: 999px;
+  cursor: pointer; font-size: 12px; color: var(--discret); position: relative;
+  background: var(--fond); border: 1px solid var(--trait);
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .1s ease;
 }
-#liste label:hover { background: var(--carte-hover); }
-#liste li:has(input:checked) label { color: var(--papier); }
-#liste input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; flex: none; cursor: pointer; }
-.nom-cat { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#liste label:hover { transform: translateY(-1px); border-color: var(--trait-actif); }
+#liste li:has(input:checked) label {
+  color: var(--papier); border-color: var(--teinte);
+  background: color-mix(in srgb, var(--teinte) 20%, var(--carte));
+}
+#liste li:not(:has(input:checked)) label { opacity: .55; }
+#liste input[type=checkbox] {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.nom-cat { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nb-cat {
-  color: var(--discret); font: 500 11px var(--mono); font-variant-numeric: tabular-nums;
-  background: var(--fond); border-radius: 999px; padding: 2px 7px; flex: none;
+  color: var(--discret); font: 600 10.5px var(--mono); font-variant-numeric: tabular-nums;
+  background: var(--trait-subtil); border-radius: 999px; padding: 1px 6px; flex: none;
 }
-#liste li:has(input:checked) .nb-cat { color: var(--accent); }
+#liste li:has(input:checked) .nb-cat { background: color-mix(in srgb, var(--teinte) 45%, transparent); color: var(--papier); }
 
 .pin-wrap { background: none; border: 0; }
 .pin {
@@ -110,11 +157,11 @@ main { padding-bottom: 80px; }
   width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
   font-size: 13px; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,.45);
 }
-#liste .pin { width: 22px; height: 22px; font-size: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+#liste .pin { width: 20px; height: 20px; font-size: 11px; box-shadow: none; border-width: 1px; }
 
 /* ---- Pied de panneau : compteur en direct ---- */
 #pied-panneau {
-  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--trait-subtil);
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--trait-subtil); flex: none;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   font: 400 11px var(--mono); color: var(--discret);
 }
@@ -123,23 +170,15 @@ main { padding-bottom: 80px; }
 .piste-filtre { position: relative; flex: 1; max-width: 90px; height: 5px; background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 999px; overflow: hidden; }
 .piste-filtre i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#c97519,#f09a34); border-radius: 999px; transition: width .4s cubic-bezier(.16,1,.3,1); }
 
-/* ================= Carte ================= */
-#cadre {
-  position: relative; flex: 1; min-width: 0; height: 76vh; min-height: 460px;
-  border: 1px solid var(--trait); border-radius: 18px; overflow: hidden;
-  background: var(--fond-carte-leaflet); box-shadow: 0 10px 30px rgba(0,0,0,.14);
-}
-#carte { position: absolute; inset: 0; background: var(--fond-carte-leaflet); z-index: 1; }
-.leaflet-tile-pane { filter: var(--filtre-tuiles); transition: filter .3s ease; }
-.leaflet-container { background: var(--fond-carte-leaflet); font-family: var(--mono); }
-
+/* ---- Statut flottant + contrôles carte ---- */
 #etat {
-  position: absolute; z-index: 1000; left: 14px; top: 14px;
+  position: absolute; z-index: 1000; left: 16px; bottom: 16px;
   display: inline-flex; align-items: center; gap: 7px;
-  background: var(--carte); color: var(--papier);
-  border: 1px solid var(--trait); padding: 7px 14px 7px 11px; border-radius: 999px;
+  background: color-mix(in srgb, var(--carte) 90%, transparent); color: var(--papier);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--trait); padding: 8px 15px 8px 12px; border-radius: 999px;
   font: 500 12px var(--mono); max-width: 70%; pointer-events: none;
-  box-shadow: 0 6px 18px rgba(0,0,0,.22);
+  box-shadow: 0 8px 22px rgba(0,0,0,.26);
 }
 #etat::before {
   content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none;
@@ -149,15 +188,16 @@ main { padding-bottom: 80px; }
 @media (prefers-reduced-motion: reduce) { #etat::before { animation: none; } }
 
 .btn-plein {
-  background: var(--carte); color: var(--papier-doux);
+  background: color-mix(in srgb, var(--carte) 92%, transparent); color: var(--papier-doux);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--trait); border-radius: 10px;
   padding: 8px 13px; font: 500 12px var(--mono); cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  box-shadow: 0 8px 22px rgba(0,0,0,.22);
   transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
 }
 .btn-plein:hover { background: var(--carte-hover); border-color: var(--accent); color: var(--papier); transform: translateY(-1px); }
-.leaflet-top.leaflet-right { display: flex; flex-direction: column; gap: 6px; }
-.leaflet-top.leaflet-right .leaflet-control { margin: 0 10px 0 0; }
+.leaflet-top.leaflet-right { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.leaflet-top.leaflet-right .leaflet-control { margin: 0 16px 0 0; }
 
 /* Éléments Leaflet aux couleurs du site */
 .leaflet-popup-content-wrapper, .leaflet-popup-tip {
@@ -172,6 +212,7 @@ main { padding-bottom: 80px; }
 .leaflet-bar { border: 1px solid var(--trait); box-shadow: 0 6px 16px rgba(0,0,0,.18); border-radius: 10px; overflow: hidden; }
 .leaflet-control-attribution { background: color-mix(in srgb, var(--fond) 75%, transparent) !important; color: var(--discret); }
 .leaflet-control-attribution a { color: var(--discret); }
+.leaflet-control-scale-line { background: color-mix(in srgb, var(--carte) 85%, transparent); border-color: var(--trait); color: var(--papier-doux); }
 
 .popup-tete { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .popup-puce { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; flex: none; display: flex; align-items: center; justify-content: center; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
@@ -199,12 +240,17 @@ main { padding-bottom: 80px; }
 }
 .leaflet-marker-icon.marker-cluster:hover { transform: scale(1.08); z-index: 1000 !important; }
 
+/* ---- Mobile : le panneau flottant devient une feuille ancrée en bas ---- */
 @media (max-width: 800px) {
-  #app { flex-direction: column; }
-  #panneau { width: 100%; height: 38vh; height: 38dvh; min-height: 260px; flex: none; }
-  #cadre { flex: none; height: 62vh; height: 62dvh; min-height: 320px; }
+  #app { height: 78vh; height: 78dvh; min-height: 480px; }
+  #panneau {
+    left: 10px; right: 10px; bottom: 10px; top: auto; width: auto; max-width: none;
+    max-height: 56%;
+  }
+  #panneau.replie { max-height: none; }
+  .leaflet-top.leaflet-right { margin-top: 10px; }
+  .leaflet-top.leaflet-right .leaflet-control { margin: 0 10px 0 0; }
 }
-#cadre.plein { position: fixed; inset: 0; z-index: 9999; height: 100%; min-height: 0; border-radius: 0; border: 0; }
 </style>
 </head>
 <body>
@@ -217,31 +263,41 @@ main { padding-bottom: 80px; }
 <div id="consentement-gps"></div>
 
 <div id="app">
+  <div id="cadre">
+    <div id="carte" role="region" aria-label="Carte des points d'intérêt"></div>
+    <div id="etat" aria-live="polite">Chargement…</div>
+  </div>
+
   <aside id="panneau" aria-label="Filtres">
-    <div class="rangee">
-      <div class="champ-recherche">
-        <svg class="ic-recherche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="search" id="rech-lieu" placeholder="Lieu…" aria-label="Rechercher un lieu par nom">
-        <button type="button" id="effacer-recherche" aria-label="Effacer la recherche" style="display:none">×</button>
+    <div class="panneau-entete">
+      <svg class="ic-filtre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M7 12h10M10 19h4"/></svg>
+      <strong>Filtres</strong>
+      <span class="pastille-nb" id="titre-liste">–</span>
+      <button type="button" id="panneau-toggle" aria-label="Replier le panneau" aria-expanded="true" title="Replier/déplier">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="panneau-corps">
+      <div class="rangee">
+        <div class="champ-recherche">
+          <svg class="ic-recherche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" id="rech-lieu" placeholder="Lieu…" aria-label="Rechercher un lieu par nom">
+          <button type="button" id="effacer-recherche" aria-label="Effacer la recherche" style="display:none">×</button>
+        </div>
+        <button type="button" id="tout-toggle">✓ Tout</button>
       </div>
-      <button type="button" id="tout-toggle">✓ Tout</button>
-    </div>
-    <div id="aucun-resultat" class="intro" style="display:none">Aucun lieu ne correspond à la recherche.</div>
-    <div class="rangee">
-      <button type="button" id="tri-az">A → Z</button>
-      <button type="button" id="tri-nb">9 → 1</button>
-    </div>
-    <div id="titre-liste">Catégories</div>
-    <ul id="liste"></ul>
-    <div id="pied-panneau">
-      <span id="compteur-panneau">–</span>
-      <div class="piste-filtre"><i id="piste-filtre-barre"></i></div>
+      <div id="aucun-resultat" class="intro" style="display:none">Aucun lieu ne correspond à la recherche.</div>
+      <div class="rangee">
+        <button type="button" id="tri-az">A → Z</button>
+        <button type="button" id="tri-nb">9 → 1</button>
+      </div>
+      <ul id="liste"></ul>
+      <div id="pied-panneau">
+        <span id="compteur-panneau">–</span>
+        <div class="piste-filtre"><i id="piste-filtre-barre"></i></div>
+      </div>
     </div>
   </aside>
-  <div id="cadre">
-    <div id="etat" aria-live="polite">Chargement…</div>
-    <div id="carte" role="region" aria-label="Carte des points d'intérêt"></div>
-  </div>
 </div>
 <!-- Le pied de page est ajouté par commun.js -->
 </main>
@@ -272,6 +328,19 @@ new ResizeObserver(function () { carte.invalidateSize(); }).observe(cadre);
     chunkedLoading: true, maxClusterRadius: 20, showCoverageOnHover: false,
     disableClusteringAtZoom: 15
   }).addTo(carte);
+
+  // ----- Panneau flottant : replier/déplier (purement visuel) -----
+  (function () {
+    var panneau = document.getElementById('panneau');
+    var toggle = document.getElementById('panneau-toggle');
+    if (!panneau || !toggle) return;
+    toggle.addEventListener('click', function () {
+      var replie = panneau.classList.toggle('replie');
+      toggle.setAttribute('aria-expanded', String(!replie));
+      toggle.setAttribute('aria-label', replie ? 'Déplier le panneau' : 'Replier le panneau');
+      setTimeout(function () { carte.invalidateSize(); }, 320);
+    });
+  })();
 
 let positionUtilisateur = null;
 let marqueurPosition = null;
@@ -415,6 +484,7 @@ const TEINTES = {
       c.icone = L.divIcon({ html: html, className: 'pin-wrap', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -12] });
       const li = document.createElement('li');
       const label = document.createElement('label');
+      label.style.setProperty('--teinte', c.couleur); // habillage visuel uniquement : la puce chip prend la teinte de sa catégorie
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = true;
@@ -436,7 +506,7 @@ const TEINTES = {
       c.li = li;
       c.cb = cb;
     });
-    document.getElementById('titre-liste').textContent = 'Catégories (' + noms.length + ')';
+    document.getElementById('titre-liste').textContent = noms.length;
   }
 
   var modeAz = 'az';
@@ -568,7 +638,7 @@ document.getElementById('tout-toggle').addEventListener('click', function () {
       return p.m;
     }));
     etat.textContent = retenus.length.toLocaleString('fr-FR') + ' lieu(x) sélectionné(s)';
-    // Compteur du panneau, purement un reflet de ce qui est déjà affiché à l'écran
+    // Compteur du panneau, purement un reflet de ce qui est déjà affiché
     var compteurEl = document.getElementById('compteur-panneau');
     if (compteurEl) {
       compteurEl.innerHTML = '<b>' + retenus.length.toLocaleString('fr-FR') + '</b> / ' + points.length.toLocaleString('fr-FR') + ' lieux';
