@@ -76,9 +76,10 @@ h2.bloc { display: flex; align-items: baseline; gap: 10px; font: 600 20px var(--
 .verdict .v-lib { font: 600 19px var(--serif); color: var(--c, var(--papier)); }
 .verdict .v-tend { font: 400 12px var(--mono); color: var(--discret); }
 .verdict .score { margin-left: auto; flex: none; position: relative; display: flex; align-items: baseline; justify-content: center; gap: 2px; width: 84px; height: 84px; border-radius: 50%; color: var(--c, var(--papier)); font: 600 27px/1 var(--serif); background:
-    radial-gradient(closest-side, var(--carte) 76%, transparent 77% 100%),
-    conic-gradient(var(--c, var(--trait)) calc(var(--score, 0) * 3.6deg), var(--trait-subtil) 0);
+    radial-gradient(closest-side, var(--carte) 74%, transparent 75% 100%),
+    conic-gradient(from 0deg, hsl(0,72%,50%), hsl(18,72%,50%) 25%, hsl(35,72%,50%) 50%, hsl(56,72%,50%) 62%, hsl(80,72%,50%) 75%, hsl(125,72%,50%) 100%);
   box-shadow: 0 0 20px -6px var(--c, transparent); }
+.verdict .score::after { content: ''; position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--papier); border: 2px solid var(--carte); box-shadow: 0 0 0 1px var(--trait-actif), 0 0 6px 1px var(--c, transparent); transform: rotate(calc(var(--score, 0) * 3.6deg)) translateY(-37px); }
 .verdict .score small { font: 400 10px var(--mono); color: var(--discret); }
 .fenetre { font: 500 13px var(--mono); margin: 14px 0 4px; color: var(--papier); }
 .pj { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
