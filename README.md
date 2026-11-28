@@ -140,6 +140,29 @@ Un seul moteur pour tous les écrans, dans la page elle-même :
 - Le **tampon de date** est positionné en absolu en bas de page, jamais
   dans le flux : un titre long ne peut plus passer dessous.
 
+## Fichiers de site
+
+- `robots.txt`, `sitemap.xml`, `site.webmanifest` et `404.html` sont à la
+  racine. `robots.txt` n'est lu qu'à la racine d'un domaine : sur le dépôt
+  de développement il est donc inerte, il prend effet en production.
+- Rien n'est bloqué dans `robots.txt`. `carte-poi.html` et `trace.html`
+  portent leur propre `<meta name="robots" content="noindex">` : les
+  bloquer dans `robots.txt` empêcherait le robot de lire ce `noindex`, et
+  elles resteraient dans l'index.
+- Le `canonical` de chaque page pointe vers l'URL de **production**. C'est
+  ce qui évite que la copie de développement, publique elle aussi, soit
+  indexée en double.
+- `site.webmanifest` utilise des chemins relatifs (`"start_url": "."`),
+  donc il est valable aux deux adresses.
+- `404.html` est autonome : GitHub Pages la sert à n'importe quelle
+  profondeur d'URL, elle n'a donc ni CSS ni script externes, et elle
+  recale ses liens quand elle est servie depuis le sous-dossier de dev.
+
+## Version affichée
+
+`VERSION` en tête de `commun.js` est la seule ligne à changer. Elle
+s'affiche en petit dans le coin du pied de page, sur toutes les pages.
+
 ## Sécurité (CSP)
 
 Chaque page a sa propre balise `Content-Security-Policy`, limitée à ses

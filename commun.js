@@ -248,8 +248,13 @@ accepter.focus();
   });
 }
 
+// Version du site : c'est la seule ligne à changer, elle s'affiche dans
+// le pied de page de toutes les pages.
+var VERSION = 'v1.1';
+
 window.B88 = Object.freeze({
   API: API_URL,
+  VERSION: VERSION,
   DON_URL: DON_URL,
   racine: dossier,
   esc: esc,
@@ -525,7 +530,26 @@ if (credit) {
 f.appendChild(document.createElement('br'));
 f.appendChild(document.createTextNode('Made with ♥ by Tito'));
 
+// Numéro de version, discret, dans le coin du pied de page
+var version = el('span', 'pied-version', VERSION);
+version.title = 'Version du site';
+f.appendChild(version);
+
       (document.querySelector('main') || document.body).appendChild(f);
+    }
+
+    // ---- Lien d'évitement : première tabulation d'une page ----
+    // Posé en dernier, et en tête du <body>, pour passer devant le menu
+    // commun qui s'insère lui aussi au début de la page. Il n'est visible
+    // qu'au clavier : sans lui, il faut traverser tout le menu avant
+    // d'atteindre le contenu.
+    var principal = document.querySelector('main');
+    if (principal && !document.querySelector('.saut-contenu')) {
+      if (!principal.id) principal.id = 'contenu';
+      if (!principal.hasAttribute('tabindex')) principal.setAttribute('tabindex', '-1');
+      var saut = el('a', 'saut-contenu', 'Aller au contenu');
+      saut.href = '#' + principal.id;
+      document.body.insertBefore(saut, document.body.firstChild);
     }
   });
   // ---- Apparition douce au scroll ----
