@@ -51,6 +51,8 @@ h2.titre-section{font-size:clamp(17px,2.2vw,21px);font-weight:600;margin:0 0 16p
 @keyframes b88-derive{from{background-position:0 0}to{background-position:-420px -420px}}
 
 .hero-corps{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+/* Tablette : anneau + prochaine étape côte à côte, « en quelques mots » dessous */
+@media(min-width:768px) and (max-width:959px){.hero-corps{grid-template-columns:minmax(170px,210px) minmax(0,1fr);align-items:center;gap:28px}.hero-corps .equivalences{grid-column:1/-1}}
 @media(min-width:960px){.hero-corps{grid-template-columns:minmax(200px,230px) minmax(0,1fr) minmax(220px,280px);align-items:center;gap:36px}}
 
 .badge-enroute{display:inline-flex;align-items:center;gap:7px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-fond);border:1px solid var(--accent-trait);border-radius:999px;padding:4px 11px 4px 9px;margin-bottom:14px}
@@ -103,7 +105,7 @@ h2.titre-section{font-size:clamp(17px,2.2vw,21px);font-weight:600;margin:0 0 16p
 
 /* Rangée de stats — unique occurrence de ces 4 chiffres sur toute la page */
 .hero-stats-rangee{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:26px;padding-top:24px;border-top:1px solid var(--trait-subtil)}
-@media(min-width:640px){.hero-stats-rangee{grid-template-columns:repeat(4,1fr);gap:14px}}
+@media(min-width:768px){.hero-stats-rangee{grid-template-columns:repeat(4,1fr);gap:14px}}
 .stat-boite{position:relative;background:var(--fond);border:1px solid var(--trait);border-radius:14px;padding:16px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;min-height:94px;overflow:hidden;transition:border-color .2s ease,background-color .2s ease,transform .18s cubic-bezier(.16,1,.3,1),box-shadow .2s ease}
 .stat-boite::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .2s ease}
 .stat-boite:hover{border-color:var(--trait-actif);transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.16)}
@@ -120,7 +122,7 @@ h2.titre-section{font-size:clamp(17px,2.2vw,21px);font-weight:600;margin:0 0 16p
 
 /* ---- Carte Leaflet ---- */
 .conteneur-carte{position:relative;margin-bottom:0;border-radius:16px;border:1px solid var(--trait);overflow:hidden;background:var(--fond-carte-leaflet);transition:border-color .2s ease;box-shadow:0 8px 26px rgba(0,0,0,.14)}
-#map{height:48vh;min-height:320px;max-height:480px;width:100%;z-index:1}
+#map{height:48vh;height:48svh;min-height:300px;max-height:480px;width:100%;z-index:1}
 .leaflet-tile-pane{filter:var(--filtre-tuiles);transition:filter .3s ease}
 .leaflet-container{background:var(--fond-carte-leaflet);font-family:var(--mono)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--carte);color:var(--papier);border:1px solid var(--trait);border-radius:8px;font-family:var(--mono);font-size:12px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
@@ -129,17 +131,18 @@ h2.titre-section{font-size:clamp(17px,2.2vw,21px);font-weight:600;margin:0 0 16p
 .leaflet-tooltip-bottom:before{border-bottom-color:var(--trait)}
 .leaflet-tooltip-left:before{border-left-color:var(--trait)}
 .leaflet-tooltip-right:before{border-right-color:var(--trait)}
-.carte-legende{position:absolute;top:12px;left:12px;z-index:500;display:flex;gap:12px;background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:6px 10px;font:400 11px var(--mono);color:var(--discret);box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none}
+.carte-legende{position:absolute;top:12px;right:12px;z-index:500;display:flex;gap:12px;background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:6px 10px;font:400 11px var(--mono);color:var(--discret);box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none}
 .carte-legende span{display:inline-flex;align-items:center;gap:5px}
 .carte-legende i{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
 .carte-legende i.fait{background:var(--accent)}
 .carte-legende i.avenir{background:var(--discret-sombre)}
-.bouton-carte-recentrer{position:absolute;bottom:12px;right:12px;z-index:500;background:var(--carte);color:var(--papier-doux);border:1px solid var(--trait);border-radius:9px;padding:8px 12px;font:500 12px var(--mono);cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease;touch-action:manipulation}
+.leaflet-control-attribution{font-size:10px}
+.bouton-carte-recentrer{position:absolute;bottom:26px;left:12px;z-index:500;background:var(--carte);color:var(--papier-doux);border:1px solid var(--trait);border-radius:9px;padding:8px 12px;font:500 12px var(--mono);cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease;touch-action:manipulation}
 .bouton-carte-recentrer:hover{background:var(--carte-hover);border-color:var(--accent);color:var(--papier);transform:translateY(-1px)}
 
 /* ---- Statistiques secondaires (uniques elles aussi, rien d'autre ne les répète) ---- */
 .stats-secondaires{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:0}
-@media(min-width:640px){.stats-secondaires{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+@media(min-width:768px){.stats-secondaires{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
 .stat-secondaire{position:relative;background:var(--carte);border:1px solid var(--trait);border-radius:13px;padding:13px 15px;display:flex;flex-direction:column;justify-content:space-between;min-height:88px;overflow:hidden;transition:background-color .2s ease,border-color .2s ease,transform .18s cubic-bezier(.16,1,.3,1),box-shadow .2s ease}
 .stat-secondaire:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.14)}
 .stat-secondaire .icone-stat{position:absolute;top:12px;right:12px;width:17px;height:17px;color:var(--discret-sombre);opacity:.5;transition:color .2s ease,opacity .2s ease}
@@ -192,7 +195,9 @@ a.fleche-suite:hover{color:var(--accent);border-color:var(--accent-trait);backgr
 a.fleche-suite svg{width:14px;height:14px;transition:transform .15s ease}
 a.fleche-suite:hover svg{transform:translateX(3px)}
 
-@media(max-width:600px){
+/* Carte, stats et étapes empilées (mobile, tablette) : espacées régulièrement */
+.zone-carte-etapes{display:flex;flex-direction:column;gap:clamp(14px,1.5vw + 8px,20px)}
+@media(max-width:767px){
 main{padding:14px 12px 64px}
 .bouton-theme{top:14px;right:12px}
 .hero-resume{padding:22px 16px}
