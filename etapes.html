@@ -143,56 +143,10 @@
 }
 .etape .meta span.sep { color: var(--trait-actif); }
 
-/* ---------- Étapes secrètes : cachet de carnet d'expédition, rien ne doit filtrer ---------- */
-.etape.mystere {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  min-height: 190px;
-  border-style: dashed;
-  background:
-    radial-gradient(ellipse 140% 90% at 50% 115%, rgba(156,144,123,0.14), transparent 70%),
-    var(--carte);
-  overflow: hidden;
-}
-.etape.mystere::before,
-.etape.mystere::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--discret) 0%, transparent 70%);
-  opacity: 0.05;
-  filter: blur(2px);
-}
-.etape.mystere::before { width: 220px; height: 90px; left: -40px; top: 20%; animation: b88-derive-brume 16s ease-in-out infinite; }
-.etape.mystere::after { width: 180px; height: 70px; right: -30px; bottom: 15%; animation: b88-derive-brume 13s ease-in-out infinite reverse; }
-@keyframes b88-derive-brume {
-  0%, 100% { transform: translateX(0) scale(1); }
-  50% { transform: translateX(26px) scale(1.12); }
-}
-@media (prefers-reduced-motion: reduce) { .etape.mystere::before, .etape.mystere::after { animation: none; } }
+/* ---------- Étapes secrètes : cachet de carnet d'expédition, rien ne doit filtrer ----------
+   Habillage partagé (.mystere, .mystere-contenu, .mystere-sceau, .mystere-sous) centralisé
+   dans style.css. Ne reste ici que la nuance propre à cette page. */
 .etape.mystere .badge { color: var(--discret-sombre); }
-.mystere-contenu {
-  text-align: center;
-  font: 500 13px var(--mono);
-  letter-spacing: 0.06em;
-  color: var(--discret);
-  padding: 8px 18px 2px;
-  position: relative; z-index: 1;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-}
-.mystere-sceau {
-  width: 58px; height: 58px; flex: 0 0 auto;
-  border: 1.5px dashed var(--trait-actif);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  animation: b88-respire 4s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) { .mystere-sceau { animation: none; } }
-@keyframes b88-respire { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-.mystere-sceau svg { width: 26px; height: 26px; stroke: var(--discret); }
-.mystere-sous { font: 400 italic 11px var(--serif); color: var(--discret-sombre); letter-spacing: 0.01em; }
 
 /* ---------- Météo ---------- */
 .meteo-bloc {

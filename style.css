@@ -654,3 +654,58 @@ html.insta .pied img {
     animation: none;
   }
 }
+
+/* ===== Étape « secrète » : cachet de carnet d'expédition, partagé par toutes
+   les pages qui listent des étapes (etapes.html, resume.html). Sécurité de
+   position : aucune page ne doit mettre de vraies données (ville, km,
+   coordonnées) dans le HTML d'une case .mystere - uniquement cet habillage
+   neutre. Appliquer .mystere sur le conteneur d'étape existant de la page. */
+.mystere {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 190px;
+  border-style: dashed !important;
+  background:
+    radial-gradient(ellipse 140% 90% at 50% 115%, rgba(156, 144, 123, 0.14), transparent 70%),
+    var(--carte);
+  overflow: hidden;
+  position: relative;
+}
+.mystere::before,
+.mystere::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--discret) 0%, transparent 70%);
+  opacity: 0.05;
+  filter: blur(2px);
+}
+.mystere::before { width: 220px; height: 90px; left: -40px; top: 20%; animation: b88-derive-brume 16s ease-in-out infinite; }
+.mystere::after { width: 180px; height: 70px; right: -30px; bottom: 15%; animation: b88-derive-brume 13s ease-in-out infinite reverse; }
+@keyframes b88-derive-brume {
+  0%, 100% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(26px) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) { .mystere::before, .mystere::after { animation: none; } }
+.mystere-contenu {
+  text-align: center;
+  font: 500 13px var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--discret);
+  padding: 8px 18px 2px;
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.mystere-sceau {
+  width: 58px; height: 58px; flex: 0 0 auto;
+  border: 1.5px dashed var(--trait-actif);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  animation: b88-respire 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .mystere-sceau { animation: none; } }
+@keyframes b88-respire { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+.mystere-sceau svg { width: 26px; height: 26px; stroke: var(--discret); }
+.mystere-sous { font: 400 italic 11px var(--serif); color: var(--discret-sombre); letter-spacing: 0.01em; }
