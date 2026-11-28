@@ -3,6 +3,11 @@
 (function () {
   'use strict';
 
+  // ---- Adresse de l'API (Google Apps Script) : UNIQUE endroit à modifier ----
+  // resume.html, etapes.html et stats.html la récupèrent via B88.API.
+  // trace.html garde sa propre copie : elle ne charge pas commun.js (page
+  // volontairement minimale, sans menu ni pied de page).
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyptX2-OXsxh8yXqk9Hi_ygvcxP1_4vD0AT-KzZPcTFzR9AfEKHbQnBvgi3Pvw5a-LL/exec';
   // ---- Lien de la cagnotte : UNIQUE endroit à modifier ----
   // Les liens <a data-don> de toutes les pages reçoivent cette adresse.
   var DON_URL = 'https://www.leetchi.com/fr/c/bivouac88-4670104';
@@ -202,6 +207,7 @@ accepter.focus();
 }
 
 window.B88 = Object.freeze({
+  API: API_URL,
   DON_URL: DON_URL,
   racine: dossier,
   esc: esc,
