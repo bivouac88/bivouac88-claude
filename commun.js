@@ -262,7 +262,9 @@ window.B88 = Object.freeze({
   compteur: compteur,
   parseMinutes: parseMinutes,
   creerRevelateur: creerRevelateur,
-  chargerAvecCache: chargerAvecCache
+  chargerAvecCache: chargerAvecCache,
+  // Bouton Partager : utilisé par l'en-tête commun et par le hub (index.html)
+  partager: partager
 });
 
    

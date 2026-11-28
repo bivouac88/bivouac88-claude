@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://static.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#12100e">
 <meta name="description" content="Bivouac88 — le carnet de route d'un voyage à vélo à travers l'Europe.">
@@ -88,6 +88,15 @@
       width: 100%;
       height: auto;
     }
+    /* Actions de la barre : liens, Soutenir, Partager, thème, burger */
+    .test-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+    @media (min-width: 1280px) { .test-nav-actions { gap: 14px; } }
+
     /* Menu déroulant (ouvert par le burger, à droite) */
     .test-nav-links {
       position: absolute;
@@ -109,6 +118,99 @@
       display: flex;
     }
 
+    /* Grand écran : les liens sont dans la barre, plus de burger.
+       Le seuil est haut (1280px) parce que les 7 onglets + les boutons
+       doivent tenir à droite du logo sans jamais passer dessous. */
+    @media (min-width: 1280px) {
+      /* Place réservée au logo, qui est en position absolue */
+      .test-nav { padding-left: clamp(300px, 16vw + 95px, 330px); }
+      .test-nav .test-burger { display: none; }
+      .test-nav-links {
+        position: static;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+      }
+      .test-nav-links a {
+        white-space: nowrap;
+        padding: 8px 10px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: var(--discret, #9c907b);
+        border-radius: 4px;
+      }
+      .test-nav-links a:hover { background: rgba(229, 142, 38, .1); }
+    }
+
+    /* Soutenir / Partager / thème : même famille visuelle que le hub */
+    .test-nav-don,
+    .test-nav-partage,
+    .test-nav-theme {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      border-radius: 4px;
+      font-family: var(--mono, monospace);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .test-nav-don {
+      padding: 0 15px;
+      border: 1px solid var(--accent, #e58e26);
+      background: var(--accent, #e58e26);
+      color: #17120d;
+    }
+
+    .test-nav-don:hover { background: var(--accent-hover, #f39c38); }
+
+    .test-nav-partage {
+      padding: 0 14px;
+      border: 1px solid var(--trait-actif, #5c4a3b);
+      background: none;
+      color: var(--papier-doux, #ded2bd);
+    }
+
+    .test-nav-partage:hover {
+      border-color: var(--accent, #e58e26);
+      color: var(--accent, #e58e26);
+    }
+
+    .test-nav-theme {
+      width: 38px;
+      padding: 0;
+      border: 1px solid var(--trait-actif, #5c4a3b);
+      background: none;
+      color: var(--papier-doux, #ded2bd);
+    }
+
+    .test-nav-theme:hover {
+      border-color: var(--accent, #e58e26);
+      color: var(--accent, #e58e26);
+    }
+
+    .test-nav-theme svg { width: 16px; height: 16px; display: block; }
+
+    /* Petit téléphone : « Partager » cède la place, le natif reste via le menu */
+    @media (max-width: 400px) {
+      .test-nav-partage { display: none; }
+    }
+
     /* Bouton burger */
     .test-burger {
       display: flex;
@@ -118,8 +220,7 @@
       width: 44px;
       height: 44px;
       padding: 10px;
-      margin-left: auto;
-      align-self: flex-end;
+      align-self: center;
       background: none;
       border: 1px solid var(--trait, #342a22);
       border-radius: 4px;
@@ -439,60 +540,6 @@
       line-height: 1.6;
     }
 
-    /* Galerie photos (fond plus sombre que le bandeau au-dessus) */
-    .test-photo-section {
-      padding: clamp(48px, 4.5vw + 32px, 88px) clamp(18px, .5vw + 16px, 22px);
-      background: var(--fond, #12100e);
-      text-align: center;
-    }
-
-    .test-photo-section h2 {
-      margin: 0 0 14px;
-      color: var(--papier, #f2ebd9);
-      font-family: var(--serif, Georgia, serif);
-      font-size: clamp(26px, 1.6vw + 20px, 38px);
-      font-weight: 600;
-    }
-
-    .test-photo-section p {
-      max-width: 620px;
-      margin: 0 auto;
-      color: var(--discret, #9c907b);
-      font-size: clamp(13px, .2vw + 12.5px, 14px);
-      line-height: 1.8;
-    }
-
-    /* Emplacement de la galerie : Coming soon */
-    .test-coming {
-      display: flex;
-      max-width: 760px;
-      min-height: clamp(170px, 12vw + 125px, 260px);
-      margin: clamp(27px, 2.5vw + 18px, 46px) auto 0;
-      padding: clamp(35px, 3vw + 24px, 56px) clamp(18px, 1vw + 14px, 24px);
-      align-items: center;
-      justify-content: center;
-      border: 2px dashed rgba(229, 142, 38, .45);
-      border-radius: 6px;
-      background: var(--carte, #1b1612);
-    }
-
-    .test-photo-section .test-coming-title {
-      max-width: none;
-      margin: 0;
-      color: var(--papier, #f2ebd9);
-      font-family: var(--serif, Georgia, serif);
-      font-size: clamp(34px, 3vw + 23px, 58px);
-      font-weight: 700;
-      font-style: italic;
-      letter-spacing: .03em;
-      line-height: 1.1;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--accent, #e58e26);
-      outline-offset: 4px;
-    }
-
     /* ---- Mobile (< 768px) : téléphones ET navigateur Instagram ----
        Seuls les changements de structure sont ici : les tailles, elles,
        glissent toutes seules grâce aux clamp() ci-dessus. Plus de fichier
@@ -564,9 +611,7 @@
       .test-hero > p:not(.test-eyebrow) { line-height: 1.55; }
       .test-section-heading p,
       .test-story-copy p { line-height: 1.7; }
-      .test-card p,
-      .test-photo-section p { line-height: 1.65; }
-      .test-photo-section h2 { line-height: 1.15; }
+      .test-card p { line-height: 1.65; }
       .test-story-note p { line-height: 1.5; }
       .test-content { padding-top: 42px; }
     }
@@ -590,17 +635,21 @@
 <a class="test-logo" href="index.html" aria-label="Lost but Free — Accueil">
   <img src="images/lost_but_free.webp" alt="Lost but Free">
 </a>
-      <button class="test-burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-principal">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="test-nav-links" id="menu-principal">
-        <a href="index.html">Accueil</a>
-        <a href="resume.html">Résumé</a>
-        <a href="etapes.html">Étapes</a>
-        <a href="stats.html">Stats</a>
-        <a href="journal.html">Journal de bord</a>
-        <a href="peche/meteo.html">Météo &amp; pêche</a>
-        <a href="carte-poi.html">Points d'intérêt</a>
+      <div class="test-nav-actions">
+        <div class="test-nav-links" id="menu-principal">
+          <a href="resume.html">Résumé</a>
+          <a href="etapes.html">Étapes</a>
+          <a href="stats.html">Stats</a>
+          <a href="journal.html">Journal de bord</a>
+          <a href="peche/meteo.html">Météo &amp; pêche</a>
+          <a href="carte-poi.html">Points d'intérêt</a>
+        </div>
+        <a class="test-nav-don" data-don href="#">Soutenir</a>
+        <button class="test-nav-partage" type="button" id="btn-partage-hub" title="Partager">Partager</button>
+        <button class="test-nav-theme" type="button" id="btn-theme" aria-label="Changer de thème" title="Thème"></button>
+        <button class="test-burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-principal">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </nav>
 
@@ -688,17 +737,8 @@ Un espace pour raconter l'aventure, suivre le parcours et partager ce qui se pas
         </div>
       </section>
 
-      <section class="test-photo-section" id="photos">
-        <p class="test-kicker">Sur la route</p>
-        <h2>Le voyage se raconte aussi en images</h2>
-        <p>
-          Paysages, bivouacs, rencontres, découvertes et imprévus :
-          les images viendront compléter le carnet de route au fil de l'aventure
-        </p>
-        <div class="test-coming">
-          <p class="test-coming-title">Coming soon</p>
-        </div>
-      </section>
+      <!-- Galerie photos : réapparaîtra quand elle sera alimentée par les photos
+           du journal de bord et des étapes (une photo retirée là-bas disparaît ici). -->
     </main>
   </div>
 
@@ -713,6 +753,11 @@ Un espace pour raconter l'aventure, suivre le parcours et partager ce qui se pas
       burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
     }
     burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+    // Partager : même code que les autres pages (B88.partager)
+    const btnPartage = document.getElementById('btn-partage-hub');
+    if (btnPartage && window.B88 && B88.partager) {
+      btnPartage.addEventListener('click', () => B88.partager(btnPartage));
+    }
     document.addEventListener('click', (e) => { if (!e.target.closest('.test-nav')) setMenu(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
