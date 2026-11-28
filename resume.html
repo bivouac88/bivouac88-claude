@@ -732,17 +732,7 @@ function afficherVilles(etapes) {
     });
 
   // ---- Révélation au scroll (purement visuel, indépendant des données) ----
-  var cibles = document.querySelectorAll('.reveal');
-  if (REDUIT || !('IntersectionObserver' in window)) {
-    cibles.forEach(function (el) { el.classList.add('in-vue'); });
-  } else {
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) { entry.target.classList.add('in-vue'); obs.unobserve(entry.target); }
-      });
-    }, { threshold: .1, rootMargin: '0px 0px -40px 0px' });
-    cibles.forEach(function (el) { obs.observe(el); });
-  }
+  B88.creerRevelateur({ threshold: .1, rootMargin: '0px 0px -40px 0px' })(document);
 })();
 </script>
 </body>

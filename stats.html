@@ -770,16 +770,7 @@
     });
   });
 
-  if (!REDUIT && 'IntersectionObserver' in window) {
-    var observateur = new IntersectionObserver(function (entrees) {
-      entrees.forEach(function (ent) {
-        if (ent.isIntersecting) { ent.target.classList.add('in-vue'); observateur.unobserve(ent.target); }
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(function (el) { observateur.observe(el); });
-  } else {
-    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in-vue'); });
-  }
+  B88.creerRevelateur({ threshold: 0.12 })(document);
 
   // ---- Cache local (partagé avec l'accueil) : affichage immédiat, puis mise à jour ----
   var CLE_CACHE = 'b88-cache-v1';

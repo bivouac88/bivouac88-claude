@@ -49,6 +49,28 @@
     var num = parseFloat(str);
     return isNaN(num) ? 0 : Math.round(num * 60);
   }
+  // Crée un activateur de révélation au scroll pour les éléments .reveal : observe une
+  // racine donnée et leur ajoute .in-vue dès qu'ils entrent dans la zone visible (ou
+  // immédiatement si mouvement réduit / pas d'IntersectionObserver). L'activateur
+  // retourné peut être appelé une seule fois sur tout le document (resume.html,
+  // stats.html) ou réutilisé à chaque nouveau rendu (etapes.html, qui réaffiche sa
+  // liste d'étapes au fur et à mesure que les données arrivent).
+  // Partagé par resume.html/etapes.html/stats.html.
+  function creerRevelateur(options) {
+    var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var observateur = (!reduit && 'IntersectionObserver' in window)
+      ? new IntersectionObserver(function (entrees) {
+          entrees.forEach(function (ent) {
+            if (ent.isIntersecting) { ent.target.classList.add('in-vue'); observateur.unobserve(ent.target); }
+          });
+        }, options || { threshold: .1 })
+      : null;
+    return function (racine) {
+      var liste = (racine || document).querySelectorAll('.reveal');
+      if (observateur) liste.forEach(function (el) { observateur.observe(el); });
+      else liste.forEach(function (el) { el.classList.add('in-vue'); });
+    };
+  }
   // Émoji résumant des conditions météo, partagé par etapes.html/stats.html
   function iconeMeteo(conditions) {
     var c = (conditions && conditions[0]) || '';
@@ -190,7 +212,8 @@ window.B88 = Object.freeze({
   fmtDec: fmtDec,
   iconeMeteo: iconeMeteo,
   compteur: compteur,
-  parseMinutes: parseMinutes
+  parseMinutes: parseMinutes,
+  creerRevelateur: creerRevelateur
 });
 
    
