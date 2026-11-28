@@ -442,17 +442,7 @@
   var minDe = function (e) { return parseMinutes(e.temps); };
   var somme = function (liste, f) { return liste.reduce(function (a, e) { return a + f(e); }, 0); };
 
-  function iconeMeteo(conditions) {
-    var c = (conditions && conditions[0]) || '';
-    if (/dégagé/i.test(c)) return '☀️';
-    if (/peu nuageux/i.test(c)) return '🌤️';
-    if (/nuageux|couvert/i.test(c)) return '☁️';
-    if (/orage/i.test(c)) return '⛈️';
-    if (/neige/i.test(c)) return '❄️';
-    if (/brouillard|brume/i.test(c)) return '🌫️';
-    if (/pluie|averse/i.test(c)) return '🌧️';
-    return '🌡️';
-  }
+  var iconeMeteo = B88.iconeMeteo;
 
   function compteur(el, val, suffixe, duree) {
     if (REDUIT || !el) { if (el) el.textContent = fmt(val) + (suffixe || ''); return; }

@@ -25,6 +25,18 @@
     d = (d !== undefined) ? d : 1;
     return Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  // Émoji résumant des conditions météo, partagé par etapes.html/stats.html
+  function iconeMeteo(conditions) {
+    var c = (conditions && conditions[0]) || '';
+    if (/dégagé/i.test(c)) return '☀️';
+    if (/peu nuageux/i.test(c)) return '🌤️';
+    if (/nuageux|couvert/i.test(c)) return '☁️';
+    if (/orage/i.test(c)) return '⛈️';
+    if (/neige/i.test(c)) return '❄️';
+    if (/brouillard|brume/i.test(c)) return '🌫️';
+    if (/pluie|averse/i.test(c)) return '🌧️';
+    return '🌡️';
+  }
 function b88Cache(cle, fetcher, callback) {
   try {
     var brut = localStorage.getItem(cle);
@@ -151,7 +163,8 @@ window.B88 = Object.freeze({
   geo: b88Geo,
   donneesValides: donneesValides,
   fmt: fmt,
-  fmtDec: fmtDec
+  fmtDec: fmtDec,
+  iconeMeteo: iconeMeteo
 });
 
    
