@@ -925,12 +925,12 @@
 </div>
 
         <div class="hub-guided-wrapper">
-      <a class="hub-guided-button" href="resume.html?visite=1">
+      <button class="hub-guided-button" type="button" id="hub-visite">
       <span class="hub-guided-icon" aria-hidden="true">▶</span>
       <span>VISITE GUIDÉE</span>
       <span class="hub-guided-arrow" aria-hidden="true">→</span>
-  </a>
-          <p>Découvrez Bivouac88 pas à pas</p>
+  </button>
+          <p>Le site expliqué page par page, en quelques minutes</p>
         </div>
       </section>
 
@@ -993,6 +993,15 @@
       burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
     }
     burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+    // Visite guidée : démarre celle du hub, qui enchaîne ensuite sur le Résumé
+    const btnVisite = document.getElementById('hub-visite');
+    if (btnVisite) {
+      btnVisite.addEventListener('click', () => {
+        if (window.B88Tour) B88Tour.start();
+        else location.href = 'resume.html?visite=1';
+      });
+    }
+
     // Partager : même code que les autres pages (B88.partager)
     const btnPartage = document.getElementById('btn-partage-hub');
     if (btnPartage && window.B88 && B88.partager) {
@@ -1071,13 +1080,6 @@
     document.addEventListener('click', (e) => { if (!e.target.closest('.hub-nav')) setMenu(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-    // Lancer la visite guidée de la page d'accueil
-    const guidedButton = document.getElementById('start-guided-tour');
-    if (guidedButton) {
-      guidedButton.addEventListener('click', () => {
-        document.dispatchEvent(new Event('b88:start-tour'));
-      });
-    }
   </script>
   <script type="module" src="./assistant-bivouac88/js/widget.js"></script>
   <!-- Cloudflare Web Analytics -->
