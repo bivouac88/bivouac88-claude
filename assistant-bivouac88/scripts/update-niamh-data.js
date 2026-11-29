@@ -60,6 +60,12 @@ const [
 
     if (!key) continue;
 
+    // Une vraie clé est un identifiant en minuscules (« region_actuelle »).
+    // Le classeur contient aussi des lignes dont la 1re colonne porte une
+    // valeur (« Eghezée », « Belgique », une date…) : elles sortaient
+    // comme clés et révélaient la position. Elles sont ignorées.
+    if (!/^[a-z][a-z0-9_àâçéèêëîïôûùüœ]*$/.test(key)) continue;
+
     const masked = POSITION_KEYS.has(key) || COMPUTED_KEYS.has(key);
 
     data[key] = masked ? "" : value;
