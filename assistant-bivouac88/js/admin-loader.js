@@ -168,8 +168,10 @@ if (!response.ok) {
       || data.avatar?.hitbox
       || { width: 140, height: 145, offsetX: 0, offsetY: 0 };
 
-    // Visiteur sans scène : rien à charger.
-    if (!isAdmin && matchingScenes.length === 0) return;
+    // Niamh vient sur toutes les pages, même sans scène enregistrée :
+    // scene-reader.js la fait alors accompagner la visite et se poser
+    // dans le coin. Seul le journal reste sans elle pour l'instant.
+    if (!isAdmin && (!page || page === 'journal')) return;
 
     // Charger les styles.
     const cssDialogue = document.createElement('link');
