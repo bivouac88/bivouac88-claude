@@ -236,6 +236,19 @@
 
     if (step) {
       document.dispatchEvent(new CustomEvent(step));
+
+      // Signal générique pour Niamh automatique (scene-reader.js) : elle
+      // se place seule près des blocs présentés quand aucune scène
+      // enregistrée n'écoute « step ».
+      document.dispatchEvent(new CustomEvent('b88:visite-etape', {
+        detail: {
+          nom: step,
+          index: index,
+          total: etapes.length,
+          cibles: cibles.slice(),
+          carte: carte
+        }
+      }));
     }
   }
 

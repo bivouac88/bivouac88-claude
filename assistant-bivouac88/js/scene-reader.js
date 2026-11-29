@@ -59,6 +59,11 @@
       return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     }
 
+    // Point calculé à la volée (Niamh automatique : à côté d'un bloc).
+    if (typeof point.calc === 'function') {
+      return point.calc();
+    }
+
     if (point.dock === true) {
       return {
         x: Math.max(DOCK_DROITE_PX, window.innerWidth - DOCK_DROITE_PX),
@@ -928,6 +933,8 @@ function tryRun(scene) {
           surLaPage(scene) &&
           scene.devices.includes('pc') &&
           !scene.devices.includes('mobile') &&
+          // La visite sur téléphone est confiée à Niamh automatique.
+          !isTourScene(scene) &&
           !declencheursMobiles.has(cleDeclencheur(scene))
         ))
         .forEach(scene => scenes.push(versionMobileAuto(scene)));
@@ -936,6 +943,8 @@ function tryRun(scene) {
     scenes.sort((a, b) => {
       return (Number(b.priority) || 0) - (Number(a.priority) || 0);
     });
+
+    installerNiamhAuto();
 
 const attachAll = () => {
   scenes.forEach(attachTrigger);
@@ -963,6 +972,198 @@ const attachAll = () => {
         once: true
       });
     }
+  }
+
+  // ---------------------------------------------------------------
+  // NIAMH AUTOMATIQUE : VISITE ET COIN DE REPOS
+  // ---------------------------------------------------------------
+  //
+  // Sans aucune scène enregistrée, Niamh :
+  // - accompagne la visite guidée de chaque page (signal
+  //   « b88:visite-etape » de tour.js) : sur PC elle se tient à côté du
+  //   bloc présenté, sur téléphone elle se tient sur la carte de la visite ;
+  // - se pose ensuite dans le coin en bas à droite, prête à être
+  //   interrogée (au chargement et à la fin de la visite).
+  // Une scène enregistrée pour la même page, le même appareil et le même
+  // déclencheur passe toujours devant.
+
+  const HAUTEUR_NIAMH_PX = 250;  // place à garder au-dessus de ses pieds
+  const DEMI_LARGEUR_PX = 45;    // demi-largeur, pour ne pas mordre un bloc
+  const MARGE_PX = 12;
+
+  const POSES_VISITE = ['Classique_Pose', 'Reaching Out', 'Pose cool', 'Debout mains dos'];
+  const POSE_REPOS = 'Standing';
+
+  let niamhAutoInstallee = false;
+
+  function aUneSceneEnregistree(type, eventName) {
+    return scenes.some(scene => {
+      const t = scene.trigger || {};
+      return !scene.autoMobile
+        && !scene.autoNiamh
+        && t.type === type
+        && (eventName === undefined || t.eventName === eventName);
+    });
+  }
+
+  function borner(v, min, max) {
+    return Math.min(Math.max(v, min), Math.max(min, max));
+  }
+
+  // Coordonnées du moteur : x depuis la gauche, y depuis le BAS de l'écran
+  // (position des pieds). Les rectangles DOM ont leur y depuis le haut.
+  function versMoteur(x, piedsDepuisHaut) {
+    return { x, y: window.innerHeight - piedsDepuisHaut };
+  }
+
+  function rectCarte(carte) {
+    const el = carte && carte.isConnected ? carte : document.querySelector('.b88-tour-card');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 ? r : null;
+  }
+
+  // Sur la carte de la visite, côté droit : visible sans rien cacher.
+  function surLaCarte(c) {
+    return versMoteur(
+      borner(c.right - DEMI_LARGEUR_PX - MARGE_PX, DEMI_LARGEUR_PX, window.innerWidth - DEMI_LARGEUR_PX),
+      Math.max(HAUTEUR_NIAMH_PX, c.top + 4)
+    );
+  }
+
+  function placementVisite(cibles, carte) {
+    const L = window.innerWidth;
+    const H = window.innerHeight;
+    const c = rectCarte(carte);
+    const telephone = currentDevice() === 'mobile';
+
+    const cible = (cibles || [])
+      .filter(el => el && el.isConnected)
+      .map(el => el.getBoundingClientRect())
+      .find(r => r.width > 0 && r.height > 0);
+
+    if (telephone || !cible) {
+      if (c) {
+        // PC sans bloc : debout à côté de la carte, sinon dessus.
+        if (!telephone && c.right + 2 * DEMI_LARGEUR_PX + MARGE_PX < L) {
+          return versMoteur(c.right + DEMI_LARGEUR_PX + MARGE_PX, H - DOCK_BAS_PX);
+        }
+        return surLaCarte(c);
+      }
+      return { x: L - DOCK_DROITE_PX, y: DOCK_BAS_PX };
+    }
+
+    // PC : à gauche du bloc s'il y a la place, sinon à droite, sinon
+    // contre son bord droit, à l'intérieur.
+    const place = 2 * DEMI_LARGEUR_PX + MARGE_PX;
+    let x;
+    if (cible.left >= place) x = cible.left - DEMI_LARGEUR_PX - MARGE_PX;
+    else if (L - cible.right >= place) x = cible.right + DEMI_LARGEUR_PX + MARGE_PX;
+    else x = cible.right - DEMI_LARGEUR_PX - MARGE_PX;
+
+    // Pieds au bas du bloc, mais la tête reste à l'écran.
+    let pieds = borner(cible.bottom, HAUTEUR_NIAMH_PX, H - DOCK_BAS_PX);
+
+    // Jamais derrière la carte de la visite : elle monte dessus, ou
+    // se décale à côté si la carte est trop haute.
+    if (c && x > c.left - DEMI_LARGEUR_PX && x < c.right + DEMI_LARGEUR_PX && pieds > c.top) {
+      if (c.top + 4 >= HAUTEUR_NIAMH_PX) {
+        pieds = c.top + 4;
+      } else if (c.left >= place) {
+        x = c.left - DEMI_LARGEUR_PX - MARGE_PX;
+      } else {
+        x = c.right + DEMI_LARGEUR_PX + MARGE_PX;
+      }
+    }
+
+    return versMoteur(borner(x, DEMI_LARGEUR_PX, L - DEMI_LARGEUR_PX), pieds);
+  }
+
+  function sceneAuto(id, eventName, calc, animation) {
+    const scene = {
+      id,
+      name: id,
+      enabled: true,
+      autoNiamh: true,
+      priority: 0,
+      pages: [currentPage()],
+      devices: [currentDevice()],
+      trigger: eventName ? { type: 'event', eventName, delay: 0 } : { type: 'load', delay: 0 },
+      conditions: { frequency: 'always', cooldownSeconds: 0, interruptible: true },
+      points: { A: { calc, mode: 'follow' } },
+      steps: [{
+        animation,
+        at: 'A',
+        duration: null,
+        pause: 0,
+        move: { type: 'instant' },
+        rotation: { x: 0, y: 0, z: 0 },
+        bubble: { x: 0, y: 0 },
+        form: { x: 0, y: 0 }
+      }],
+      end: { action: 'hold', next: null, repeat: 1 }
+    };
+
+    // Présente dans la liste pour que la reprise après le dialogue la
+    // retrouve ; une seule à la fois par identifiant.
+    scenes = scenes.filter(item => String(item.id) !== id);
+    scenes.push(scene);
+    return scene;
+  }
+
+  function niamhAuRepos() {
+    if (tourActive || aUneSceneEnregistree('load')) return;
+
+    runScene(sceneAuto(
+      'auto-repos',
+      null,
+      () => ({ x: Math.max(DOCK_DROITE_PX, window.innerWidth - DOCK_DROITE_PX), y: DOCK_BAS_PX }),
+      POSE_REPOS
+    ));
+  }
+
+  function installerNiamhAuto() {
+    // Au chargement (et à chaque init) : le coin de repos, si la page
+    // n'a pas sa propre scène de chargement.
+    const auChargement = () => setTimeout(niamhAuRepos, 0);
+
+    if (window.characterAnimations && window.characterAnimations.length) {
+      auChargement();
+    } else {
+      document.addEventListener('b88:animations-ready', auChargement, { once: true });
+    }
+
+    if (niamhAutoInstallee) return;
+    niamhAutoInstallee = true;
+
+    document.addEventListener('b88:visite-etape', event => {
+      const d = event.detail || {};
+      if (!d.nom || aUneSceneEnregistree('event', d.nom)) return;
+
+      const dernier = d.index === d.total - 1;
+      const animation = d.index === 0
+        ? 'Happy'
+        : dernier ? 'Thankfull' : POSES_VISITE[(d.index - 1) % POSES_VISITE.length];
+
+      runScene(sceneAuto(
+        'auto-visite',
+        d.nom,
+        () => placementVisite(d.cibles, d.carte),
+        animation
+      ));
+    });
+
+    // Fin ou abandon de la visite : retour au coin (ou à la scène de
+    // chargement enregistrée de la page, rejouée telle quelle).
+    document.addEventListener('b88:tour-end', () => {
+      setTimeout(() => {
+        if (tourActive) return;
+        const chargement = scenes.find(scene =>
+          !scene.autoNiamh && (scene.trigger || {}).type === 'load');
+        if (chargement) runScene(chargement, { reprise: true });
+        else niamhAuRepos();
+      }, 0);
+    });
   }
 
   // ---------------------------------------------------------------
