@@ -181,8 +181,8 @@ Tout est dans `peche/meteo.html` (premier script), sans service externe :
 - Température de l'eau : estimée depuis 21 jours d'air, à une vitesse qui
   dépend du type d'eau choisi (`TYPES_EAU` : petit étang 0,33, moyen 0,2,
   grand lac 0,1, rivière 0,25 = part de l'écart air/eau rattrapée par jour).
-  Une mesure saisie (`b88-eau-mesuree` dans localStorage, valable le jour même
-  à moins de 10 km) remplace l'estimation et sert de point de départ.
+  Une mesure saisie (`b88-eau-mesuree` dans localStorage, valable 8 h au plus,
+  le jour même, à moins de 10 km, puis effacée ; rien n'est envoyé) remplace l'estimation et sert de point de départ.
   Hub'Eau (sondes officielles) publie avec des mois de retard : inutilisable.
 - Score à l'unité avec une marge affichée (±12 eau estimée, ±6 eau mesurée).
 - Fraie : uniquement pour les espèces avec une source chiffrée (FAO,

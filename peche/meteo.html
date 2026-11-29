@@ -532,12 +532,17 @@ function $(id) { return document.getElementById(id); }
   };
   var typeEau = 'moyen';
   try { var te = localStorage.getItem('b88-type-eau'); if (te && TYPES_EAU[te]) typeEau = te; } catch (e) {}
-  // Température de l'eau mesurée par l'utilisateur : vaut pour le jour de la mesure, à moins de 10 km,
-  // puis l'eau repart de cette valeur et suit l'air les jours suivants.
+  // Température de l'eau mesurée par le visiteur : gardée sur son seul appareil (jamais envoyée),
+  // valable 8 h maximum, le jour même et à moins de 10 km, puis effacée automatiquement.
   var MESURE = null;
   try { MESURE = JSON.parse(localStorage.getItem('b88-eau-mesuree') || 'null'); } catch (e) { MESURE = null; }
   function mesureValide() {
     if (!MESURE || typeof MESURE.v !== 'number' || !POS) return null;
+    if (!MESURE.t || Date.now() - MESURE.t > 8 * 3600 * 1000) {
+      MESURE = null;
+      try { localStorage.removeItem('b88-eau-mesuree'); } catch (e) {}
+      return null;
+    }
     if (distKm(POS.lat, POS.lng, MESURE.lat, MESURE.lng) > 10) return null;
     var auj = new Date(), d = MESURE.date;
     var jourAuj = auj.getFullYear() + '-' + String(auj.getMonth() + 1).padStart(2, '0') + '-' + String(auj.getDate()).padStart(2, '0');
@@ -1158,7 +1163,7 @@ function $(id) { return document.getElementById(id); }
     });
     html += '<details><summary>Comment ce score est calculé</summary><p>Indice maison de conditions favorables, pas une prédiction de prises. Il part de 50 et ajoute ou retire des points de façon progressive, selon le profil de l’espèce choisie : sa plage de température idéale, son goût pour la faible lumière (aube, crépuscule, ciel couvert), son activité la nuit et l’effet d’un vent modéré. Pour toutes : orage, pluie marquée, rafales et coup de froid (baisse de l’air d’au moins 3 ° sur 48 h) pénalisent. Conditions lissées sur ±2 h. La marge (±12 avec l’eau estimée, ±6 avec une eau mesurée) rappelle que seuls des écarts nets ont un sens.</p>'
       + '<p>Fraie : pour le brochet (6–12 °), le sandre (10–12 °), la carpe (18–22 °), la tanche et le silure (22–24 °), d’après la FAO, au printemps seulement : malus pendant, petit bonus juste après. Les autres espèces n’en tiennent pas compte faute de chiffres sourcés. Eau trouble : au-delà de 10 mm de pluie en 48 h, malus pour les chasseurs à vue, bonus pour chevesne, barbeau et silure, plus fort en rivière.</p>'
-      + '<p>Température de l’eau : estimée à partir de l’air des 3 dernières semaines, plus ou moins vite selon le type d’eau choisi. Si tu la mesures (thermomètre), entre-la : elle remplace l’estimation pour la journée. Les sondes officielles françaises (Hub’Eau) publient leurs mesures avec plusieurs mois de retard, elles ne servent donc pas au jour le jour. Pression et lune n’entrent pas dans le score : aucun effet démontré n’a été retenu. Profils : <i>' + Object.keys(PROFILS).map(function (s) { var e = PROFILS[s].eau; return PROFILS[s].nom + ' ' + e[1] + '–' + e[2] + ' °'; }).join(', ') + '</i>.</p></details>';
+      + '<p>Température de l’eau : estimée à partir de l’air des 3 dernières semaines, plus ou moins vite selon le type d’eau choisi. Si tu la mesures (thermomètre), entre-la : elle remplace l’estimation pendant 8 h au plus, puis s’efface. Elle reste sur ton appareil, rien n’est envoyé. Les sondes officielles françaises (Hub’Eau) publient leurs mesures avec plusieurs mois de retard, elles ne servent donc pas au jour le jour. Pression et lune n’entrent pas dans le score : aucun effet démontré n’a été retenu. Profils : <i>' + Object.keys(PROFILS).map(function (s) { var e = PROFILS[s].eau; return PROFILS[s].nom + ' ' + e[1] + '–' + e[2] + ' °'; }).join(', ') + '</i>.</p></details>';
     hero.innerHTML = html;
     var sel = $('choix-cible');
     if (sel) sel.addEventListener('change', function () { choisirCible(sel.value); });
@@ -1173,7 +1178,7 @@ function $(id) { return document.getElementById(id); }
       var v = parseFloat(String(em.value).replace(',', '.'));
       if (isNaN(v) || v < 0 || v > 35) { enregistrerMesure(null); return; }
       var d = new Date();
-      enregistrerMesure({ v: Math.round(v * 2) / 2, lat: POS.lat, lng: POS.lng,
+      enregistrerMesure({ v: Math.round(v * 2) / 2, lat: POS.lat, lng: POS.lng, t: Date.now(),
         date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') });
     });
     var ef = $('eau-eff');
