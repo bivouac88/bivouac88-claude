@@ -80,9 +80,45 @@ h2.bloc { display: flex; align-items: baseline; gap: 10px; font: 600 20px var(--
 .chips .chip:nth-child(4)::before { content: '☁️ '; }
 .chips .chip:nth-child(5)::before { content: '💦 '; }
 .chips .chip:nth-child(6)::before { content: '🌅 '; }
-.groupes { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; padding: 4px; background: var(--trait-subtil); border-radius: 11px; }
-.groupes button { font: 500 12px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 8px; padding: 7px 13px; cursor: pointer; transition: color .15s, background-color .15s; }
-.groupes button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--carte); }
+/* Pêche : espèce visée, alerte, créneaux */
+.cible { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 14px; font: 500 11px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .06em; }
+.cible select { flex: 1 1 180px; min-width: 0; max-width: 100%; font: 600 15px var(--serif); color: var(--papier); background: var(--trait-subtil); border: 1px solid var(--accent-trait); border-radius: 10px; padding: 9px 12px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.cible select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.p-alerte { font: 500 12px/1.5 var(--mono); border-radius: 10px; padding: 9px 12px; margin-bottom: 14px; border: 1px solid var(--trait); background: var(--trait-subtil); color: var(--papier); }
+.p-alerte.ferme { border-color: color-mix(in srgb, var(--accent) 60%, var(--trait)); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
+.p-alerte.peut-etre { border-color: color-mix(in srgb, hsl(40,80%,55%) 55%, var(--trait)); background: color-mix(in srgb, hsl(40,80%,55%) 10%, transparent); }
+#hero-peche .score.barre { text-decoration: line-through; text-decoration-thickness: 3px; opacity: .55; }
+.creneaux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+.creneaux > div { background: var(--trait-subtil); border-radius: 10px; padding: 9px 11px; min-width: 0; }
+.creneaux span { display: block; font: 400 10px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .05em; }
+.creneaux b { display: block; margin-top: 4px; font: 600 15px var(--serif); color: var(--papier); overflow-wrap: anywhere; }
+/* Qui mord aujourd'hui ? + règles du pays */
+.peche-plus { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 0 0 30px; }
+.peche-plus:empty { display: none; }
+@media (min-width: 900px) { .peche-plus { grid-template-columns: 3fr 2fr; } }
+.p-classement ol { list-style: none; display: grid; gap: 6px; }
+.p-classement button { width: 100%; display: grid; grid-template-columns: 48px 1fr auto; grid-template-areas: "img nom note" "img quand note"; align-items: center; gap: 0 12px; text-align: left; color: var(--papier); background: var(--trait-subtil); border: 1px solid transparent; border-radius: 12px; padding: 6px 12px 6px 6px; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.p-classement button:hover { border-color: var(--accent-trait); }
+.p-classement button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-fond); }
+.p-classement img { grid-area: img; width: 48px; height: 36px; border-radius: 8px; object-fit: cover; background: #f4f2ec; }
+.p-classement .nom { grid-area: nom; font: 600 15px var(--serif); min-width: 0; }
+.p-classement .nom em { font: 500 10px var(--mono); font-style: normal; color: var(--accent); text-transform: uppercase; margin-left: 4px; }
+.p-classement .quand { grid-area: quand; font: 400 12px var(--mono); color: var(--discret); }
+.p-classement .note { grid-area: note; font: 600 20px var(--serif); color: var(--c, var(--papier)); }
+.p-classement button.ferme { opacity: .55; }
+.p-classement button.ferme .note { text-decoration: line-through; }
+.p-regles p { font: 400 13px/1.6 var(--mono); color: var(--papier); margin-bottom: 10px; }
+.p-regles ul { margin: 0 0 12px 18px; font: 400 12px/1.6 var(--mono); color: var(--discret); }
+.p-regles ul.fermes { list-style: none; margin-left: 0; }
+.p-regles ul.fermes li { padding: 4px 0 4px 18px; position: relative; color: var(--papier); }
+.p-regles ul.fermes li::before { content: '⛔'; position: absolute; left: 0; font-size: 11px; }
+.p-regles ul.fermes li.peut-etre::before { content: '⚠'; }
+.p-regles .liens { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.p-regles .liens a { font: 500 12px var(--mono); color: var(--accent); border: 1px solid var(--accent-trait); border-radius: 8px; padding: 6px 10px; text-decoration: none; }
+.p-regles .liens a:hover { background: var(--accent-fond); }
+.p-regles .ok { color: var(--succes); }
+.p-regles p.pm-avert { font: 400 11px/1.5 var(--mono); color: var(--discret); margin: 12px 0 0; }
+#poissons-mois .pm-viser { margin-top: 10px; font: 500 12px var(--mono); color: var(--accent); background: var(--accent-fond); border: 1px solid var(--accent-trait); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
 #hero-peche > h3:first-child { font: 500 12px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
 #hero-peche .score { display: block; font: 600 52px/1 var(--serif); letter-spacing: -0.02em; color: var(--c, var(--papier)); margin: 0 0 16px; }
 #hero-peche .score small { font: 500 14px var(--mono); color: var(--discret); letter-spacing: 0; margin-left: 5px; }
@@ -230,7 +266,6 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
 #poissons-mois .pm-milieux { display: inline-flex; gap: 4px; padding: 5px; background: var(--trait-subtil); border-radius: 14px; margin-bottom: 12px; }
 #poissons-mois .pm-milieu { font: 500 13px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 10px; padding: 8px 18px; cursor: pointer; }
 #poissons-mois .pm-milieu[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--carte); }
-#poissons-mois .pm-graph { background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 14px 18px 6px; margin-bottom: 14px; }
 #poissons-mois .pm-ligne { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
 #poissons-mois .pm-ligne::-webkit-scrollbar { display: none; }
 #poissons-mois .pm-carte { flex: 0 0 164px; scroll-snap-align: start; text-align: left; color: var(--papier); background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; transition: border-color .15s, transform .15s; }
@@ -403,9 +438,139 @@ function $(id) { return document.getElementById(id); }
     rafales: { de: 45, a: 70, poids: -8 },
     froid: { de: 3, a: 8, poids: -10 }
   };
-  var GROUPES = { carnassiers: 'Carnassiers', carpes: 'Carpes', blancs: 'Blancs', autres: 'Autres' };
-  var groupePeche = 'carnassiers';
-  try { var gs = localStorage.getItem('groupePeche'); if (gs && GROUPES[gs]) groupePeche = gs; } catch (e) {}
+  // ── Profils d'espèces (eau douce) ──
+  // eau : [début de plage, début d'optimum, fin d'optimum, fin de plage] en °C
+  // lum : goût pour la faible lumière (0 aucun, 1 modéré, 2 fort)
+  // nuit : points la nuit (positif = actif la nuit, négatif = chasse à vue, peu actif)
+  // vent : un vent modéré l'aide (eau ridée, poisson fourrage remué)
+  // Valeurs indicatives tirées de la littérature halieutique courante, à affiner.
+  var PROFILS = {
+    'brochet':                    { nom: 'Brochet', fam: 'Carnassiers', eau: [4, 8, 18, 24], lum: 1, nuit: -6, vent: true },
+    'sandre':                     { nom: 'Sandre', fam: 'Carnassiers', eau: [6, 12, 22, 27], lum: 2, nuit: 6, vent: true },
+    'perche-commune':             { nom: 'Perche', fam: 'Carnassiers', eau: [6, 12, 22, 27], lum: 1, nuit: -8, vent: true },
+    'black-bass-a-grande-bouche': { nom: 'Black-bass', fam: 'Carnassiers', eau: [12, 18, 27, 32], lum: 2, nuit: -4, vent: false },
+    'silure-glane':               { nom: 'Silure', fam: 'Carnassiers', eau: [10, 18, 28, 32], lum: 1, nuit: 10, vent: false },
+    'aspe':                       { nom: 'Aspe', fam: 'Carnassiers', eau: [8, 14, 24, 28], lum: 1, nuit: -6, vent: true },
+    'truite-fario':               { nom: 'Truite fario', fam: 'Salmonidés', eau: [4, 8, 16, 20], lum: 2, nuit: -4, vent: false },
+    'truite-arc-en-ciel':         { nom: 'Truite arc-en-ciel', fam: 'Salmonidés', eau: [5, 10, 18, 22], lum: 1, nuit: -4, vent: false },
+    'ombre-commun':               { nom: 'Ombre commun', fam: 'Salmonidés', eau: [4, 8, 16, 20], lum: 1, nuit: -6, vent: false },
+    'carpe-commune':              { nom: 'Carpe', fam: 'Carpes et blancs', eau: [8, 16, 26, 32], lum: 0, nuit: 6, vent: false },
+    'tanche':                     { nom: 'Tanche', fam: 'Carpes et blancs', eau: [10, 18, 26, 30], lum: 1, nuit: 4, vent: false },
+    'breme-commune':              { nom: 'Brème', fam: 'Carpes et blancs', eau: [8, 14, 24, 28], lum: 1, nuit: 4, vent: false },
+    'barbeau-fluviatile':         { nom: 'Barbeau', fam: 'Carpes et blancs', eau: [8, 14, 24, 28], lum: 1, nuit: 4, vent: false },
+    'gardon':                     { nom: 'Gardon', fam: 'Carpes et blancs', eau: [4, 10, 22, 26], lum: 0, nuit: 0, vent: false },
+    'chevaine':                   { nom: 'Chevesne', fam: 'Carpes et blancs', eau: [4, 10, 22, 27], lum: 0, nuit: -2, vent: false },
+    'rotengle':                   { nom: 'Rotengle', fam: 'Carpes et blancs', eau: [10, 16, 26, 30], lum: 0, nuit: 0, vent: false }
+  };
+  var cible = 'brochet';
+  try { var cs = localStorage.getItem('especePeche'); if (cs && PROFILS[cs]) cible = cs; } catch (e) {}
+  function choisirCible(s) {
+    if (!PROFILS[s]) return;
+    cible = s;
+    try { localStorage.setItem('especePeche', s); } catch (e) {}
+    dessinerPeche();
+    var h = $('hero-peche');
+    if (h && h.scrollIntoView) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── Pays : détecté sur place, sans réseau (contours simplifiés, Natural Earth) ──
+  var PAYS = null, PAYS_P = null;
+  function chargerPays() {
+    if (!PAYS_P) PAYS_P = fetch('pays.json').then(function (r) { return r.json(); }).catch(function () { return {}; });
+    return PAYS_P;
+  }
+  function dansAnneau(x, y, a) {
+    var dedans = false, i, j;
+    for (i = 0, j = a.length - 1; i < a.length; j = i++) {
+      if ((a[i][1] > y) !== (a[j][1] > y) && x < (a[j][0] - a[i][0]) * (y - a[i][1]) / (a[j][1] - a[i][1]) + a[i][0]) dedans = !dedans;
+    }
+    return dedans;
+  }
+  function trouverPays(contours, lat, lng) {
+    var code, best = null, bd = 0.35 * 0.35;
+    for (code in contours) {
+      if (contours[code].some(function (a) { return dansAnneau(lng, lat, a); })) return code;
+    }
+    // Au bord de l'eau, le point peut tomber juste hors du contour simplifié : le plus proche, à 35 km près
+    for (code in contours) {
+      contours[code].forEach(function (a) {
+        a.forEach(function (p) { var d = (p[0] - lng) * (p[0] - lng) + (p[1] - lat) * (p[1] - lat); if (d < bd) { bd = d; best = code; } });
+      });
+    }
+    return best;
+  }
+
+  // ── Règles par pays : ce qu'il faut pour pêcher et où le vérifier ──
+  var REGLES = {
+    FR: { nom: 'France', permis: 'Carte de pêche d’une association agréée (AAPPMA) obligatoire : à la journée, à la semaine ou à l’année.',
+      liens: [['Acheter la carte (site officiel)', 'https://www.cartedepeche.fr/'], ['Règles et fédérations (FNPF)', 'https://www.generationpeche.fr/']],
+      notes: ['Deux catégories de cours d’eau : 1re (salmonidés dominants) et 2e (le reste). Les panneaux sur place disent laquelle.', 'Dates, tailles minimales et quotas sont fixés par arrêté préfectoral : vérifie le site de la fédération du département.'] },
+    BE: { nom: 'Belgique', permis: 'Permis de pêche régional : celui de Wallonie ou celui de Flandre (visverlof), selon où tu es. Bruxelles a ses propres règles.',
+      liens: [['Permis Wallonie', 'https://wallonie.be/fr/demarches/obtenir-en-ligne-un-permis-de-peche-obligatoire-pour-pecher-dans-les-eaux-libres-de-wallonie'], ['Visverlof Flandre', 'https://www.vlaanderen.be/nl/natuur-en-milieu/water/visverlof']],
+      notes: ['Les périodes de fermeture diffèrent entre les deux régions.'] },
+    NL: { nom: 'Pays-Bas', permis: 'VISpas (Sportvisserij Nederland) demandé sur la plupart des eaux, avec sa liste des eaux autorisées.',
+      liens: [['VISpas', 'https://www.vispas.nl/'], ['Sportvisserij Nederland', 'https://www.sportvisserijnederland.nl/']], notes: [] },
+    LU: { nom: 'Luxembourg', permis: 'Permis de pêche national pour les eaux intérieures (et un permis à part pour les eaux frontalières avec l’Allemagne).',
+      liens: [['Permis eaux intérieures (guichet.lu)', 'https://guichet.public.lu/fr/citoyens/loisirs/permis-licences/peche/permis-peche-eaux-interieures.html']], notes: [] },
+    DE: { nom: 'Allemagne', permis: 'Fischereischein obligatoire (examen), plus une carte de l’eau (Erlaubnisschein). Certains Länder vendent un permis touriste sans examen.',
+      liens: [['Fédération allemande (DAFV)', 'https://www.dafv.de/']], notes: ['Les règles changent d’un Land à l’autre.'] },
+    CH: { nom: 'Suisse', permis: 'Patente cantonale ; pour une patente longue durée, l’attestation de compétence SaNa est souvent demandée.',
+      liens: [['Conseil suisse de la pêche (FIBER)', 'https://www.fischereiberatung.ch/']], notes: ['Chaque canton a ses dates et ses tailles.'] },
+    ES: { nom: 'Espagne', permis: 'Licence de pêche continentale délivrée par chaque communauté autonome.', liens: [], notes: [] },
+    PT: { nom: 'Portugal', permis: 'Licence de pêche de loisir (ICNF).', liens: [['ICNF', 'https://www.icnf.pt/']], notes: [] },
+    IT: { nom: 'Italie', permis: 'Licence de pêche régionale.', liens: [], notes: [] },
+    GB: { nom: 'Royaume-Uni', permis: 'Angleterre et pays de Galles : rod licence obligatoire. Écosse : pas de licence, mais l’accord du propriétaire.',
+      liens: [['Rod licence (gov.uk)', 'https://www.gov.uk/fishing-licences']], notes: [] },
+    IE: { nom: 'Irlande', permis: 'Licence d’État pour le saumon et la truite de mer ; souvent un permis local pour le reste.',
+      liens: [['Inland Fisheries Ireland', 'https://www.fisheriesireland.ie/']], notes: [] },
+    AT: { nom: 'Autriche', permis: 'Fischerkarte du Land, plus un permis pour l’eau visée.', liens: [], notes: [] },
+    DK: { nom: 'Danemark', permis: 'Fisketegn national obligatoire.', liens: [['Fisketegn', 'https://fisketegn.dk/']], notes: [] }
+  };
+
+  // ── Fermetures en France (règles nationales du Code de l'environnement) ──
+  function dernierJour(an, mois, jourSem) { var d = new Date(an, mois + 1, 0); while (d.getDay() !== jourSem) d.setDate(d.getDate() - 1); return d; }
+  function nieme(an, mois, jourSem, n) { var d = new Date(an, mois, 1); while (d.getDay() !== jourSem) d.setDate(d.getDate() + 1); d.setDate(d.getDate() + 7 * (n - 1)); return d; }
+  function jma(d) { return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }
+  function jour0(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  // Renvoie null si rien à signaler, sinon { niveau: 'ferme' | 'peut-etre' | 'info', texte }
+  function fermetureFR(s, d) {
+    var an = d.getFullYear(), j = jour0(d), a, b;
+    if (s === 'brochet') {
+      a = dernierJour(an, 0, 0); a.setDate(a.getDate() + 1);      // lendemain du dernier dimanche de janvier
+      b = dernierJour(an, 3, 6);                                  // dernier samedi d'avril : réouverture
+      if (j >= a && j < b) return { niveau: 'ferme', texte: 'Brochet fermé en France jusqu’au ' + jma(b) + ' (réouverture en 2e catégorie). Leurres et vifs sont interdits pendant ce temps.' };
+      return null;
+    }
+    if (s === 'sandre') {
+      a = dernierJour(an, 0, 0); a.setDate(a.getDate() + 1); b = dernierJour(an, 3, 6);
+      if (j >= a && j < b) return { niveau: 'peut-etre', texte: 'Le sandre est souvent fermé jusqu’au ' + jma(b) + ', comme le brochet : vérifie l’arrêté du département.' };
+      return null;
+    }
+    if (s === 'black-bass-a-grande-bouche') {
+      a = dernierJour(an, 3, 6); b = new Date(an, 6, 1);
+      if (j >= a && j < b) return { niveau: 'peut-etre', texte: 'Le black-bass est souvent fermé jusqu’au 1er juillet (fraie) : vérifie l’arrêté du département.' };
+      return null;
+    }
+    if (s === 'truite-fario' || s === 'truite-arc-en-ciel') {
+      a = nieme(an, 2, 6, 2); b = nieme(an, 8, 0, 3);              // 2e samedi de mars → 3e dimanche de septembre
+      if (j < a) return { niveau: 'ferme', texte: 'Truite fermée en France jusqu’au ' + jma(a) + ' (ouverture le 2e samedi de mars).' };
+      if (j > b) return { niveau: 'ferme', texte: 'Truite fermée en France depuis le ' + jma(b) + ' ; ouverture le 2e samedi de mars.' };
+      return null;
+    }
+    if (s === 'ombre-commun') {
+      a = nieme(an, 4, 6, 3); b = nieme(an, 8, 0, 3);              // 3e samedi de mai ; 1re catégorie jusqu'au 3e dimanche de septembre
+      if (j < a) return { niveau: 'ferme', texte: 'Ombre fermé en France jusqu’au ' + jma(a) + ' (3e samedi de mai).' };
+      if (j > b) return { niveau: 'peut-etre', texte: 'Ombre fermé en 1re catégorie depuis le ' + jma(b) + ' ; ouvert en 2e catégorie jusqu’au 31 décembre.' };
+      return null;
+    }
+    return null;
+  }
+  // Espèces à part, quel que soit le pays
+  var ALERTES = {
+    'anguille-europeenne': 'Anguille : espèce en danger critique. Pêche très encadrée, souvent interdite : remise à l’eau conseillée.',
+    'saumon-atlantique': 'Saumon : réglementation spécifique (migrateur), souvent sur déclaration et avec quotas.',
+    'truite-de-mer': 'Truite de mer : réglementation spécifique (migrateur).'
+  };
   var METEO = null, HIST = null, HIST_P = Promise.resolve();
   function rampe(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
   function bosse(x, a, b, c, d) { return Math.min(rampe(x, a, b), 1 - rampe(x, c, d)); }
@@ -421,7 +586,7 @@ function $(id) { return document.getElementById(id); }
   // Historique de l'air (7 jours passés + 7 à venir) : sert à estimer l'eau et à repérer un coup de froid
   function chargerHistorique(lat, lng) {
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng
-      + '&daily=temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=7&timezone=auto';
+      + '&daily=temperature_2m_max,temperature_2m_min&past_days=21&forecast_days=7&timezone=auto';
     HIST_P = fetch(url)
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
@@ -439,20 +604,21 @@ function $(id) { return document.getElementById(id); }
   }
   function eauDe(date) { if (!HIST) return null; var q = HIST.dates.indexOf(date); return q < 0 ? null : HIST.eau[q]; }
   function froidDe(date) { if (!HIST) return null; var q = HIST.dates.indexOf(date); return q < 2 ? null : HIST.moy[q] - HIST.moy[q - 2]; }
-  function evaluerPeche(g, x) {
-    var P = PECHE, T = [], E = P.eau[g], bo = bosse(x.eau, E[0], E[1], E[2], E[3]), W = P.ventCarnassiers, fl, vf, pl, rf, fr, tot;
+  function profilDe(s) { return PROFILS[s] || PROFILS.brochet; }
+  function evaluerPeche(s, x) {
+    var P = PECHE, F = profilDe(s), T = [], E = F.eau, bo = bosse(x.eau, E[0], E[1], E[2], E[3]), W = P.ventCarnassiers, fl, vf, pl, rf, fr, tot, poidsLum;
     function ajoute(txt, pts, note) { T.push([txt, pts, !!note]); }
-    ajoute('Eau estimée ' + n(x.eau) + ' °' + (bo > 0.8 ? ' : plage idéale' : bo < 0.2 ? ' : peu favorable' : ''), (bo - 0.5) * 2 * E[4]);
-    if (g === 'carnassiers') {
-      if (x.nuit) {
-        ajoute('Nuit : pas de données pour la lumière', 0, true);
-      } else {
-        fl = Math.max(x.aubeCrep, rampe(x.nuages, P.lumiere.nuagesDe, P.lumiere.nuagesA));
-        ajoute(x.aubeCrep > 0.5 ? 'Aube ou crépuscule : faible lumière' : fl > 0.5 ? 'Ciel couvert (' + n(x.nuages) + ' %) : faible lumière' : 'Forte lumière (' + n(x.nuages) + ' % de nuages)', (fl - P.lumiere.neutre) * P.lumiere.poids);
-      }
+    ajoute('Eau estimée ' + n(x.eau) + ' °' + (bo > 0.8 ? ' : idéale pour ' + F.nom.toLowerCase() : bo < 0.2 ? ' : peu favorable' : ''), (bo - 0.5) * 2 * 22);
+    if (x.nuit) {
+      if (F.nuit > 0) ajoute('Nuit : moment fort pour ' + F.nom.toLowerCase(), F.nuit * Math.max(0.3, bo));
+      else if (F.nuit < 0) ajoute('Nuit : chasse surtout à vue, peu active', F.nuit);
+    } else if (F.lum) {
+      poidsLum = F.lum === 2 ? P.lumiere.poids : 12;
+      fl = Math.max(x.aubeCrep, rampe(x.nuages, P.lumiere.nuagesDe, P.lumiere.nuagesA));
+      ajoute(x.aubeCrep > 0.5 ? 'Aube ou crépuscule : faible lumière' : fl > 0.5 ? 'Ciel couvert (' + n(x.nuages) + ' %) : faible lumière' : 'Forte lumière (' + n(x.nuages) + ' % de nuages)', (fl - P.lumiere.neutre) * poidsLum);
+    }
+    if (F.vent) {
       ajoute((x.vent < 6 ? 'Vent faible' : x.vent <= 28 ? 'Vent modéré' : 'Vent fort') + ' (' + n(x.vent) + ' km/h)', (bosse(x.vent, W.plage[0], W.plage[1], W.plage[2], W.plage[3]) - W.neutre) * W.poids);
-    } else if (g === 'carpes') {
-      if (x.nuit) ajoute('Nuit : pic de captures observé chez la carpe', rampe(x.eau, 10, 16) * P.nuitCarpe);
     } else {
       vf = rampe(x.vent, P.ventFort.de, P.ventFort.a);
       if (vf > 0) ajoute('Vent fort (' + n(x.vent) + ' km/h)', vf * P.ventFort.poids);
@@ -472,6 +638,23 @@ function $(id) { return document.getElementById(id); }
       raisons: T.filter(function (c) { return c[2] || Math.abs(c[1]) >= 1; })
         .sort(function (u, v) { return (u[2] ? 1 : 0) - (v[2] ? 1 : 0) || Math.abs(v[1]) - Math.abs(u[1]); })
     };
+  }
+  // Meilleur créneau d'une journée : la plus longue suite d'heures à 5 points du maximum
+  function creneau(M, date, s, depuis) {
+    var hh = M.hh, k, v = [], idx = [], mx, a, b, q;
+    for (k = Math.max(depuis || 0, 0); k < hh.time.length; k++) {
+      if (hh.time[k].slice(0, 10) !== date) continue;
+      v.push(evaluerPeche(s, ctxHeure(M, k)).score); idx.push(k);
+    }
+    if (!v.length) return null;
+    mx = Math.max.apply(null, v); q = v.indexOf(mx); a = q; b = q;
+    while (a > 0 && v[a - 1] >= mx - 5) a--;
+    while (b < v.length - 1 && v[b + 1] >= mx - 5) b++;
+    return { score: mx, de: hh.time[idx[a]].slice(11, 13), a: hh.time[idx[b]].slice(11, 13), plat: Math.max.apply(null, v) - Math.min.apply(null, v) < 10 };
+  }
+  function texteCreneau(c) {
+    if (!c) return '–';
+    return hhmm(Number(c.de)) + ' – ' + hhmm((Number(c.a) + 1) % 24) + ' · ' + c.score + '/100';
   }
   function moyenne24(hh, k) {
     var somme = 0, nb = 0, q;
@@ -506,7 +689,7 @@ function $(id) { return document.getElementById(id); }
   // Score d'un jour = moyenne de ses 6 meilleures heures (à partir de maintenant)
   function scoreJour(M, date) {
     var hh = M.hh, v = [], k, s = 0;
-    for (k = M.i; k < hh.time.length; k++) { if (hh.time[k].slice(0, 10) === date) v.push(evaluerPeche(groupePeche, ctxHeure(M, k)).score); }
+    for (k = M.i; k < hh.time.length; k++) { if (hh.time[k].slice(0, 10) === date) v.push(evaluerPeche(cible, ctxHeure(M, k)).score); }
     if (!v.length) return null;
     v.sort(function (a, b) { return b - a; });
     v = v.slice(0, 6);
@@ -797,13 +980,46 @@ function $(id) { return document.getElementById(id); }
       + l('Âge', n(lu.age, 1) + ' j sur 29,5')
       + l('Pleine lune', lu.pleine) + l('Nouvelle lune', lu.nouvelle) + '</div>';
   }
-  // ── Pêche : bandeau + détail ──
+  // ── Pêche : bandeau + classement + règles ──
+  var ESPECES = { liste: [], infos: {} };   // rempli par la section « À pêcher en… »
+  window.B88Peche = {
+    profil: function (s) { return PROFILS[s] || null; },
+    choisir: function (s) { choisirCible(s); },
+    especes: function (liste, infos) { ESPECES.liste = liste || []; ESPECES.infos = infos || {}; dessinerPeche(); },
+    fermeture: function (s) { return alerteEspece(s, new Date()); }
+  };
+  function slugP(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function alerteEspece(s, d) {
+    if (ALERTES[s]) return { niveau: 'info', texte: ALERTES[s] };
+    if (PAYS === 'FR') return fermetureFR(s, d);
+    return null;
+  }
+  function photoEspece(s) {
+    var f = ESPECES.infos[s];
+    return f && /^photos\/wiki\/[a-z0-9-]+\.webp$/.test(f.photo || '') ? f.photo : 'photos/' + s + '.jpg';
+  }
+  function enSaison(s, mois) {
+    var r = ESPECES.liste.filter(function (x) { return slugP(x[0]) === s; })[0];
+    return !r || r[3].charAt(mois) === '1';
+  }
+  function selectEspeces() {
+    var fams = {}, html = '<label class="cible"><span>Espèce visée</span><select id="choix-cible">';
+    Object.keys(PROFILS).forEach(function (s) { var f = PROFILS[s].fam; (fams[f] = fams[f] || []).push(s); });
+    Object.keys(fams).forEach(function (f) {
+      html += '<optgroup label="' + f + '">' + fams[f].map(function (s) {
+        return '<option value="' + s + '"' + (s === cible ? ' selected' : '') + '>' + PROFILS[s].nom + '</option>';
+      }).join('') + '</optgroup>';
+    });
+    return html + '</select></label>';
+  }
   function dessinerPeche() {
-    var M = METEO, zone = $('peche-graph'), hero = $('hero-peche');
+    var M = METEO, hero = $('hero-peche'), plus = $('peche-plus');
     if (!M || !hero) return;
-    var hh = M.hh, i = M.i, k, sc = [], et = [], vals, rep, suite, dt, tend, mx, mn, a, b, fen, bande;
+    var hh = M.hh, i = M.i, k, sc = [], et = [], vals, rep, suite, dt, tend, mx, mn, a, b, bande, F = profilDe(cible);
+    var auj = M.j.time[1], dem = M.j.time[2], cA = creneau(M, auj, cible, i), cD = creneau(M, dem, cible, 0);
+    var al = alerteEspece(cible, new Date());
     for (k = i; k < Math.min(i + 24, hh.time.length); k++) {
-      sc.push(evaluerPeche(groupePeche, ctxHeure(M, k)));
+      sc.push(evaluerPeche(cible, ctxHeure(M, k)));
       et.push(hh.time[k].slice(11, 13));
     }
     vals = sc.map(function (r) { return r.score; });
@@ -815,40 +1031,73 @@ function $(id) { return document.getElementById(id); }
     a = vals.indexOf(mx); b = a;
     while (a > 0 && vals[a - 1] >= mx - 5) a--;
     while (b < vals.length - 1 && vals[b + 1] >= mx - 5) b++;
-    fen = (mx - mn < 10) ? 'Conditions stables sur 24 h' : 'Meilleure fenêtre : ' + hhmm(Number(et[a])) + ' – ' + hhmm((Number(et[b]) + 1) % 24) + ' · ' + mx + '/100';
-    hero.innerHTML = '<h3>Pêche · maintenant</h3>'
-      + '<div class="score" style="--c:' + couleur(rep.score) + '">' + rep.score + '<small>/100</small></div>'
-      + '<div class="groupes">' + Object.keys(GROUPES).map(function (g) {
-          return '<button type="button" data-g="' + g + '" aria-pressed="' + (g === groupePeche) + '">' + GROUPES[g] + '</button>';
-        }).join('') + '</div>'
-      + '<div class="verdict" style="--c:' + couleur(rep.score) + '"><span class="v-lib">' + libelle(rep.score) + '</span><span class="v-tend">' + tend + '</span></div>'
-      + '<div class="jauge"><span style="left:' + rep.score + '%"></span></div>'
-      + '<div class="fenetre">' + fen + '</div>'
-      + '<div class="sous">Indice maison</div>';
     bande = '<div class="bande">' + vals.map(function (v, q) {
         return '<span' + ((mx - mn >= 10 && q >= a && q <= b) ? ' class="top"' : '') + ' style="background:' + couleur(v) + '" title="' + et[q] + ' h · ' + v + '/100"></span>';
       }).join('') + '</div><div class="bande-et">' + et.map(function (e, q) { return '<span>' + (q % 3 === 0 ? e : '') + '</span>'; }).join('') + '</div>';
-    var html = '';
+    var html = '<h3>Pêche · maintenant</h3>' + selectEspeces()
+      + (al ? '<div class="p-alerte ' + al.niveau + '">' + (al.niveau === 'ferme' ? '⛔ ' : '⚠ ') + esc(al.texte) + '</div>' : '')
+      + '<div class="score' + (al && al.niveau === 'ferme' ? ' barre' : '') + '" style="--c:' + couleur(rep.score) + '">' + rep.score + '<small>/100</small></div>'
+      + '<div class="verdict" style="--c:' + couleur(rep.score) + '"><span class="v-lib">' + libelle(rep.score) + '</span><span class="v-tend">' + tend + '</span></div>'
+      + '<div class="jauge"><span style="left:' + rep.score + '%"></span></div>'
+      + '<div class="creneaux"><div><span>Meilleur créneau aujourd’hui</span><b>' + (cA && !cA.plat ? texteCreneau(cA) : cA ? 'stable · ' + cA.score + '/100' : 'journée finie') + '</b></div>'
+      + '<div><span>Demain</span><b>' + (cD && !cD.plat ? texteCreneau(cD) : cD ? 'stable · ' + cD.score + '/100' : '–') + '</b></div></div>'
+      + '<div class="sous">Les 24 prochaines heures · ' + esc(F.nom) + '</div>' + bande;
     rep.raisons.forEach(function (c) {
       var p = Math.round(c[1]);
       html += '<div class="l"><span>' + esc(c[0]) + '</span><span' + (c[2] ? '' : ' class="' + (p > 0 ? 'hausse' : 'baisse') + '"') + '>' + (c[2] ? '' : (p > 0 ? '+' : '') + n(p)) + '</span></div>';
     });
-    html += '<details><summary>Sources et limites</summary><p>Ce score est un indice maison de conditions favorables, pas une prédiction de prises ni une mesure scientifique. Il part de 50 (neutre) et ajoute ou retire des points de façon progressive, sans seuil brutal : chaque ligne ci-dessus indique son effet. Les conditions sont lissées sur ±2 h et le score est arrondi de 5 en 5, pour qu\'il ne saute pas à chaque mise à jour. Les poids sont des choix arbitraires : seuls des écarts nets (par exemple 80 contre 50) ont un sens. Température de l\'eau : estimée, pas mesurée, à partir de la moyenne de l\'air des 7 derniers jours (l\'eau réagit lentement) ; plage idéale retenue : carnassiers 10–20 °, carpes 14–26 °, blancs 8–20 °, autres 10–22 °. Carnassiers : faible lumière (aube, crépuscule, ciel couvert) et vent modéré favorables (étude Shaw et al. 2021, PLOS ONE, doré et maskinongé, un lac du Wisconsin, et article de Carnassiers.com) ; la nuit, pas de données sur la lumière. Carpes : température, avec un bonus la nuit (études de laboratoire, captures en compétition). Blancs et autres : peu de données, donc température et vent fort seulement, et un score plafonné plus bas. Pour tous : orage, pluie marquée, rafales fortes et coup de froid (baisse de l\'air d\'au moins 3 ° sur 48 h) pénalisent. La pression et la lune n\'entrent pas dans le score : aucun effet démontré n\'a été retenu. Dans les 7 jours, chaque jour affiche la moyenne de ses 6 meilleures heures.</p></details>';
-    if (zone) zone.innerHTML = '<div class="sous">Score heure par heure · ' + GROUPES[groupePeche] + '</div>' + bande;
-    hero.insertAdjacentHTML('beforeend', html);
+    html += '<details><summary>Comment ce score est calculé</summary><p>Indice maison de conditions favorables, pas une prédiction de prises. Il part de 50 et ajoute ou retire des points de façon progressive, selon le profil de l’espèce choisie : sa plage de température idéale, son goût pour la faible lumière (aube, crépuscule, ciel couvert), son activité la nuit et l’effet d’un vent modéré. Pour toutes : orage, pluie marquée, rafales et coup de froid (baisse de l’air d’au moins 3 ° sur 48 h) pénalisent. Conditions lissées sur ±2 h, score arrondi de 5 en 5 : seuls des écarts nets ont un sens.</p>'
+      + '<p>Température de l’eau : estimée à partir de l’air des 3 dernières semaines (l’eau réagit lentement), pas mesurée. Les sondes officielles françaises (Hub’Eau) publient leurs mesures avec plusieurs mois de retard, elles ne servent donc pas au jour le jour. Pression et lune n’entrent pas dans le score : aucun effet démontré n’a été retenu. Profils : <i>' + Object.keys(PROFILS).map(function (s) { var e = PROFILS[s].eau; return PROFILS[s].nom + ' ' + e[1] + '–' + e[2] + ' °'; }).join(', ') + '</i>.</p></details>';
+    hero.innerHTML = html;
+    var sel = $('choix-cible');
+    if (sel) sel.addEventListener('change', function () { choisirCible(sel.value); });
+
+    // Qui mord en ce moment ? Meilleur créneau d'aujourd'hui pour chaque espèce de saison
+    if (plus) {
+      var mois = new Date().getMonth(), lignes = Object.keys(PROFILS).filter(function (s) { return enSaison(s, mois); }).map(function (s) {
+        var c = creneau(M, auj, s, i) || creneau(M, dem, s, 0), f = alerteEspece(s, new Date());
+        return { s: s, c: c, ferme: !!(f && f.niveau === 'ferme') };
+      }).filter(function (x) { return x.c; }).sort(function (u, v) { return (u.ferme - v.ferme) || v.c.score - u.c.score; });
+      var top = lignes.slice(0, 6);
+      var regle = REGLES[PAYS];
+      plus.innerHTML = '<div class="carte-bloc panneau p-classement"><h3>Qui mord aujourd’hui ?</h3>'
+        + '<p class="sous">Meilleur créneau de la journée pour chaque espèce de saison, d’après la météo ici.</p><ol>'
+        + top.map(function (x) {
+            return '<li><button type="button" data-cible="' + x.s + '" aria-pressed="' + (x.s === cible) + '"' + (x.ferme ? ' class="ferme"' : '') + '>'
+              + '<img src="' + esc(photoEspece(x.s)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+              + '<span class="nom">' + esc(PROFILS[x.s].nom) + (x.ferme ? ' <em>fermé</em>' : '') + '</span>'
+              + '<span class="quand">' + (x.c.plat ? 'toute la journée' : hhmm(Number(x.c.de)) + '–' + hhmm((Number(x.c.a) + 1) % 24)) + '</span>'
+              + '<span class="note" style="--c:' + couleur(x.c.score) + '">' + x.c.score + '</span></button></li>';
+          }).join('') + '</ol></div>'
+        + '<div class="carte-bloc panneau p-regles"><h3>Les règles ici' + (regle ? ' · ' + esc(regle.nom) : '') + '</h3>'
+        + (regle ? '<p>' + esc(regle.permis) + '</p>'
+            + (regle.notes.length ? '<ul>' + regle.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')
+            + (regle.liens.length ? '<div class="liens">' + regle.liens.map(function (x) { return '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + ' ↗</a>'; }).join('') + '</div>' : '')
+            + (PAYS === 'FR' ? fermesMaintenantFR() : '')
+          : '<p>' + (PAYS === undefined || PAYS === null ? 'Pays pas encore reconnu.' : 'Pas de fiche pour ce pays pour l’instant.') + ' Renseigne-toi auprès de l’office du tourisme ou d’un magasin de pêche : un permis local est presque toujours obligatoire.</p>')
+        + '<p class="pm-avert">Repères généraux, pas un avis juridique. Les règles locales (arrêtés, réserves, parcours no-kill) priment toujours.</p></div>';
+    }
     Array.prototype.forEach.call(document.querySelectorAll('.pj'), function (el) {
       var s = scoreJour(M, M.j.time[Number(el.getAttribute('data-m'))]);
       if (s === null) { el.textContent = '–'; return; }
       el.innerHTML = '<span class="pt" style="background:' + couleur(s) + '"></span>' + s;
-      el.title = libelle(s) + ' (' + s + '/100) · moyenne des meilleures heures';
+      el.title = PROFILS[cible].nom + ' : ' + libelle(s) + ' (' + s + '/100) · moyenne des meilleures heures';
     });
   }
-    window.dessinerPecheGraph = dessinerPeche;
-  document.addEventListener('b88-groupe-chip', function (e) {
-    if (!GROUPES[e.detail]) return;
-    groupePeche = e.detail;
-    try { localStorage.setItem('groupePeche', groupePeche); } catch (er) {}
-    dessinerPeche();
+  // Liste des espèces fermées aujourd'hui en France (règles nationales)
+  function fermesMaintenantFR() {
+    var d = new Date(), vus = {}, l = Object.keys(PROFILS).map(function (s) { return [s, fermetureFR(s, d)]; }).filter(function (x) {
+      if (!x[1] || vus[x[1].texte]) return false;   // les deux truites partagent la même règle
+      return (vus[x[1].texte] = true);
+    });
+    if (!l.length) return '<p class="ok">Aucune des espèces suivies n’est en fermeture nationale aujourd’hui.</p>';
+    return '<div class="sous">En ce moment</div><ul class="fermes">' + l.map(function (x) {
+      return '<li class="' + x[1].niveau + '">' + esc(x[1].texte) + '</li>';
+    }).join('') + '</ul>';
+  }
+  $('meteo').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-cible]') : null;
+    if (b) choisirCible(b.getAttribute('data-cible'));
   });
   // ── Points d'eau (carte / liste) ──
   var POS = null, tous = [], PAGE = 20, affiches = PAGE;
@@ -1085,7 +1334,7 @@ function $(id) { return document.getElementById(id); }
           + '<div class="carte-bloc panneau" id="hero-peche"></div>'
           + '<div class="petites" id="petites"></div></section>';
     // 2. Prochaines 24 h
-        html += '<div id="slot-poissons"></div>';
+        html += '<div class="peche-plus" id="peche-plus"></div><div id="slot-poissons"></div>';
         html += '<section><h2 class="bloc">Prochaines 24 h</h2><div class="frise" id="frise">'
           + '<button type="button" class="frise-fl g" aria-label="Heures précédentes">‹</button>'
           + '<div class="heures" id="heures">' + frise24(hh, i) + '</div>'
@@ -1122,21 +1371,12 @@ function $(id) { return document.getElementById(id); }
       })
       .catch(function (e) { if (!silencieux) { app.innerHTML = ''; erreur('Météo indisponible : ' + e.message); } });
   }
-  // Choix du groupe (délégué : le bandeau est redessiné à chaque clic)
-  $('meteo').addEventListener('click', 
-  function (e) {
-    var b = e.target.closest ? e.target.closest('.groupes button') : null;
-    if (!b) return;
-    groupePeche = b.getAttribute('data-g');
-    try { localStorage.setItem('groupePeche', groupePeche); } catch (er) {}
-  dessinerPeche();
-    document.dispatchEvent(new CustomEvent('b88-groupe-hero', { detail: groupePeche }));
-  });
   function demarrer(lat, lng) {
     POS = { lat: lat, lng: lng };
     var pos = $('pos');
     pos.textContent = lat.toFixed(4) + ', ' + lng.toFixed(4);
     pos.className = 'pos';
+    chargerPays().then(function (c) { PAYS = trouverPays(c, lat, lng); dessinerPeche(); });
     chargerHistorique(lat, lng);
     chargerMeteo(lat, lng);
     chargerLacs();
@@ -1185,7 +1425,6 @@ var SOUS_GROUPES = {
   mer: { tous: 'Tous', plats: 'Plats', 'gadidés': 'Gadidés', 'pélagiques': 'Pélagiques', 'sparidés': 'Sparidés', mer: 'Autres' }
 };
   var GROUPES_MER = { plats: 1, 'gadidés': 1, 'pélagiques': 1, 'sparidés': 1, mer: 1 };
-  var LIEN_REGLES = 'https://environnement.wallonie.be/';
   var sec = document.getElementById('poissons-mois');
   var mois = new Date().getMonth(), moisNow = mois, groupe = 'tous', milieu = 'douce', choisi = null, liste = [];
   /* Règle du dépôt : on passe par B88 plutôt que de recopier un utilitaire.
@@ -1210,11 +1449,18 @@ var SOUS_GROUPES = {
       return r[3].charAt(mois) === '1' && (milieu === 'mer') === !!GROUPES_MER[r[2]] && (groupe === 'tous' || r[2] === groupe);
     }).sort(function (a, b) { return rang(a) - rang(b) || a[0].localeCompare(b[0], 'fr'); });
   }
+  var P = window.B88Peche || null;
+  // Fermeture : règle nationale connue (France) ou rappel ; le champ du classeur dit encore « À vérifier ».
+  function fermeTexte(r) {
+    var f = P && P.fermeture(slug(r[0]));
+    if (f) return f.texte;
+    return /^à vérifier/i.test(r[4] || '') || !r[4] ? 'à vérifier selon le pays et le cours d’eau' : r[4];
+  }
   function detail(r) {
     var an = '';
     for (var k = 0; k < 12; k++) an += '<span class="' + (r[3].charAt(k) === '1' ? 'on' : '') + (k === moisNow ? ' now' : '') + '" title="' + MOIS[k] + '">' + MOIS_C[k] + '</span>';
     var note = (r[5] || '').replace(/^Statut : [^.]*\.\s*/, '');
-var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon le pays' : '<a href="' + LIEN_REGLES + '" target="_blank" rel="noopener">Réglementation (Wallonie)</a>';
+    var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon le pays' : 'Réglementation : voir « Les règles ici » plus haut';
     var f = info(r);
     if (lienSur(f.inpn, 'https://inpn.mnhn.fr/')) liens += ' · <a href="' + esc(f.inpn) + '" target="_blank" rel="noopener">Fiche INPN (officielle)</a>';
     if (lienSur(f.wiki, 'https://fr.wikipedia.org/')) liens += ' · <a href="' + esc(f.wiki) + '" target="_blank" rel="noopener">Wikipédia</a>';
@@ -1226,9 +1472,11 @@ var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon l
       + '<div class="pm-an">' + an + '</div>'
       + '<div class="pm-ligne-info">Groupe : ' + esc(r[2]) + (statut(r) ? ' · ' + esc(statut(r)) : '') + '</div>'
       + (note ? '<div class="pm-ligne-info">' + esc(note) + '</div>' : '')
-      + '<div class="pm-ligne-info">Fermeture légale : ' + esc(r[4] || 'à vérifier') + '</div>'
+      + '<div class="pm-ligne-info">Fermeture légale : ' + esc(fermeTexte(r)) + '</div>'
       + (alerte(r) ? '<div class="pm-ligne-info" style="color:var(--accent)">⚠ Vérifie impérativement les interdictions de capture et de détention.</div>' : '')
-      + '<div class="pm-ligne-info">' + liens + '</div></div>';
+      + '<div class="pm-ligne-info">' + liens + '</div>'
+      + (P && P.profil(slug(r[0])) ? '<button type="button" class="pm-viser" data-cible="' + slug(r[0]) + '">🎯 Viser cette espèce : score et créneau</button>' : '')
+      + '</div>';
   }
   function dessiner(garder) {
     var ancienne = sec.querySelector('.pm-ligne'), scrollAvant = (garder && ancienne) ? ancienne.scrollLeft : 0;
@@ -1241,8 +1489,7 @@ var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon l
         }).join('') + '</div>'
       + '<div class="pm-chips">' + Object.keys(SOUS_GROUPES[milieu]).map(function (g) {
           return '<button type="button" class="pm-chip" data-g="' + g + '" aria-pressed="' + (g === groupe) + '">' + SOUS_GROUPES[milieu][g] + '</button>';
-        }).join('') + '</div>'
-      + '<div class="pm-graph" id="peche-graph" data-niamh="graphique"' + (milieu === 'mer' ? ' hidden' : '') + '></div>';
+        }).join('') + '</div>';
     if (!tab.length) html += '<div class="etat">Aucune espèce listée ce mois-ci pour ce groupe.</div>';
     else html += '<div class="pm-ligne">' + tab.map(function (r) {
       var i = liste.indexOf(r), tag = alerte(r) ? '⚠ à vérifier' : statut(r);
@@ -1253,30 +1500,26 @@ var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon l
     if (choisi !== null && liste[choisi]) html += detail(liste[choisi]);
     html += '<p class="pm-avert">Saison biologique indicative, pas une autorisation de pêche. Vérifie les fermetures, tailles minimales et règles de ton cours d\'eau avant de partir.</p>';
     sec.innerHTML = html;
-    if (window.dessinerPecheGraph) window.dessinerPecheGraph();    var nouvelle = sec.querySelector('.pm-ligne');
-    if (nouvelle) nouvelle.scrollLeft = scrollAvant;  }
+    var nouvelle = sec.querySelector('.pm-ligne');
+    if (nouvelle) nouvelle.scrollLeft = scrollAvant;
+  }
   sec.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
     if (b.getAttribute('data-act') === 'prec') { mois = (mois + 11) % 12; choisi = null; }
     else if (b.getAttribute('data-act') === 'suiv') { mois = (mois + 1) % 12; choisi = null; }
     else if (b.getAttribute('data-m')) { milieu = b.getAttribute('data-m'); groupe = 'tous'; choisi = null; }
-    else if (b.getAttribute('data-g')) {
-      groupe = b.getAttribute('data-g'); choisi = null;
-      if (milieu === 'douce' && groupe !== 'tous') document.dispatchEvent(new CustomEvent('b88-groupe-chip', { detail: groupe }));
-    }    else if (b.getAttribute('data-i') !== null) { var i = Number(b.getAttribute('data-i')); choisi = (choisi === i) ? null : i; }
+    else if (b.getAttribute('data-g')) { groupe = b.getAttribute('data-g'); choisi = null; }
+    else if (b.getAttribute('data-i') !== null) { var i = Number(b.getAttribute('data-i')); choisi = (choisi === i) ? null : i; }
     else return;
     dessiner(b.getAttribute('data-i') !== null);
   });
-    document.addEventListener('b88-groupe-hero', function (e) {
-    if (milieu !== 'douce' || groupe === 'tous' || !liste.length) return;
-    groupe = e.detail; choisi = null; dessiner();
-  });
+  function prevenir() { if (P) P.especes(liste, INFOS); }
   B88.chargerAvecCache({
     cle: 'b88-especes-infos-v1',
     url: 'especes-infos.json',
     valide: function (d) { return !!(d && d.especes && typeof d.especes === 'object'); },
-    afficher: function (d) { INFOS = d.especes; if (liste.length) dessiner(); },
+    afficher: function (d) { INFOS = d.especes; if (liste.length) dessiner(); prevenir(); },
     messageErreur: function () {}
   });
   // Cache local « stale-while-revalidate » : affichage immédiat dès la 2e visite.
@@ -1284,7 +1527,7 @@ var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon l
     cle: 'b88-poissons-v1',
     url: 'poissons.json',
     valide: function (d) { return !!(d && Array.isArray(d.especes)); },
-    afficher: function (d) { liste = d.especes || []; dessiner(); },
+    afficher: function (d) { liste = d.especes || []; dessiner(); prevenir(); },
     messageErreur: function (affiche) {
       if (!affiche) sec.innerHTML = '<div class="etat">Liste des espèces indisponible.</div>';
     }
