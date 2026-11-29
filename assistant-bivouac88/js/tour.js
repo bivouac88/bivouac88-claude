@@ -193,8 +193,8 @@
         },
         {
           target: '#hero-peche',
-          title: 'L’indice de pêche',
-          text: 'Une note maison, calculée à partir de la météo, de la pression et de la température de l’eau estimée, avec la meilleure fenêtre du jour.'
+          title: 'Le module pêche',
+          text: 'Le module pêche : choisis l’espèce visée pour avoir sa note du moment, calculée d’après la météo et la température de l’eau estimée, avec les meilleurs créneaux et les règles du coin.'
         },
         {
           target: '#poissons-mois',

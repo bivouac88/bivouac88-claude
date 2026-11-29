@@ -17,7 +17,7 @@
    À CHANGER quand la liste PRECACHE change : VERSION (n'importe quelle
    nouvelle valeur). Pour le reste, les mises à jour arrivent seules.
    ===================================================================== */
-var VERSION = 'v1.1-3';
+var VERSION = 'v1.1-4';
 
 var PORTEE = self.registration.scope;              // .../ (prod) ou .../bivouac88-claude/ (dev)
 var PREFIXE = 'b88|' + new URL(PORTEE).pathname + '|';

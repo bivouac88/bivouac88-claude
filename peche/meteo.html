@@ -93,9 +93,6 @@ h2.bloc { display: flex; align-items: baseline; gap: 10px; font: 600 20px var(--
 .creneaux span { display: block; font: 400 10px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .05em; }
 .creneaux b { display: block; margin-top: 4px; font: 600 15px var(--serif); color: var(--papier); overflow-wrap: anywhere; }
 /* Qui mord aujourd'hui ? + règles du pays */
-.peche-plus { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 0 0 30px; }
-.peche-plus:empty { display: none; }
-@media (min-width: 900px) { .peche-plus { grid-template-columns: 3fr 2fr; } }
 .p-classement ol { list-style: none; display: grid; gap: 6px; }
 .p-classement button { width: 100%; display: grid; grid-template-columns: 48px 1fr auto; grid-template-areas: "img nom note" "img quand note"; align-items: center; gap: 0 12px; text-align: left; color: var(--papier); background: var(--trait-subtil); border: 1px solid transparent; border-radius: 12px; padding: 6px 12px 6px 6px; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .p-classement button:hover { border-color: var(--accent-trait); }
@@ -118,6 +115,7 @@ h2.bloc { display: flex; align-items: baseline; gap: 10px; font: 600 20px var(--
 .p-regles .liens a:hover { background: var(--accent-fond); }
 .p-regles .ok { color: var(--succes); }
 .p-regles p.pm-avert { font: 400 11px/1.5 var(--mono); color: var(--discret); margin: 12px 0 0; }
+#poissons-mois .pm-viser:disabled { cursor: default; opacity: .8; }
 #poissons-mois .pm-viser { margin-top: 10px; font: 500 12px var(--mono); color: var(--accent); background: var(--accent-fond); border: 1px solid var(--accent-trait); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
 #hero-peche > h3:first-child { font: 500 12px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
 #hero-peche .score { display: block; font: 600 52px/1 var(--serif); letter-spacing: -0.02em; color: var(--c, var(--papier)); margin: 0 0 16px; }
@@ -166,42 +164,60 @@ h2.bloc { display: flex; align-items: baseline; gap: 10px; font: 600 20px var(--
 .courbe line { stroke: var(--trait); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .courbe-et { display: flex; margin-bottom: 12px; }
 .courbe-et span { flex: 1; text-align: center; font: 400 9px var(--mono); color: var(--discret); }
-.petites .courbe { height: 64px; }
 #hero-peche details { margin-top: 14px; font: 400 12px var(--mono); color: var(--discret); border-top: 1px solid var(--trait-subtil); padding-top: 10px; }
 #hero-peche summary { cursor: pointer; color: var(--accent); }
 #hero-peche details p { margin-top: 8px; line-height: 1.6; }
-/* 7 jours */
-.jours { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
-.jours::-webkit-scrollbar { display: none; }
-.jours .jour { flex: 0 0 172px; scroll-snap-align: start; }
-@media (min-width: 1100px) { .jours { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; } .jour { padding: 14px; } }
-.jour { background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 14px 16px; transition: border-color .15s ease, transform .15s ease; }
-.jour:hover { transform: translateY(-2px); }
-.jour:has(span.alerte) { border-color: color-mix(in srgb, var(--accent) 45%, var(--trait)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent) inset; }
-.jour .nom { font: 600 15px var(--serif); text-transform: capitalize; }
-.jour .ciel { font: 400 12px var(--mono); color: var(--discret); margin-bottom: 4px; }
-.jour .minmax { font: 600 23px var(--serif); margin-bottom: 8px; }
-.jour .minmax small { font: 400 13px var(--mono); color: var(--discret); }
-.jour .l { font-size: 12px; padding: 6px 0; }
+/* 7 jours : une ligne par jour, détail au toucher */
+.jours-l { display: flex; flex-direction: column; gap: 6px; }
+.jl { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; transition: border-color .15s; }
+.jl[open] { border-color: var(--accent-trait); }
+.jl summary { list-style: none; display: grid; grid-template-columns: 4.6em minmax(0, 1fr) auto 4.2em 3.6em 3em; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; font: 400 13px var(--mono); }
+.jl summary::-webkit-details-marker { display: none; }
+.jl-nom { font: 600 14px var(--serif); text-transform: capitalize; white-space: nowrap; }
+.jl-ciel { color: var(--discret); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jl-t { white-space: nowrap; text-align: right; }
+.jl-t small { color: var(--discret); }
+.jl-t b { font: 600 15px var(--serif); }
+.jl-p, .jl-v { text-align: right; white-space: nowrap; color: var(--discret); font-size: 12px; }
+.jl-p.alerte, .jl-v.alerte { color: var(--accent); }
+.jl .pj { justify-self: end; font-size: 13px; }
+.jl-corps { display: grid; grid-template-columns: 1fr; gap: 0 24px; padding: 0 14px 10px; }
+@media (min-width: 600px) { .jl-corps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) {
+  .jl summary { grid-template-columns: 4.2em minmax(0, 1fr) auto 3.6em 2.6em; gap: 8px; padding: 10px 12px; }
+  .jl-v { display: none; }
+}
 /* Détails */
 #astre { position: fixed; width: 80px; height: 80px; border-radius: 50%; z-index: 1; pointer-events: none; transition: left 30s linear, top 30s linear; }
 #astre.soleil { width: 400px; height: 400px; margin: -160px 0 0 -160px; background: radial-gradient(circle closest-side, #fff 0%, #fff 14%, var(--sol-coeur, #fff3c4) 20%, var(--sol-bord, rgba(255,200,110,.55)) 34%, var(--sol-halo, rgba(255,170,70,.18)) 58%, transparent 100%); box-shadow: none; }
 #astre.lune { width: 170px; height: 170px; background: url('lune.webp') center / 110% no-repeat; box-shadow: 0 0 60px 20px rgba(210,220,255,.45), 0 0 150px 60px rgba(200,210,255,.18); }
 #ciel-svg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-/* Cases du haut : console météo/pêche jumelée + bande d'instruments défilante */
-.haut { display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; align-items: stretch; }
-.haut .hero-meteo { grid-column: span 5; border-radius: 16px 4px 4px 16px; }
-.haut #hero-peche { grid-column: span 5; border-radius: 4px 16px 16px 4px; }
-.haut .petites { grid-column: 1 / -1; display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; margin-top: 4px; scrollbar-width: none; }
-.haut .petites::-webkit-scrollbar { display: none; }
-.haut .petites > .panneau { flex: 1 1 210px; min-width: 190px; scroll-snap-align: start; }
-@media (max-width: 1099px) {
-  .haut { grid-template-columns: 1fr; gap: 14px; }
-  .haut .hero-meteo, .haut #hero-peche { grid-column: 1 / -1; border-radius: 16px; }
+/* Haut de page : météo du moment en pleine largeur, mesures compactes */
+.meteo-now { margin-bottom: 10px; }
+@media (min-width: 768px) {
+  .meteo-now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; align-items: center; }
+  .meteo-now .chips { grid-template-columns: repeat(3, 1fr); }
+  .meteo-now .ciel { margin-bottom: 0; }
 }
-@media (max-width: 767px) {
-  .haut .petites > .panneau { flex: 0 0 76%; }
-}
+.mesures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 36px; }
+@media (min-width: 768px) { .mesures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .mesures { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.mesure { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.mesure span { display: block; font: 400 10px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .05em; }
+.mesure b { display: block; margin: 3px 0 1px; font: 600 17px var(--serif); color: var(--papier); }
+.mesure i { display: block; font: 400 11px var(--mono); font-style: normal; color: var(--discret); }
+.graphes { grid-column: 1 / -1; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 14px; }
+.graphes summary { cursor: pointer; font: 500 12px var(--mono); color: var(--accent); }
+.graphes-grille { display: grid; grid-template-columns: 1fr; gap: 6px 24px; margin-top: 10px; }
+@media (min-width: 768px) { .graphes-grille { grid-template-columns: repeat(3, 1fr); } }
+.graphes h3 { font: 500 11px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .08em; }
+.graphes .courbe { height: 64px; }
+/* Module pêche */
+.module-peche > .sous { margin: -8px 0 16px; }
+.peche-grille { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+@media (min-width: 900px) { .peche-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+#peche-regles { margin-bottom: 30px; }
+#peche-regles:empty, #peche-plus:empty { display: none; }
 /* Ciel : fond, étoiles, nuages, collines */
 #fond-meteo { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 75% 50% at var(--lueur-x, 50%) 100%, var(--lueur, transparent), transparent 70%), linear-gradient(180deg, var(--ciel-haut, #1a2a55) 0%, var(--ciel-bas, #2a3a66) 100%); }
 #fond-meteo[data-fond="pluie"]::after, #fond-meteo[data-fond="orage"]::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(100deg, rgba(180,200,230,.16) 0 1px, transparent 1px 24px); background-size: 96px 96px; }
@@ -291,6 +307,7 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
 #poissons-mois .pm-credit a { color: inherit; }
 #poissons-mois .pm-avert { margin-top: 12px; font: 400 11px var(--mono); color: var(--discret); line-height: 1.5; }
 @media (max-width: 900px) { .hero-meteo .temp { font-size: 54px; } }
+@media (min-width: 900px) { #peche-regles .p-regles { columns: 2; column-gap: 32px; } #peche-regles .p-regles > * { break-inside: avoid; } }
 </style>
 </head>
 <body data-page="meteo">
@@ -469,8 +486,8 @@ function $(id) { return document.getElementById(id); }
     cible = s;
     try { localStorage.setItem('especePeche', s); } catch (e) {}
     dessinerPeche();
-    var h = $('hero-peche');
-    if (h && h.scrollIntoView) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Pas de défilement : la page reste où elle est (demande de Tito)
+    document.dispatchEvent(new CustomEvent('b88-cible', { detail: s }));
   }
 
   // ── Pays : détecté sur place, sans réseau (contours simplifiés, Natural Earth) ──
@@ -960,30 +977,26 @@ function $(id) { return document.getElementById(id); }
     var d3 = i >= 3 ? hh.pressure_msl[i] - hh.pressure_msl[i - 3] : null;
     var d6 = i >= 6 ? hh.pressure_msl[i] - hh.pressure_msl[i - 6] : null;
     var t3 = tendance(d3), t6 = tendance(d6);
+    function m(lib, val, sous) { return '<div class="mesure"><span>' + lib + '</span><b>' + val + '</b>' + (sous ? '<i>' + sous + '</i>' : '') + '</div>'; }
+    var ouvert = !!zone.querySelector('.graphes[open]');
     zone.innerHTML =
-      '<div class="panneau"><h3>Vent · 24 h</h3>' + barres(vent, et, Math.max(10, maxi(raf)))
-      + l('Maintenant', n(vent[0]) + ' km/h ' + boussole(hh.wind_direction_10m[i]))
-      + l('Rafale max', n(maxi(raf)) + ' km/h') + '</div>'
-      + '<div class="panneau"><h3>Pluie · 24 h</h3>' + barres(pluie, et, Math.max(1, maxi(pluie)))
-      + l('Total', n(tot, 1) + ' mm')
-      + l('Prochaine pluie', prochaine < 0 ? 'aucune sur 24 h' : (prochaine === 0 ? 'en cours' : 'dans ' + prochaine + ' h'))
-      + l('Risque max', n(maxi(risque)) + ' %') + '</div>'
-      + '<div class="panneau"><h3>UV · 24 h</h3>' + barres(uv, et, Math.max(8, pic))
-      + l('Pic', pic > 0 ? n(pic, 1) + ' à ' + et[hpic] + ' h' : 'nul')
-      + l('Niveau', pic > 0 ? niveauUV : 'nul') + '</div>'
-      + '<div class="panneau"><h3>Pression</h3><div class="gros">' + n(c.pressure_msl) + '<small>hPa</small></div>'
-      + '<div class="sous"><span class="' + t3[1] + '">' + t3[0] + '</span></div>'
-      + l('Tendance 3 h', signe(d3) + ' hPa', t3[1]) + l('Tendance 6 h', signe(d6) + ' hPa', t6[1])
-      + l('Visibilité', hh.visibility[i] !== null ? n(hh.visibility[i] / 1000, 1) + ' km' : '–') + '</div>'
-      + '<div class="panneau"><h3>Lune</h3><div class="gros">' + lu.icone + ' ' + lu.ill + '<small>% éclairée</small></div>'
-      + '<div class="sous">' + lu.nom + '</div>'
-      + l('Âge', n(lu.age, 1) + ' j sur 29,5')
-      + l('Pleine lune', lu.pleine) + l('Nouvelle lune', lu.nouvelle) + '</div>';
+      m('💨 Rafale max 24 h', n(maxi(raf)) + ' km/h', 'vent ' + n(vent[0]) + ' km/h ' + boussole(hh.wind_direction_10m[i]))
+      + m('💧 Pluie 24 h', n(tot, 1) + ' mm', prochaine < 0 ? 'aucune prévue' : (prochaine === 0 ? 'en cours' : 'dans ' + prochaine + ' h') + ' · ' + n(maxi(risque)) + ' %')
+      + m('🧭 Pression', n(c.pressure_msl) + ' hPa', '<span class="' + t3[1] + '">' + t3[0] + '</span> · ' + signe(d3) + ' en 3 h')
+      + m('☀️ UV', pic > 0 ? n(pic, 1) : '0', pic > 0 ? niveauUV + ' · pic ' + et[hpic] + ' h' : 'nul')
+      + m('👁️ Visibilité', hh.visibility[i] !== null ? n(hh.visibility[i] / 1000, 1) + ' km' : '–', '')
+      + m(lu.icone + ' Lune', lu.ill + ' %', lu.nom)
+      + '<details class="graphes"' + (ouvert ? ' open' : '') + '><summary>Courbes vent, pluie et UV sur 24 h</summary><div class="graphes-grille">'
+      + '<div><h3>Vent (km/h)</h3>' + barres(vent, et, Math.max(10, maxi(raf))) + '</div>'
+      + '<div><h3>Pluie (mm)</h3>' + barres(pluie, et, Math.max(1, maxi(pluie))) + '</div>'
+      + '<div><h3>UV</h3>' + barres(uv, et, Math.max(8, pic)) + '</div>'
+      + '</div>' + l('Pleine lune', lu.pleine) + l('Nouvelle lune', lu.nouvelle) + l('Pression, tendance 6 h', signe(d6) + ' hPa', t6[1]) + '</details>';
   }
   // ── Pêche : bandeau + classement + règles ──
   var ESPECES = { liste: [], infos: {} };   // rempli par la section « À pêcher en… »
   window.B88Peche = {
     profil: function (s) { return PROFILS[s] || null; },
+    cible: function () { return cible; },
     choisir: function (s) { choisirCible(s); },
     especes: function (liste, infos) { ESPECES.liste = liste || []; ESPECES.infos = infos || {}; dessinerPeche(); },
     fermeture: function (s) { return alerteEspece(s, new Date()); }
@@ -1013,7 +1026,7 @@ function $(id) { return document.getElementById(id); }
     return html + '</select></label>';
   }
   function dessinerPeche() {
-    var M = METEO, hero = $('hero-peche'), plus = $('peche-plus');
+    var M = METEO, hero = $('hero-peche'), plus = $('peche-plus'), boiteRegles = $('peche-regles');
     if (!M || !hero) return;
     var hh = M.hh, i = M.i, k, sc = [], et = [], vals, rep, suite, dt, tend, mx, mn, a, b, bande, F = profilDe(cible);
     var auj = M.j.time[1], dem = M.j.time[2], cA = creneau(M, auj, cible, i), cD = creneau(M, dem, cible, 0);
@@ -1034,7 +1047,7 @@ function $(id) { return document.getElementById(id); }
     bande = '<div class="bande">' + vals.map(function (v, q) {
         return '<span' + ((mx - mn >= 10 && q >= a && q <= b) ? ' class="top"' : '') + ' style="background:' + couleur(v) + '" title="' + et[q] + ' h · ' + v + '/100"></span>';
       }).join('') + '</div><div class="bande-et">' + et.map(function (e, q) { return '<span>' + (q % 3 === 0 ? e : '') + '</span>'; }).join('') + '</div>';
-    var html = '<h3>Pêche · maintenant</h3>' + selectEspeces()
+    var html = '<h3>Conditions maintenant</h3>' + selectEspeces()
       + (al ? '<div class="p-alerte ' + al.niveau + '">' + (al.niveau === 'ferme' ? '⛔ ' : '⚠ ') + esc(al.texte) + '</div>' : '')
       + '<div class="score' + (al && al.niveau === 'ferme' ? ' barre' : '') + '" style="--c:' + couleur(rep.score) + '">' + rep.score + '<small>/100</small></div>'
       + '<div class="verdict" style="--c:' + couleur(rep.score) + '"><span class="v-lib">' + libelle(rep.score) + '</span><span class="v-tend">' + tend + '</span></div>'
@@ -1068,8 +1081,8 @@ function $(id) { return document.getElementById(id); }
               + '<span class="nom">' + esc(PROFILS[x.s].nom) + (x.ferme ? ' <em>fermé</em>' : '') + '</span>'
               + '<span class="quand">' + (x.c.plat ? 'toute la journée' : hhmm(Number(x.c.de)) + '–' + hhmm((Number(x.c.a) + 1) % 24)) + '</span>'
               + '<span class="note" style="--c:' + couleur(x.c.score) + '">' + x.c.score + '</span></button></li>';
-          }).join('') + '</ol></div>'
-        + '<div class="carte-bloc panneau p-regles"><h3>Les règles ici' + (regle ? ' · ' + esc(regle.nom) : '') + '</h3>'
+          }).join('') + '</ol></div>';
+      if (boiteRegles) boiteRegles.innerHTML = '<div class="carte-bloc panneau p-regles"><h3>Les règles ici' + (regle ? ' · ' + esc(regle.nom) : '') + '</h3>'
         + (regle ? '<p>' + esc(regle.permis) + '</p>'
             + (regle.notes.length ? '<ul>' + regle.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')
             + (regle.liens.length ? '<div class="liens">' + regle.liens.map(function (x) { return '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + ' ↗</a>'; }).join('') + '</div>' : '')
@@ -1319,10 +1332,9 @@ function $(id) { return document.getElementById(id); }
         }
         var html = '';
     // 1. Bandeau « Maintenant » (j[1] = aujourd'hui, la requête inclut past_days=1)
-          html += '<section class="haut">'
-          + '<div class="carte-bloc hero-meteo"><div class="panneau" style="border:0;padding:0;background:none"><h3>Maintenant · ' + h(c.time) + '</h3></div>'
+          html += '<section class="carte-bloc hero-meteo meteo-now"><div><div class="panneau" style="border:0;padding:0;background:none"><h3>Maintenant · ' + h(c.time) + '</h3></div>'
           + '<div class="temp">' + n(c.temperature_2m, 1) + '°</div>'
-          + '<div class="ciel">' + ciel(c.weather_code, c.is_day) + ' · ressenti ' + n(c.apparent_temperature, 1) + '°</div>'
+          + '<div class="ciel">' + ciel(c.weather_code, c.is_day) + ' · ressenti ' + n(c.apparent_temperature, 1) + '°</div></div>'
           + '<div class="chips">'
           + '<span class="chip">Vent <b>' + n(c.wind_speed_10m) + ' km/h ' + boussole(c.wind_direction_10m) + '</b></span>'
           + '<span class="chip">Rafales <b>' + n(c.wind_gusts_10m) + '</b></span>'
@@ -1330,33 +1342,40 @@ function $(id) { return document.getElementById(id); }
           + '<span class="chip">Nuages <b>' + n(c.cloud_cover) + ' %</b></span>'
           + '<span class="chip">Humidité <b>' + n(c.relative_humidity_2m) + ' %</b></span>'
           + '<span class="chip">Soleil <b>' + h(j.sunrise[1]) + ' → ' + h(j.sunset[1]) + '</b></span>'
-          + '</div></div>'
-          + '<div class="carte-bloc panneau" id="hero-peche"></div>'
-          + '<div class="petites" id="petites"></div></section>';
-    // 2. Prochaines 24 h
-        html += '<div class="peche-plus" id="peche-plus"></div><div id="slot-poissons"></div>';
+          + '</div></section>'
+          + '<div class="mesures" id="petites"></div>';
+        // 2. Prochaines 24 h
         html += '<section><h2 class="bloc">Prochaines 24 h</h2><div class="frise" id="frise">'
           + '<button type="button" class="frise-fl g" aria-label="Heures précédentes">‹</button>'
           + '<div class="heures" id="heures">' + frise24(hh, i) + '</div>'
           + '<button type="button" class="frise-fl d" aria-label="Heures suivantes">›</button>'
           + '</div></section>';
-        // 4. 7 jours
-        html += '<section><h2 class="bloc">7 jours</h2><div class="jours">';
+        // 3. 7 jours : une ligne par jour, le détail s'ouvre au toucher
+        html += '<section><h2 class="bloc">7 jours</h2><div class="jours-l">';
         for (var m = 1; m < j.time.length; m++) {
           var rj = j.precipitation_probability_max[m], gj = j.wind_gusts_10m_max[m];
-          html += '<div class="jour">'
-            + '<div class="nom">' + jourFr(j.time[m]) + '</div>'
-            + '<div class="ciel">' + (CODES[j.weather_code[m]] || '–') + '</div>'
-            + '<div class="minmax">' + n(j.temperature_2m_min[m]) + '° <small>/</small> ' + n(j.temperature_2m_max[m]) + '°</div>'
-            + l('Pluie', n(j.precipitation_sum[m], 1) + ' mm · ' + n(rj) + '%', rj >= 50 ? 'alerte' : '')
-            + l('Vent', n(j.wind_speed_10m_max[m]) + ' km/h')
+          var court = m === 1 ? 'Auj.' : new Date(j.time[m] + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+          html += '<details class="jl"><summary>'
+            + '<span class="jl-nom">' + court + '</span>'
+            + '<span class="jl-ciel">' + (CODES[j.weather_code[m]] || '–') + '</span>'
+            + '<span class="jl-t"><small>' + n(j.temperature_2m_min[m]) + '°</small> <b>' + n(j.temperature_2m_max[m]) + '°</b></span>'
+            + '<span class="jl-p' + (rj >= 50 ? ' alerte' : '') + '">💧' + n(rj) + '%</span>'
+            + '<span class="jl-v' + (gj >= 50 ? ' alerte' : '') + '">💨' + n(j.wind_speed_10m_max[m]) + '</span>'
+            + '<span class="pj" data-m="' + m + '"></span></summary><div class="jl-corps">'
+            + l('Jour', jourFr(j.time[m]))
+            + l('Pluie', n(j.precipitation_sum[m], 1) + ' mm · ' + n(rj) + ' %', rj >= 50 ? 'alerte' : '')
+            + l('Vent max', n(j.wind_speed_10m_max[m]) + ' km/h')
             + l('Rafales', n(gj) + ' km/h', gj >= 50 ? 'alerte' : '')
-            + l('Soleil', n(heures(j.sunshine_duration[m]), 1) + ' h')
-            + l('UV', n(j.uv_index_max[m], 1))
-            + '<div class="l"><span>Pêche</span><span class="pj" data-m="' + m + '"></span></div>'
-            + '</div>';
+            + l('Soleil', n(heures(j.sunshine_duration[m]), 1) + ' h · ' + h(j.sunrise[m]) + ' → ' + h(j.sunset[m]))
+            + l('UV max', n(j.uv_index_max[m], 1))
+            + '</div></details>';
         }
         html += '</div></section>';
+        // 4. Module pêche : tout au même endroit
+        html += '<section class="module-peche" id="module-peche"><h2 class="bloc">🎣 Pêche</h2>'
+          + '<p class="sous">L’outil du pêcheur : conditions selon l’espèce visée, meilleurs créneaux et règles du coin.</p>'
+          + '<div class="peche-grille"><div class="carte-bloc panneau" id="hero-peche"></div><div id="peche-plus"></div></div>'
+          + '<div id="peche-regles"></div><div id="slot-poissons"></div></section>';
         // « À pêcher en [mois] » est rangée dans #meteo : on la remet dehors avant de reconstruire
         var pm = $('poissons-mois'), defil = [];
         if (pm && app.contains(pm)) $('tab-meteo').appendChild(pm);
@@ -1475,7 +1494,9 @@ var SOUS_GROUPES = {
       + '<div class="pm-ligne-info">Fermeture légale : ' + esc(fermeTexte(r)) + '</div>'
       + (alerte(r) ? '<div class="pm-ligne-info" style="color:var(--accent)">⚠ Vérifie impérativement les interdictions de capture et de détention.</div>' : '')
       + '<div class="pm-ligne-info">' + liens + '</div>'
-      + (P && P.profil(slug(r[0])) ? '<button type="button" class="pm-viser" data-cible="' + slug(r[0]) + '">🎯 Viser cette espèce : score et créneau</button>' : '')
+      + (P && P.profil(slug(r[0])) ? (P.cible() === slug(r[0])
+          ? '<button type="button" class="pm-viser" disabled>✓ Espèce visée : score et créneau plus haut</button>'
+          : '<button type="button" class="pm-viser" data-cible="' + slug(r[0]) + '">🎯 Viser cette espèce : score et créneau</button>') : '')
       + '</div>';
   }
   function dessiner(garder) {
@@ -1515,6 +1536,7 @@ var SOUS_GROUPES = {
     dessiner(b.getAttribute('data-i') !== null);
   });
   function prevenir() { if (P) P.especes(liste, INFOS); }
+  document.addEventListener('b88-cible', function () { if (choisi !== null) dessiner(true); });
   B88.chargerAvecCache({
     cle: 'b88-especes-infos-v1',
     url: 'especes-infos.json',
