@@ -302,6 +302,11 @@ export function detectIntent(question, intents = []) {
 
       if (!keywordTokens.length) continue;
 
+      // Une expression de plusieurs mots réduite à un seul mot utile
+      // (« parle-moi de toi » → « parle ») ne compte qu'entière : sinon
+      // « parle-moi de Verdun » répondait « qui je suis ».
+      if (keywordTokens.length === 1 && keyword.includes(" ")) continue;
+
       const keywordKey = keywordTokens.join(" ");
       if (processedKeywords.has(keywordKey)) continue;
       processedKeywords.add(keywordKey);

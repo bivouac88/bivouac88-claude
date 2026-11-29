@@ -13,7 +13,10 @@
         "c'était quoi le petit-déj",
         "vous avez déjeuné de quoi",
         "qu'est-ce qui était au menu ce matin",
-        "tu as pris quoi pour commencer la journée"
+        "tu as pris quoi pour commencer la journée",
+        "petit dej",
+        "petit dejeuner",
+        "dejeuner"
       ],
       "answers": [
         "Le petit-déj de Tito ? Souvent des fruits, du pain, ou un porridge quand il fait froid. Il dit que c'est équilibré. Je n'ai pas d'estomac, je ne juge pas. (Si, un peu.)"
@@ -30,7 +33,9 @@
         "qu'est-ce que tu prends pour te réveiller",
         "café ou thé",
         "quelle boisson accompagne ton petit-déjeuner",
-        "tu commences la journée avec quoi"
+        "tu commences la journée avec quoi",
+        "boisson",
+        "cafe le matin"
       ],
       "answers": [
         "Le matin, c'est de l'eau, et un café quand un village en offre l'occasion. Moi, je carbure à l'électricité du panneau solaire."
@@ -504,7 +509,9 @@
         "quel est votre budget",
         "comment vous financez le voyage",
         "vous avez un gros budget",
-        "comment vous gérez l'argent sur la route"
+        "comment vous gérez l'argent sur la route",
+        "budget",
+        "coute"
       ],
       "answers": [
         "L'esprit bivouac, c'est voyager avec peu : la tente, la cuisine simple, et des petits boulots en route pour le budget. Le chiffre exact ? On verra. Moi je ne coûte rien, je tiens à le dire."
