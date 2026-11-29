@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://static.cloudflareinsights.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://lh3.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://static.cloudflareinsights.com https://cdn.jsdelivr.net https://www.gstatic.com https://bivouac88-auth.antonista04.workers.dev blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#12100e">
 <meta name="description" content="Bivouac88 — le carnet de route d'un voyage à vélo à travers l'Europe.">
@@ -850,6 +850,98 @@
         animation-iteration-count: 1 !important;
       }
     }
+    /* ================= Galerie : la route en images =================
+       Alimentée par les photos des étapes faites et des pages publiées du
+       journal. Rien n'est stocké ici : une photo retirée là-bas disparaît. */
+    .hub-galerie-grille {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+      gap: clamp(6px, .6vw + 4px, 10px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hub-galerie-grille button {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 1px solid var(--trait, #342a22);
+      border-radius: 4px;
+      background: var(--carte, #1b1612);
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .hub-galerie-grille img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .3s ease, opacity .3s ease;
+    }
+    .hub-galerie-grille button:hover img,
+    .hub-galerie-grille button:focus-visible img { transform: scale(1.04); opacity: .9; }
+    .hub-galerie-plus {
+      display: block;
+      margin: clamp(18px, 1vw + 14px, 26px) auto 0;
+      padding: 10px 18px;
+      border: 1px solid var(--trait-actif, #5c4a3b);
+      border-radius: 3px;
+      background: transparent;
+      color: var(--papier, #f2ebd9);
+      font-family: var(--mono, monospace);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .hub-galerie-plus:hover { border-color: var(--accent, #e58e26); }
+    .hub-galerie-plus[hidden] { display: none; }
+    .hub-visionneuse {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(10, 8, 6, .94);
+    }
+    .hub-visionneuse[hidden] { display: none; }
+    .hub-visionneuse img {
+      max-width: 100%;
+      max-height: calc(100vh - 140px);
+      max-height: calc(100dvh - 140px);
+      object-fit: contain;
+      border-radius: 3px;
+    }
+    .hub-visionneuse p {
+      margin: 0;
+      max-width: 760px;
+      color: #f2ebd9;
+      font-size: 14px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .hub-visionneuse a { color: var(--accent, #e58e26); }
+    .hub-visionneuse button {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .5);
+      color: #f2ebd9;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .hub-visionneuse button:hover { background: rgba(0, 0, 0, .75); }
+    .hub-visionneuse .v-fermer { top: 12px; right: 12px; }
+    .hub-visionneuse .v-prec { left: 8px; top: 50%; transform: translateY(-50%); }
+    .hub-visionneuse .v-suiv { right: 8px; top: 50%; transform: translateY(-50%); }
   </style>
   <script src="./commun.js"></script>
 </head>
@@ -1020,8 +1112,26 @@
       </section>
 
 
-      <!-- Galerie photos : réapparaîtra quand elle sera alimentée par les photos
-           du journal de bord et des étapes (une photo retirée là-bas disparaît ici). -->
+      <!-- ================= Galerie : la route en images =================
+           Construite en bas de page à partir des photos des étapes faites et
+           des pages publiées du journal. Une photo retirée là-bas disparaît ici.
+           Section cachée tant qu'il n'y a aucune photo. -->
+      <section class="hub-content" id="galerie" data-niamh="galerie" hidden>
+        <div class="hub-section-heading">
+          <p class="hub-kicker">Carnet d'images</p>
+          <h2>La route en images</h2>
+          <p>Les photos des étapes et du journal, des plus récentes aux plus anciennes.</p>
+        </div>
+        <ul class="hub-galerie-grille" id="hub-galerie-grille"></ul>
+        <button class="hub-galerie-plus" type="button" id="hub-galerie-plus" hidden>Voir plus de photos</button>
+      </section>
+      <div class="hub-visionneuse" id="hub-visionneuse" role="dialog" aria-modal="true" aria-label="Photo en grand" hidden>
+        <button class="v-fermer" type="button" aria-label="Fermer">×</button>
+        <button class="v-prec" type="button" aria-label="Photo précédente">‹</button>
+        <img id="hub-visionneuse-img" alt="">
+        <p id="hub-visionneuse-legende"></p>
+        <button class="v-suiv" type="button" aria-label="Photo suivante">›</button>
+      </div>
 
       <section class="hub-suivre" data-niamh="instagram" aria-label="Suivre Lost but Free">
         <p>La route se raconte aussi au jour le jour.</p>
@@ -1086,6 +1196,14 @@
       ).join('');
     }
 
+    /* Données publiques du parcours, chargées UNE fois pour la page et
+       partagées entre les chiffres en direct et la galerie. */
+    const hubPublic = {
+      d: null, abonnes: [],
+      publier(d) { this.d = d; this.abonnes.forEach(f => f(d)); },
+      suivre(f) { this.abonnes.push(f); if (this.d) f(this.d); }
+    };
+
     /* ================= Chiffres en direct de Bivouac88 =================
        SÉCURITÉ DE POSITION : on n'affiche que des totaux (étapes déjà
        faites) et la toute prochaine étape — jamais une étape au-delà.
@@ -1096,6 +1214,7 @@
       if (!bloc) return;
 
       function afficher(d) {
+        hubPublic.publier(d);
         const t = d.totaux || {};
         document.getElementById('hub-km').textContent = B88.fmt(t.km_faits || 0);
         document.getElementById('hub-etapes').textContent =
@@ -1122,6 +1241,119 @@
         verifTaille: txt => txt.length <= 2000000,
         afficher: afficher,
         // Le hub reste présentable sans chiffres : on n'affiche aucune erreur
+        messageErreur: function () {}
+      });
+    })();
+    /* ================= Galerie : la route en images =================
+       Deux sources, déjà filtrées par le serveur ET re-filtrées ici :
+       - les étapes faites (e.fait === true) : photo, photo2, photo3, photo4 ;
+       - les pages publiées du journal : une photo par bloc.
+       Rien n'est recopié dans le dépôt : supprimer une photo dans le classeur
+       la retire d'ici au prochain chargement. */
+    (function () {
+      const section = document.getElementById('galerie');
+      const grille = document.getElementById('hub-galerie-grille');
+      const plus = document.getElementById('hub-galerie-plus');
+      const vue = document.getElementById('hub-visionneuse');
+      const vueImg = document.getElementById('hub-visionneuse-img');
+      const vueLeg = document.getElementById('hub-visionneuse-legende');
+      if (!section || !window.B88) return;
+      const PAGE = 12;
+      const JOUR_MS = 86400000;
+      let etapes = [], journal = [], photos = [], affichees = PAGE, courante = -1, dernierFocus = null;
+      const sure = u => typeof u === 'string' && /^https:\/\/lh3\.googleusercontent\.com\//.test(u);
+      const taille = (u, w) => u.split('=')[0] + '=w' + w;
+
+      function fusionner() {
+        const liste = [];
+        etapes.forEach(p => liste.push(p));
+        journal.forEach(p => liste.push(p));
+        const vues = {};
+        photos = liste.filter(p => { const k = p.url.split('=')[0]; if (vues[k]) return false; vues[k] = 1; return true; })
+          .sort((a, b) => b.t - a.t || a.ordre - b.ordre);
+        dessiner();
+      }
+      function dessiner() {
+        section.hidden = !photos.length;
+        grille.innerHTML = photos.slice(0, affichees).map((p, i) =>
+          '<li><button type="button" data-i="' + i + '" aria-label="' + B88.esc(p.alt) + '">'
+          + '<img src="' + B88.esc(taille(p.url, 400)) + '" alt="" loading="lazy" decoding="async"></button></li>').join('');
+        plus.hidden = photos.length <= affichees;
+      }
+      function ouvrir(i) {
+        if (i < 0 || i >= photos.length) return;
+        if (courante < 0) dernierFocus = document.activeElement;
+        courante = i;
+        const p = photos[i];
+        vueImg.src = taille(p.url, 1600);
+        vueImg.alt = p.alt;
+        vueLeg.innerHTML = B88.esc(p.legende) + ' · <a href="' + p.lien + '">' + (p.source === 'journal' ? 'Lire la page' : 'Voir l\'étape') + '</a>';
+        vue.hidden = false;
+        document.body.style.overflow = 'hidden';
+        vue.querySelector('.v-fermer').focus();
+      }
+      function fermer() {
+        vue.hidden = true; courante = -1; vueImg.removeAttribute('src');
+        document.body.style.overflow = '';
+        if (dernierFocus && dernierFocus.focus) dernierFocus.focus();
+      }
+      grille.addEventListener('click', e => {
+        const b = e.target.closest('button[data-i]');
+        if (b) ouvrir(Number(b.getAttribute('data-i')));
+      });
+      plus.addEventListener('click', () => { affichees += PAGE; dessiner(); });
+      vue.addEventListener('click', e => {
+        if (e.target.closest('.v-fermer') || e.target === vue) fermer();
+        else if (e.target.closest('.v-prec')) ouvrir((courante - 1 + photos.length) % photos.length);
+        else if (e.target.closest('.v-suiv')) ouvrir((courante + 1) % photos.length);
+      });
+      document.addEventListener('keydown', e => {
+        if (vue.hidden) return;
+        if (e.key === 'Escape') fermer();
+        else if (e.key === 'ArrowLeft') ouvrir((courante - 1 + photos.length) % photos.length);
+        else if (e.key === 'ArrowRight') ouvrir((courante + 1) % photos.length);
+      });
+      let toucheX = null;
+      vue.addEventListener('touchstart', e => { toucheX = e.touches[0].clientX; }, { passive: true });
+      vue.addEventListener('touchend', e => {
+        if (toucheX === null) return;
+        const dx = e.changedTouches[0].clientX - toucheX; toucheX = null;
+        if (Math.abs(dx) > 50) ouvrir((courante + (dx < 0 ? 1 : photos.length - 1)) % photos.length);
+      });
+
+      // Étapes : seules les étapes faites, comme partout ailleurs sur le site.
+      hubPublic.suivre(function (d) {
+        const t0 = d && d.depart ? Date.parse(String(d.depart).slice(0, 10) + 'T12:00:00') : NaN;
+        etapes = [];
+        (Array.isArray(d.etapes) ? d.etapes : []).forEach(e => {
+          if (!e || e.fait !== true || !e.note) return;
+          const t = isNaN(t0) ? Number(e.jour) * JOUR_MS : t0 + (Number(e.jour) - 1) * JOUR_MS;
+          [e.note.photo, e.note.photo2, e.note.photo3, e.note.photo4].forEach((u, k) => {
+            if (!sure(u)) return;
+            const leg = 'Jour ' + e.jour + ' · ' + (e.depart || '') + ' → ' + (e.arrivee || '');
+            etapes.push({ url: u, t: t, ordre: k, source: 'etape', legende: leg, alt: 'Photo du ' + leg, lien: 'etapes.html' });
+          });
+        });
+        fusionner();
+      });
+
+      // Journal : uniquement les pages publiées (le serveur ne renvoie que celles-là).
+      B88.chargerAvecCache({
+        cle: 'b88-journal-v1',
+        url: B88.API + '?journal=1',
+        valide: d => !!(d && Array.isArray(d.pages)),
+        verifTaille: txt => txt.length <= 2000000,
+        afficher: function (d) {
+          journal = [];
+          d.pages.forEach(pg => {
+            (Array.isArray(pg.blocs) ? pg.blocs : []).forEach((b, k) => {
+              if (!b || !sure(b.photo)) return;
+              const leg = [pg.tampon, pg.titre, b.legende].filter(Boolean).join(' · ');
+              journal.push({ url: b.photo, t: Number(pg.t) || 0, ordre: 10 + k, source: 'journal', legende: leg, alt: b.legende || pg.titre || 'Photo du journal', lien: 'journal.html' });
+            });
+          });
+          fusionner();
+        },
         messageErreur: function () {}
       });
     })();

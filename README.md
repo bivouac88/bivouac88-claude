@@ -138,8 +138,17 @@ Un seul moteur pour tous les écrans, dans la page elle-même :
 - Au-delà de 14 pages le ruban passe en `.long` : les pastilles ne sont
   même pas construites, il ne reste que « Chapitre · page X sur Y ». Les
   sections se rejoignent alors par les onglets.
-- Les photos portent `data-galerie="journal"` et `data-date` : c'est le
-  point d'accroche de la future galerie du hub.
+- Les photos portent `data-galerie="journal"` et `data-date`.
+
+## La galerie du hub (`index.html`, section `#galerie`)
+
+Construite à chaque chargement depuis l'API, rien n'est copié dans le
+dépôt : les photos des étapes **faites** (`e.fait === true`, champs
+`note.photo` à `note.photo4`) et celles des pages **publiées** du journal
+(`?journal=1`). Supprimer une photo dans le classeur la retire de la
+galerie. Seules les adresses `https://lh3.googleusercontent.com/` sont
+acceptées. Les données publiques ne sont chargées qu'une fois par page
+(`hubPublic`), partagées entre les chiffres en direct et la galerie.
 - Le **tampon de date** est positionné en absolu en bas de page, jamais
   dans le flux : un titre long ne peut plus passer dessous.
 
