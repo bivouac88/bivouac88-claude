@@ -17,6 +17,9 @@ vraie donnée ne doit être accessible, même via l'inspecteur du navigateur ou
 un clic/survol direct — un masquage purement visuel (CSS `display:none`) ne
 suffit pas.
 
+Le serveur filtre déjà (voir « Données »), mais chaque page garde son
+propre masquage : les deux verrous restent.
+
 Référence correcte à suivre : `etapes.html`, qui construit pour chaque étape
 secrète une case générique (« Destination tenue secrète ») sans jamais lire
 les champs réels, et sans aucun écouteur de clic. Le motif visuel partagé est
@@ -178,7 +181,21 @@ une page avec carte) et ne garder que ce dont elle a réellement besoin.
 ## Données
 
 L'API (Google Apps Script, URL dans `B88.API`) sert les données du voyage.
-`?public=1` renvoie la liste complète des étapes — y compris les étapes
-secrètes à venir, en clair. Le serveur ne fait donc aucun filtrage : c'est au
-client de ne jamais exposer ce qu'il ne doit pas montrer (voir la règle de
-sécurité ci-dessus).
+Depuis la refonte du backend (29 novembre 2026), **le serveur filtre** :
+`?public=1` ne renvoie que les étapes publiées, plus le nom et le point de
+la toute prochaine (sans km, dénivelé, durée, photo, météo ni GPX). Les
+records km/dénivelé ne portent que sur les étapes publiées.
+`DECALAGE_ETAPES` (dans `1_Config.gs`) garde en plus la dernière étape
+cochée masquée. La fonction `verifierDiscretion()` relit l'API et signale
+toute ville à venir qui en sortirait.
+
+Ce filtrage serveur est un **deuxième** verrou, pas une raison d'enlever
+le premier : chaque page garde son propre masquage (`visible(e)`,
+`estSecrete`, `premierAVenir`), et une nouvelle page doit faire de même.
+
+Le code du backend n'est pas dans ce dépôt : c'est un seul projet Apps
+Script attaché au classeur `Lieux_GPS` (fichiers `0_Proprietes.gs` à
+`8_Lacs.gs`). Ses scripts publient `peche/poissons.json`,
+`peche/lacs.json` et `poi/*.json` sur le dépôt de **production**
+uniquement : dans ce dépôt de développement, ces fichiers sont des copies
+figées.
