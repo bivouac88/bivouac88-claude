@@ -751,3 +751,23 @@ html { scroll-padding-top: calc(var(--hauteur-menu) + 8px); }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ---- Pastille « hors ligne » (posée par commun.js) ---- */
+.b88-hors-ligne {
+  position: fixed;
+  left: 50%;
+  top: max(10px, env(safe-area-inset-top));
+  z-index: 1500;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 7px 14px;
+  border: 1px solid var(--accent, #e58e26);
+  border-radius: 999px;
+  background: rgba(23, 18, 13, .92);
+  color: #f2ebd9;
+  font: 600 12px/1.3 var(--mono, monospace);
+  letter-spacing: .04em;
+  text-align: center;
+  pointer-events: none;
+}
+.b88-hors-ligne[hidden] { display: none; }

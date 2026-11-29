@@ -152,6 +152,24 @@ acceptées. Les données publiques ne sont chargées qu'une fois par page
 - Le **tampon de date** est positionné en absolu en bas de page, jamais
   dans le flux : un titre long ne peut plus passer dessous.
 
+## Hors ligne (`sw.js`)
+
+Principe du projet : tout le site doit s'ouvrir sans réseau. `commun.js`
+enregistre `sw.js` (à la racine) sur toutes les pages qui le chargent.
+- Pages HTML, API Apps Script, JSON et météo Open-Meteo : réseau d'abord,
+  dernière copie reçue si le réseau manque (la météo garde une seule copie,
+  quelle que soit la position).
+- CSS, JS, images, `lib/` : servis depuis le cache, rafraîchis en fond.
+- Tuiles OSM, photos Google, carrés de POI : gardés au fil des visites,
+  avec un plafond (`PLAFONDS` dans `sw.js`).
+- Rien d'autre que ce que le serveur a déjà envoyé n'est stocké : la règle
+  de discrétion reste celle du serveur et des pages.
+- Le service worker ne touche qu'aux dossiers du site (`DOSSIERS`), donc
+  jamais au site de dev depuis la prod, ni l'inverse.
+- Quand la liste `PRECACHE` change, changer `VERSION` en tête de `sw.js`.
+- Hors ligne, une pastille « Hors ligne · dernières données connues »
+  s'affiche en haut de l'écran.
+
 ## Fichiers de site
 
 - `robots.txt`, `sitemap.xml`, `site.webmanifest` et `404.html` sont à la

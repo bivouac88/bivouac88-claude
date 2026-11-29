@@ -588,3 +588,32 @@ f.appendChild(version);
     });
   }
 })();
+
+// ---- Hors ligne ----
+// Le service worker (sw.js, à la racine) garde une copie des pages, des
+// bibliothèques et des dernières données reçues : le site s'ouvre même
+// sans réseau. Une pastille discrète prévient qu'on lit des données en cache.
+(function () {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register((window.B88 && B88.racine || '') + 'sw.js').catch(function () {});
+    });
+  }
+  var pastille = null;
+  function etat() {
+    var hors = navigator.onLine === false;
+    document.documentElement.classList.toggle('hors-ligne', hors);
+    if (hors && !pastille && document.body) {
+      pastille = document.createElement('div');
+      pastille.className = 'b88-hors-ligne';
+      pastille.setAttribute('role', 'status');
+      pastille.textContent = 'Hors ligne · dernières données connues';
+      document.body.appendChild(pastille);
+    }
+    if (pastille) pastille.hidden = !hors;
+  }
+  window.addEventListener('online', etat);
+  window.addEventListener('offline', etat);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', etat);
+  else etat();
+})();
