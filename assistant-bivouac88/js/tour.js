@@ -183,8 +183,8 @@
       etapes: [
         {
           target: '.onglets',
-          title: 'Trois façons de regarder',
-          text: 'Météo, carte ou liste : la même information présentée de trois manières, selon ce que tu cherches.'
+          title: 'Deux onglets',
+          text: 'Météo : le temps qu’il fait et si ça mord. Points d’eau : la carte et la liste des lacs et étangs autour, pour savoir où aller.'
         },
         {
           target: '.hero-meteo',

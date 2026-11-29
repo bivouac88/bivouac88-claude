@@ -248,24 +248,50 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
 [data-theme="light"] #fond-meteo { opacity: .45; }
 [data-theme="light"] #ciel-svg { display: none; }
 [data-theme="light"] #collines { opacity: .4; }
-/* Filtres, liste, carte */
-.filtres { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 16px; padding: 14px 16px; font: 400 12px var(--mono); color: var(--discret); background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; }
-.filtres label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.filtres input[type="checkbox"] { accent-color: var(--accent); }
-.filtres select, .filtres input[type="search"] { font: inherit; color: var(--papier); background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 8px; padding: 6px 10px; }
-.filtres input[type="search"] { flex: 1 1 160px; min-width: 0; background: var(--trait-subtil) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") no-repeat 9px center / 13px; padding-left: 30px; }
-#compte { flex-basis: 100%; font: 500 12px var(--mono); color: var(--papier); }
-.liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
-.poi { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--carte); border: 1px solid var(--trait); border-left: 3px solid var(--tp, var(--trait)); border-radius: 10px; padding: 10px 14px; color: inherit; text-decoration: none; transition: border-color .15s, background-color .15s, transform .15s; }
-.poi:hover { border-color: var(--accent-trait); border-left-color: var(--tp, var(--accent)); background: var(--carte-hover); transform: translateX(2px); }
+/* Points d'eau : carte + liste réunies */
+.eau-filtres { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 12px; padding: 10px 12px; font: 400 12px var(--mono); color: var(--discret); background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; }
+.eau-filtres input[type="search"] { flex: 1 1 200px; min-width: 0; font: 400 13px var(--mono); color: var(--papier); background: var(--trait-subtil) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") no-repeat 10px center / 14px; border: 1px solid var(--trait); border-radius: 10px; padding: 9px 12px 9px 32px; }
+.eau-types { display: inline-flex; gap: 3px; padding: 3px; background: var(--trait-subtil); border-radius: 11px; }
+.eau-types button { font: 500 12px var(--mono); color: var(--discret); background: none; border: 1px solid transparent; border-radius: 8px; padding: 7px 11px; cursor: pointer; white-space: nowrap; transition: color .15s, background-color .15s; }
+.eau-types button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-trait); background: var(--carte); }
+.eau-filtres select { font: 500 12px var(--mono); color: var(--papier); background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 10px; padding: 8px 10px; }
+.eau-plus { flex-basis: 100%; }
+.eau-plus summary { cursor: pointer; color: var(--accent); width: max-content; }
+.eau-plus > div { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-top: 10px; }
+.eau-plus label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.eau-plus input[type="checkbox"] { accent-color: var(--accent); }
+@media (max-width: 600px) { .eau-types { display: flex; width: 100%; } .eau-types button { flex: 1 1 0; padding: 7px 4px; } .eau-filtres select { flex: 1 1 auto; } }
+.eau-vue { display: grid; grid-template-columns: 1fr; gap: 12px; }
+#carte { height: 52vh; height: 52svh; min-height: 300px; border: 1px solid var(--trait); border-radius: 16px; background: var(--fond-carte-leaflet, var(--carte)); overflow: hidden; isolation: isolate; }
+.eau-liste { min-width: 0; }
+.eau-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 2px 4px 10px; font: 500 12px var(--mono); color: var(--papier); }
+.eau-leg { font-weight: 400; color: var(--discret); white-space: nowrap; }
+.eau-leg i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px 0 8px; }
+.pt-peche { background: #e0813a; }
+.pt-eau { background: #3b8fd9; }
+@media (min-width: 1100px) {
+  .eau-vue { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); height: calc(100vh - 230px); height: calc(100svh - 230px); min-height: 520px; }
+  #carte { height: 100%; min-height: 0; }
+  .eau-liste { overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+  .eau-tete { position: sticky; top: 0; z-index: 2; background: var(--fond, transparent); backdrop-filter: blur(8px); }
+}
+.liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 6px; }
+@media (min-width: 1100px) { .liste { grid-template-columns: 1fr; } }
+.poi { display: flex; align-items: center; gap: 10px; background: var(--carte); border: 1px solid var(--trait); border-left: 3px solid var(--tp, var(--trait)); border-radius: 10px; padding: 4px 6px 4px 0; transition: border-color .15s, background-color .15s; }
+.poi:hover { border-color: var(--accent-trait); border-left-color: var(--tp, var(--accent)); background: var(--carte-hover); }
+.poi.actif { border-color: var(--accent); border-left-color: var(--tp, var(--accent)); background: var(--accent-fond); }
 .poi[data-type="peche"] { --tp: #e0813a; }
 .poi[data-type="plan_eau"] { --tp: #3b8fd9; }
-.poi .nom { font: 600 15px var(--serif); }
+.poi .voir { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; color: inherit; background: none; border: 0; padding: 8px 4px 8px 12px; cursor: pointer; }
+.poi .nom { font: 600 15px var(--serif); overflow-wrap: anywhere; }
 .poi .type { font: 400 11px var(--mono); color: var(--discret); }
 .poi .km { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+.poi .aller { flex: none; font: 500 11px var(--mono); color: var(--discret); border: 1px solid var(--trait); border-radius: 8px; padding: 7px 9px; text-decoration: none; white-space: nowrap; }
+.poi .aller:hover { color: var(--accent); border-color: var(--accent-trait); }
 .plus { margin-top: 10px; font: 500 12px var(--mono); color: var(--accent); background: none; border: 1px solid var(--accent-trait); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
 .plus:hover { background: var(--accent-fond); }
-#carte { height: 68vh; height: 68svh; min-height: 360px; border: 1px solid var(--trait); border-radius: 16px; background: var(--fond-carte-leaflet, var(--carte)); overflow: hidden; }
+.vers-eau { display: block; margin: 20px auto 0; font: 500 14px var(--mono); color: var(--accent); background: var(--accent-fond); border: 1px solid var(--accent-trait); border-radius: 12px; padding: 12px 20px; cursor: pointer; }
+.vers-eau:hover { border-color: var(--accent); }
 #carte .leaflet-tile-pane { filter: var(--filtre-tuiles, none); }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--carte); color: var(--papier); border-radius: 12px; }
 .pop .nom { font: 600 15px var(--serif); margin-bottom: 2px; }
@@ -326,8 +352,7 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
   <div class="onglets" data-niamh="onglets" role="tablist">
     <div class="onglets-groupe">
       <button type="button" role="tab" data-tab="meteo" aria-selected="true">Météo</button>
-      <button type="button" role="tab" data-tab="carte" aria-selected="false">Carte</button>
-      <button type="button" role="tab" data-tab="liste" aria-selected="false">Liste</button>
+      <button type="button" role="tab" data-tab="eau" aria-selected="false">Points d’eau</button>
     </div>
   </div>
 <div id="erreur"></div>
@@ -336,41 +361,44 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
     <div id="meteo" data-niamh="meteo"><div class="etat">Localisation en cours…</div></div>
     <section id="poissons-mois" data-niamh="poissons"><div class="etat">Chargement des espèces…</div></section>
   </div>
-  <div id="bloc-filtres" hidden>
-    <div class="filtres">
-      <input type="search" id="f-q" placeholder="Rechercher un nom">
-      <label><input type="checkbox" id="f-nom" checked> Masquer les sans nom</label>
-      <label>Type
-        <select id="f-type">
-          <option value="">Tous</option>
-          <option value="peche">Pêche</option>
-          <option value="plan_eau">Plans d'eau</option>
-        </select>
-      </label>
-      <label>Source
-        <select id="f-src">
-          <option value="">Toutes</option>
-          <option value="manuel">Manuels</option>
-          <option value="auto">Auto</option>
-        </select>
-      </label>
-      <label>Distance
-        <select id="f-dist">
-          <option value="0">Toute la région</option>
-          <option value="10">10 km</option>
-          <option value="25">25 km</option>
-          <option value="50">50 km</option>
-          <option value="100">100 km</option>
-          <option value="200">200 km</option>
-        </select>
-      </label>
-      <span id="compte">Chargement des points…</span>
+  <div id="tab-eau" hidden>
+    <div class="eau-filtres">
+      <input type="search" id="f-q" placeholder="Rechercher un lac, un étang…" aria-label="Rechercher un nom">
+      <div class="eau-types" role="group" aria-label="Type de point">
+        <button type="button" data-type="" aria-pressed="true">Tous</button>
+        <button type="button" data-type="peche" aria-pressed="false">🎣 Pêche</button>
+        <button type="button" data-type="plan_eau" aria-pressed="false">💧 Plans d’eau</button>
+      </div>
+      <select id="f-dist" aria-label="Distance">
+        <option value="0">Toute la région</option>
+        <option value="10">≤ 10 km</option>
+        <option value="25">≤ 25 km</option>
+        <option value="50">≤ 50 km</option>
+        <option value="100">≤ 100 km</option>
+        <option value="200">≤ 200 km</option>
+      </select>
+      <details class="eau-plus">
+        <summary>Plus de filtres</summary>
+        <div>
+          <label><input type="checkbox" id="f-nom" checked> Masquer les sans nom</label>
+          <label>Source
+            <select id="f-src">
+              <option value="">Toutes</option>
+              <option value="manuel">Ajoutés à la main</option>
+              <option value="auto">Automatiques</option>
+            </select>
+          </label>
+        </div>
+      </details>
     </div>
-  </div>
-  <div id="tab-carte" hidden><div id="carte"></div></div>
-  <div id="tab-liste" hidden>
-    <div id="liste-lacs" data-niamh="lacs"></div>
-    <p class="etat" id="maj-lacs"></p>
+    <div class="eau-vue">
+      <div id="carte"></div>
+      <aside class="eau-liste" id="eau-liste">
+        <div class="eau-tete"><span id="compte">Chargement des points…</span><span class="eau-leg"><i class="pt-peche"></i>pêche <i class="pt-eau"></i>plan d’eau</span></div>
+        <div id="liste-lacs" data-niamh="lacs"></div>
+        <p class="etat" id="maj-lacs"></p>
+      </aside>
+    </div>
   </div>
 </main>
 <script src="../lib/leaflet.min.js"></script>
@@ -1115,14 +1143,14 @@ function $(id) { return document.getElementById(id); }
   });
   // ── Points d'eau (carte / liste) ──
   var POS = null, tous = [], PAGE = 20, affiches = PAGE;
-  var carte = null, couche = null, ongletActif = 'meteo', chargeOk = false;
+  var carte = null, couche = null, ongletActif = 'meteo', chargeOk = false, typeF = '', MARQUEURS = {}, ACTIF = null;
   function sansNom(p) { return !p.nom || p.nom === 'Sans nom'; }
   function libelleType(t) { return t === 'peche' ? '🎣 Pêche' : '💧 Plan d\'eau'; }
   function normType(t) { return (t === 'peche' || String(t).indexOf('Pêche') >= 0) ? 'peche' : 'plan_eau'; }
   function lienGM(p) { return 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng; }
 
   function filtrer() {
-    var masquer = $('f-nom').checked, type = $('f-type').value, src = $('f-src').value;
+    var masquer = $('f-nom').checked, type = typeF, src = $('f-src').value;
     var dist = Number($('f-dist').value), q = $('f-q').value.trim().toLowerCase();
     return tous.filter(function (p) {
       if (masquer && sansNom(p)) return false;
@@ -1133,13 +1161,15 @@ function $(id) { return document.getElementById(id); }
       return true;
     });
   }
+  function grandEcran() { return window.matchMedia && matchMedia('(min-width: 1100px)').matches; }
   function dessinerListe(tab) {
     var html = '<div class="liste">';
     tab.slice(0, affiches).forEach(function (p) {
-      html += '<a class="poi" data-type="' + p.type + '" href="' + lienGM(p) + '" target="_blank" rel="noopener">'
-        + '<div><div class="nom">' + esc(sansNom(p) ? 'Sans nom' : p.nom) + '</div>'
-        + '<div class="type">' + libelleType(p.type) + (p.src === 'manuel' ? ' · ⭐ manuel' : '') + '</div></div>'
-        + '<div class="km">' + n(p.km, 1) + ' km</div></a>';
+      html += '<div class="poi' + (p.id === ACTIF ? ' actif' : '') + '" data-type="' + p.type + '" data-id="' + esc(String(p.id)) + '">'
+        + '<button type="button" class="voir"><span><span class="nom">' + esc(sansNom(p) ? 'Sans nom' : p.nom) + '</span><br>'
+        + '<span class="type">' + libelleType(p.type) + (p.src === 'manuel' ? ' · ⭐ ajouté à la main' : '') + '</span></span>'
+        + '<span class="km">' + n(p.km, 1) + ' km</span></button>'
+        + '<a class="aller" href="' + lienGM(p) + '" target="_blank" rel="noopener" aria-label="Itinéraire Google Maps">Y aller ↗</a></div>';
     });
     html += '</div>';
     if (tab.length > affiches) html += '<button class="plus" id="plus" type="button">Afficher plus (' + (tab.length - affiches) + ')</button>';
@@ -1147,15 +1177,43 @@ function $(id) { return document.getElementById(id); }
     var b = $('plus');
     if (b) b.addEventListener('click', function () { affiches += PAGE; dessinerListe(tab); });
   }
+  // Liste → carte : centre le point et ouvre sa bulle
+  $('liste-lacs').addEventListener('click', function (e) {
+    var v = e.target.closest ? e.target.closest('.voir') : null;
+    if (!v || !carte) return;
+    var id = v.parentNode.getAttribute('data-id'), m = MARQUEURS[id];
+    if (!m) return;
+    marquerActif(id, false);
+    if (!grandEcran()) {
+      var r = $('carte').getBoundingClientRect();
+      if (r.top < 60 || r.bottom > window.innerHeight) $('carte').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    couche.zoomToShowLayer(m, function () { carte.panTo(m.getLatLng()); m.openPopup(); });
+  });
+  // Carte → liste : allume la ligne (et la fait défiler dans le panneau sur grand écran)
+  function marquerActif(id, defiler) {
+    ACTIF = id;
+    Array.prototype.forEach.call(document.querySelectorAll('.poi.actif'), function (el) { el.classList.remove('actif'); });
+    var el = document.querySelector('.poi[data-id="' + String(id).replace(/"/g, '') + '"]');
+    if (!el) return;
+    el.classList.add('actif');
+    if (defiler && grandEcran()) {
+      var box = $('eau-liste'), r = el.getBoundingClientRect(), rb = box.getBoundingClientRect();
+      if (r.top < rb.top + 40 || r.bottom > rb.bottom) box.scrollTop += r.top - rb.top - rb.height / 2;
+    }
+  }
   function dessinerCarte(tab, recentrer) {
     if (!carte) return;
     couche.clearLayers();
+    MARQUEURS = {};
     tab.forEach(function (p) {
       var coul = p.type === 'peche' ? '#e0813a' : '#3b8fd9';
       var m = L.circleMarker([p.lat, p.lng], { radius: 7, weight: 2, fillOpacity: 0.85, color: coul, fillColor: coul });
       m.bindPopup('<div class="pop"><div class="nom">' + esc(sansNom(p) ? 'Sans nom' : p.nom) + '</div>'
         + '<div class="info">' + libelleType(p.type) + ' · ' + n(p.km, 1) + ' km</div>'
-        + '<a class="gm" href="' + lienGM(p) + '" target="_blank" rel="noopener">Ouvrir dans Google Maps</a></div>');
+        + '<a class="gm" href="' + lienGM(p) + '" target="_blank" rel="noopener">Y aller (Google Maps) ↗</a></div>');
+      m.on('click', function () { marquerActif(String(p.id), true); });
+      MARQUEURS[String(p.id)] = m;
       couche.addLayer(m);
     });
     if (recentrer && POS) {
@@ -1175,8 +1233,10 @@ function $(id) { return document.getElementById(id); }
     if (!chargeOk) return;
     var tab = filtrer();
     $('compte').textContent = tab.length + ' point' + (tab.length > 1 ? 's' : '');
-    if (ongletActif === 'liste') dessinerListe(tab);
-    if (ongletActif === 'carte') { initCarte(); carte.invalidateSize(); dessinerCarte(tab, recentrer); }
+    if (ongletActif !== 'eau') return;
+    dessinerListe(tab);
+    initCarte();
+    if (carte) { carte.invalidateSize(); dessinerCarte(tab, recentrer); }
   }
   function ouvrir(nom) {
     ongletActif = nom;
@@ -1184,17 +1244,34 @@ function $(id) { return document.getElementById(id); }
       b.setAttribute('aria-selected', b.getAttribute('data-tab') === nom ? 'true' : 'false');
     });
     $('tab-meteo').hidden = nom !== 'meteo';
-    $('tab-carte').hidden = nom !== 'carte';
-    $('tab-liste').hidden = nom !== 'liste';
-    $('bloc-filtres').hidden = nom === 'meteo';
+    $('tab-eau').hidden = nom !== 'eau';
     if (nom === 'meteo') majFrise();
     affiches = PAGE;
-    majVues(nom === 'carte' && !carte);
+    majVues(nom === 'eau' && !carte);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.onglets button'), function (b) {
     b.addEventListener('click', function () { ouvrir(b.getAttribute('data-tab')); });
   });
-  ['f-nom', 'f-type', 'f-src'].forEach(function (id) {
+  function choisirType(v) {
+    typeF = v;
+    Array.prototype.forEach.call(document.querySelectorAll('.eau-types button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-type') === v ? 'true' : 'false');
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.eau-types button'), function (b) {
+    b.addEventListener('click', function () { choisirType(b.getAttribute('data-type')); affiches = PAGE; majVues(false); });
+  });
+  // Module pêche → points d'eau de pêche
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-ouvrir="eau-peche"]') : null;
+    if (!b) return;
+    choisirType('peche');
+    ouvrir('eau');
+    // .onglets est collant : on vise le début de l'onglet, sous le menu et les onglets
+    var o = document.querySelector('.onglets'), haut = o ? o.getBoundingClientRect().bottom : 140;
+    window.scrollTo({ top: Math.max(0, $('tab-eau').getBoundingClientRect().top + window.pageYOffset - haut - 8), behavior: 'smooth' });
+  });
+  ['f-nom', 'f-src'].forEach(function (id) {
     $(id).addEventListener('change', function () { affiches = PAGE; majVues(false); });
   });
   $('f-dist').addEventListener('change', function () { affiches = PAGE; majVues(true); });
@@ -1219,7 +1296,7 @@ function $(id) { return document.getElementById(id); }
         var maj = d.maj ? new Date(d.maj).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '';
         $('maj-lacs').textContent = maj ? 'Liste mise à jour le ' + maj : '';
         chargeOk = true;
-        majVues(ongletActif === 'carte' && !carte);
+        majVues(ongletActif === 'eau' && !carte);
       },
       messageErreur: function (affiche) {
         if (!affiche) $('compte').textContent = 'Liste des étangs indisponible.';
@@ -1376,7 +1453,8 @@ function $(id) { return document.getElementById(id); }
         html += '<section class="module-peche" id="module-peche"><h2 class="bloc">🎣 Pêche</h2>'
           + '<p class="sous">L’outil du pêcheur : conditions selon l’espèce visée, meilleurs créneaux et règles du coin.</p>'
           + '<div class="peche-grille"><div class="carte-bloc panneau" id="hero-peche"></div><div id="peche-plus"></div></div>'
-          + '<div id="peche-regles"></div><div id="slot-poissons"></div></section>';
+          + '<div id="peche-regles"></div><div id="slot-poissons"></div>'
+          + '<button type="button" class="vers-eau" data-ouvrir="eau-peche">📍 Où pêcher près d’ici</button></section>';
         // « À pêcher en [mois] » est rangée dans #meteo : on la remet dehors avant de reconstruire
         var pm = $('poissons-mois'), defil = [];
         if (pm && app.contains(pm)) $('tab-meteo').appendChild(pm);
