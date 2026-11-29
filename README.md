@@ -274,5 +274,6 @@ Le code du backend n'est pas dans ce dépôt : c'est un seul projet Apps
 Script attaché au classeur `Lieux_GPS` (fichiers `0_Proprietes.gs` à
 `8_Lacs.gs`). Ses scripts publient `peche/poissons.json`,
 `peche/lacs.json` et `poi/*.json` sur le dépôt de **production**
-uniquement : dans ce dépôt de développement, ces fichiers sont des copies
+uniquement. Ce README est le même dans les deux dépôts : en production ces
+fichiers sont à jour, sur le dépôt de développement ce sont des copies
 figées.
