@@ -999,9 +999,14 @@ const attachAll = () => {
   // Une scène enregistrée pour la même page, le même appareil et le même
   // déclencheur passe toujours devant.
 
-  const HAUTEUR_NIAMH_PX = 290;  // taille mesurée de Niamh (environ 275 px) + marge
-  const DEMI_LARGEUR_PX = 45;    // demi-largeur, pour ne pas mordre un bloc
+  // Taille mesurée sur PC (environ 275 px de haut) ; character.js la
+  // réduit sur téléphone (window.characterScale).
+  const echelleNiamh = () => Number(window.characterScale) || 1;
+  const HAUTEUR_PC_PX = 290;
+  const DEMI_LARGEUR_PC_PX = 45;
   const MARGE_PX = 12;
+  const hauteurNiamh = () => HAUTEUR_PC_PX * echelleNiamh();
+  const demiLargeur = () => DEMI_LARGEUR_PC_PX * echelleNiamh();
 
   const POSES_VISITE = ['Classique_Pose', 'Reaching Out', 'Pose cool', 'Debout mains dos'];
   const POSE_REPOS = 'Standing';
@@ -1038,8 +1043,8 @@ const attachAll = () => {
   // Sur la carte de la visite, côté droit : visible sans rien cacher.
   function surLaCarte(c) {
     return versMoteur(
-      borner(c.right - DEMI_LARGEUR_PX - MARGE_PX, DEMI_LARGEUR_PX, window.innerWidth - DEMI_LARGEUR_PX),
-      Math.max(HAUTEUR_NIAMH_PX, c.top + 4)
+      borner(c.right - demiLargeur() - MARGE_PX, demiLargeur(), window.innerWidth - demiLargeur()),
+      Math.max(hauteurNiamh(), c.top + 4)
     );
   }
 
@@ -1057,8 +1062,8 @@ const attachAll = () => {
     if (telephone || !cible) {
       if (c) {
         // PC sans bloc : debout à côté de la carte, sinon dessus.
-        if (!telephone && c.right + 2 * DEMI_LARGEUR_PX + MARGE_PX < L) {
-          return versMoteur(c.right + DEMI_LARGEUR_PX + MARGE_PX, H - DOCK_BAS_PX);
+        if (!telephone && c.right + 2 * demiLargeur() + MARGE_PX < L) {
+          return versMoteur(c.right + demiLargeur() + MARGE_PX, H - DOCK_BAS_PX);
         }
         return surLaCarte(c);
       }
@@ -1067,34 +1072,34 @@ const attachAll = () => {
 
     // PC : à gauche du bloc s'il y a la place, sinon à droite, sinon
     // contre son bord droit, à l'intérieur.
-    const place = 2 * DEMI_LARGEUR_PX + MARGE_PX;
+    const place = 2 * demiLargeur() + MARGE_PX;
     let x;
     let piedsVoulus = cible.bottom;
-    if (cible.left >= place) x = cible.left - DEMI_LARGEUR_PX - MARGE_PX;
-    else if (L - cible.right >= place) x = cible.right + DEMI_LARGEUR_PX + MARGE_PX;
+    if (cible.left >= place) x = cible.left - demiLargeur() - MARGE_PX;
+    else if (L - cible.right >= place) x = cible.right + demiLargeur() + MARGE_PX;
     else {
       // Bloc pleine largeur : perchée sur son bord haut, côté droit,
       // pour ne rien cacher. Faute de place au-dessus, contre son bas.
-      x = cible.right - DEMI_LARGEUR_PX - MARGE_PX;
-      if (cible.top >= HAUTEUR_NIAMH_PX) piedsVoulus = cible.top;
+      x = cible.right - demiLargeur() - MARGE_PX;
+      if (cible.top >= hauteurNiamh()) piedsVoulus = cible.top;
     }
 
     // La tête reste toujours à l'écran.
-    let pieds = borner(piedsVoulus, HAUTEUR_NIAMH_PX, H - DOCK_BAS_PX);
+    let pieds = borner(piedsVoulus, hauteurNiamh(), H - DOCK_BAS_PX);
 
     // Jamais derrière la carte de la visite : elle monte dessus, ou
     // se décale à côté si la carte est trop haute.
-    if (c && x > c.left - DEMI_LARGEUR_PX && x < c.right + DEMI_LARGEUR_PX && pieds > c.top) {
-      if (c.top + 4 >= HAUTEUR_NIAMH_PX) {
+    if (c && x > c.left - demiLargeur() && x < c.right + demiLargeur() && pieds > c.top) {
+      if (c.top + 4 >= hauteurNiamh()) {
         pieds = c.top + 4;
       } else if (c.left >= place) {
-        x = c.left - DEMI_LARGEUR_PX - MARGE_PX;
+        x = c.left - demiLargeur() - MARGE_PX;
       } else {
-        x = c.right + DEMI_LARGEUR_PX + MARGE_PX;
+        x = c.right + demiLargeur() + MARGE_PX;
       }
     }
 
-    return versMoteur(borner(x, DEMI_LARGEUR_PX, L - DEMI_LARGEUR_PX), pieds);
+    return versMoteur(borner(x, demiLargeur(), L - demiLargeur()), pieds);
   }
 
   function sceneAuto(id, eventName, calc, animation) {

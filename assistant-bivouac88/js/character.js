@@ -15,6 +15,11 @@ const CONFIG = {
   hitboxOffsetYPx: 0,
 };
 
+// Sur téléphone, Niamh est réduite : à taille PC (environ 275 px), elle
+// couvrait un tiers de l'écran. La zone cliquable suit la même échelle.
+const ECHELLE = window.innerWidth < 768 ? 0.6 : 1;
+window.characterScale = ECHELLE;
+
 // --- Canvas pleine page ---
 const container = document.createElement('div');
 container.id = 'b88-character';
@@ -148,7 +153,7 @@ loader.load(
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
 
-    const scale = CONFIG.heightPx / size.y;
+    const scale = CONFIG.heightPx / size.y * ECHELLE;
     model.scale.setScalar(scale);
 
     window.__charWidth = size.x * scale;
@@ -276,13 +281,17 @@ function isOverCharacter(mx, my) {
   if (!runner) return false;
   const bounds = window.characterGetScreenBounds();
   if (!bounds) return false;
-  const centerX = (bounds.left + bounds.right) / 2 + currentHitbox.offsetX;
-  const centerY = (bounds.top + bounds.bottom) / 2 + currentHitbox.offsetY;
+  // bounds.bottom = les pieds : la zone se redimensionne autour d'eux.
+  const pieds = bounds.bottom;
+  const centerX = (bounds.left + bounds.right) / 2 + currentHitbox.offsetX * ECHELLE;
+  const centerY = pieds + ((bounds.top + bounds.bottom) / 2 - pieds + currentHitbox.offsetY) * ECHELLE;
+  const demiL = currentHitbox.width * ECHELLE / 2;
+  const demiH = currentHitbox.height * ECHELLE / 2;
   return (
-    mx >= centerX - currentHitbox.width / 2 &&
-    mx <= centerX + currentHitbox.width / 2 &&
-    my >= centerY - currentHitbox.height / 2 &&
-    my <= centerY + currentHitbox.height / 2
+    mx >= centerX - demiL &&
+    mx <= centerX + demiL &&
+    my >= centerY - demiH &&
+    my <= centerY + demiH
   );
 }
 
