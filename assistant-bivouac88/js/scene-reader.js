@@ -999,7 +999,7 @@ const attachAll = () => {
   // Une scène enregistrée pour la même page, le même appareil et le même
   // déclencheur passe toujours devant.
 
-  const HAUTEUR_NIAMH_PX = 190;  // place à garder au-dessus de ses pieds
+  const HAUTEUR_NIAMH_PX = 290;  // taille mesurée de Niamh (environ 275 px) + marge
   const DEMI_LARGEUR_PX = 45;    // demi-largeur, pour ne pas mordre un bloc
   const MARGE_PX = 12;
 
