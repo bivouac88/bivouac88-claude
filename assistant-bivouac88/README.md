@@ -5,8 +5,11 @@ abonnement. Trois briques indépendantes :
 
 - **Le personnage** (`js/character.js`) : l'avatar 3D, ses animations, sa
   position et sa zone cliquable. Le modèle est `Assets/Nouvelle_IA.glb`.
-- **Le dialogue** (`js/dialogue.js`, `js/engine.js`, `data/knowledge.json`) :
-  la bulle et le champ de saisie. C'est le seul endroit où Niamh parle.
+- **Le dialogue** (`js/dialogue.js`, `js/engine.js`, `js/knowledge.js`) :
+  la bulle et le champ de saisie. C'est le seul endroit où Niamh parle. Ses
+  réponses viennent de `data/niamh-data.json` (onglet `public_Niamh` du
+  classeur, recopié par une Action GitHub) et de l'API publique pour les
+  chiffres et la position. Voir la section « Niamh » du README principal.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 
@@ -23,6 +26,13 @@ orientation, une zone cliquable et la place des champs de dialogue.
 Niamh ne parle jamais pendant une scène. Si le visiteur clique sur elle, le
 dialogue s'ouvre : la scène s'interrompt à l'étape en cours et reprend
 exactement à cette étape quand le visiteur ferme le dialogue.
+
+**Sur téléphone** (moins de 768 px), une scène réglée pour PC seulement
+est jouée en version automatique (`versionMobileAuto` dans
+`scene-reader.js`) : mêmes animations, durées et enchaînements, mais
+Niamh reste dans le coin en bas à droite, sans marche, et les bulles
+gardent leur place par défaut. Une scène enregistrée pour mobile avec le
+même déclencheur (même type, même événement) la remplace.
 
 ## Zones — le repère à utiliser
 

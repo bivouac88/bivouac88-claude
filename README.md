@@ -277,3 +277,42 @@ Script attaché au classeur `Lieux_GPS` (fichiers `0_Proprietes.gs` à
 uniquement. Ce README est le même dans les deux dépôts : en production ces
 fichiers sont à jour, sur le dépôt de développement ce sont des copies
 figées.
+
+## Niamh (l'assistante, `assistant-bivouac88/`)
+
+Le détail technique (personnage, dialogue, scènes, zones, éditeur) est dans
+`assistant-bivouac88/README.md`. Ici, ce qui la relie au reste du site.
+
+**D'où viennent ses réponses**
+
+- `data/niamh-data.json` : les réponses « humaines » (humeur, anecdote,
+  recettes…) et les formulations de questions. Ce fichier est écrit par
+  l'Action GitHub **« Mettre à jour les données de Niamh »**
+  (`.github/workflows/update-niamh-data.yml`, toutes les 3 h ou à la main
+  depuis l'onglet Actions). Elle lance
+  `assistant-bivouac88/scripts/update-niamh-data.js`, qui lit l'onglet
+  `public_Niamh` du classeur `Lieux_GPS`, publié sur le web en TSV
+  (colonnes : clé, valeur, formulations séparées par `;`, réponse perso).
+- L'API `?public=1` : les totaux et les étapes, les mêmes que les pages.
+
+**Règle de position.** L'onglet `public_Niamh` est lisible par n'importe qui
+possédant son lien (présent dans le script). Il ne doit donc jamais
+contenir de vraie position. Le script vide de toute façon la valeur des
+lignes `region_actuelle`, `pays_actuel`, `poi_du_moment` (et leur réponse
+perso), ainsi que les chiffres et la date (`km_total_parcouru`,
+`km_total_prévu`, `denivele_cumule`, `jours_velo`, `jour_actuel`,
+`date_actuelle`). Leurs formulations restent : `js/knowledge.js` y répond
+avec la dernière étape **faite** de l'API (une étape de retard, comme le
+site), ses totaux et la date du navigateur. Les deux listes de clés
+(script et `knowledge.js`) doivent rester alignées.
+
+**Worker Cloudflare** (`bivouac88-auth.antonista04.workers.dev`). Il sert
+uniquement à la connexion GitHub de l'éditeur de scènes
+(`js/admin-loader.js` : `/login`, `/verify`). Son code n'est pas dans ce
+dépôt. Un bouton « Publier » depuis le téléphone (le Worker écrirait
+`scenes-v2.json` dans le dépôt) est prévu mais pas encore fait : pour
+l'instant l'éditeur exporte le fichier, à remplacer à la main.
+
+**Téléphone.** Sous 768 px, une scène enregistrée pour PC est jouée en
+version automatique (même animation, Niamh dans le coin en bas à droite).
+Une scène enregistrée pour mobile avec le même déclencheur passe devant.
