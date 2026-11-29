@@ -144,6 +144,10 @@ if (!response.ok) {
     if (!data || data.version !== 2 || !Array.isArray(data.scenes)) {
       throw new Error('JSON des scènes invalide.');
     }
+    // Le module peut s'exécuter avant que <body> existe (chargé depuis <head>).
+    if (!document.body) {
+      await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+    }
     // Déterminer les scènes adaptées à la page et à l'appareil.
     const page = document.body.dataset.page || '';
     const device = window.innerWidth < 768 ? 'mobile' : 'pc';
