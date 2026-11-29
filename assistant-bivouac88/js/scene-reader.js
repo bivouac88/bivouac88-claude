@@ -962,6 +962,12 @@ const attachAll = () => {
   // Rejoue l'étape actuelle pour que Niamh adopte la bonne pose.
   if (tourActive && etatVisite.step) {
     document.dispatchEvent(new CustomEvent(etatVisite.step));
+
+    if (etatVisite.detail && etatVisite.detail.nom === etatVisite.step) {
+      document.dispatchEvent(new CustomEvent('b88:visite-etape', {
+        detail: etatVisite.detail
+      }));
+    }
   }
   console.info(
     `[scene-reader] ${scenes.length} scène(s) chargée(s) pour "${page}" / "${device}".`
