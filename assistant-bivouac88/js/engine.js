@@ -69,7 +69,8 @@ export function createEngine(knowledge) {
 
       if (!e) return "Toutes les étapes sont terminées !";
 
-      return `La prochaine étape est l'étape ${e.jour} : ${e.depart} vers ${e.arrivee}, ${fmt(e.km)} km et ${fmt(e.denivele)} m de dénivelé.`;
+      // L'API ne donne que le nom de la prochaine étape, sans chiffres.
+      return `La prochaine étape est l'étape ${e.jour} : ${e.depart} vers ${e.arrivee}.`;
     }
 
     // Détails d'une étape précise
@@ -79,7 +80,9 @@ export function createEngine(knowledge) {
       const e = etapes.find(item => Number(item.jour) === Number(numero[1]));
 
       if (e) {
-        return `Étape ${e.jour} : ${e.depart} vers ${e.arrivee}, ${fmt(e.km)} km, ${fmt(e.denivele)} m de dénivelé. ${e.fait ? "Cette étape est réalisée." : "Cette étape est à venir."}`;
+        return e.fait
+          ? `Étape ${e.jour} : ${e.depart} vers ${e.arrivee}, ${fmt(e.km)} km, ${fmt(e.denivele)} m de dénivelé. Cette étape est réalisée.`
+          : `Étape ${e.jour} : ${e.depart} vers ${e.arrivee}. C'est la prochaine, les détails arrivent une fois qu'elle est faite.`;
       }
     }
 

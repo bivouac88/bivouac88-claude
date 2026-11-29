@@ -6,6 +6,29 @@ const TSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTnGbWpwSh3bQG1
 
 const OUTPUT_PATH = "assistant-bivouac88/data/niamh-data.json";
 
+// Lignes dont la VALEUR ne doit jamais quitter le classeur.
+// - Position (règle de sécurité : une étape de retard, toujours) :
+//   Niamh répond à partir de la dernière étape publiée par l'API.
+// - Chiffres du voyage et date : calculés dans le navigateur à partir
+//   des mêmes totaux que le reste du site, pour ne jamais diverger.
+// Les formulations (colonne C) sont gardées : elles servent à
+// reconnaître la question. La réponse perso (colonne D) est retirée
+// pour les lignes de position, car elle pourrait citer un lieu.
+const POSITION_KEYS = new Set([
+  "region_actuelle",
+  "pays_actuel",
+  "poi_du_moment"
+]);
+
+const COMPUTED_KEYS = new Set([
+  "jour_actuel",
+  "date_actuelle",
+  "km_total_parcouru",
+  "km_total_prévu",
+  "denivele_cumule",
+  "jours_velo"
+]);
+
 async function run() {
   const response = await fetch(TSV_URL);
 
@@ -37,7 +60,9 @@ const [
 
     if (!key) continue;
 
-    data[key] = value;
+    const masked = POSITION_KEYS.has(key) || COMPUTED_KEYS.has(key);
+
+    data[key] = masked ? "" : value;
 
     // Les formulations sont séparées par des points-virgules
     const formulations = rawQuestions
@@ -51,7 +76,7 @@ const [
     // Réponse personnalisée complète (colonne D)
 const responseText = rawResponse.trim();
 
-if (responseText) {
+if (responseText && !POSITION_KEYS.has(key)) {
   responses[key] = responseText;
 }
   }

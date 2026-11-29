@@ -39,12 +39,6 @@ export async function loadKnowledge() {
   // Pont : transforme les lignes du Google Sheet en intents compris
   // par le moteur intelligent (synonymes, fautes de frappe, contexte...)
   const sheetIntents = buildIntentsFromLiveData(knowledge.liveData);
-  const existingIds = new Set((knowledge.intents || []).map(i => i.id));
-
-  knowledge.intents = [
-    ...(knowledge.intents || []).filter(i => !existingIds.has(i.id)),
-    ...sheetIntents
-  ];
 
   // Chargement des totaux et des étapes depuis la source publique du site
   try {
@@ -75,7 +69,135 @@ export async function loadKnowledge() {
       etapes: []
     };
   }
+
+  // Les questions de position et de chiffres reprennent les formulations
+  // du classeur, mais leurs réponses viennent de l'API publique : mêmes
+  // chiffres que les pages, et une étape de retard sur la position.
+  const computedIntents = buildComputedIntents(
+    knowledge.liveData,
+    knowledge.tripData
+  );
+
+  // Comportement inchangé : seules les intentions issues du classeur
+  // sont gardées (les anciennes de knowledge.json, qui parlent encore
+  // du « Bivouaciste », étaient déjà écartées par le filtre d'origine).
+  knowledge.intents = [...sheetIntents, ...computedIntents];
+
   return knowledge;
+}
+
+// --------------------------------------------------
+// RÉPONSES CALCULÉES (position, chiffres, date)
+// --------------------------------------------------
+
+// Ces lignes du classeur ne fournissent que des formulations : leur
+// valeur est vidée à l'export (scripts/update-niamh-data.js) et ne doit
+// jamais servir de réponse. Garder cette liste alignée avec le script.
+const COMPUTED_SHEET_KEYS = new Set([
+  "region_actuelle",
+  "pays_actuel",
+  "poi_du_moment",
+  "jour_actuel",
+  "date_actuelle",
+  "km_total_parcouru",
+  "km_total_prévu",
+  "denivele_cumule",
+  "jours_velo"
+]);
+
+const fmtNombre = n => Number(n || 0).toLocaleString("fr-FR");
+
+// Dernière étape réalisée. L'API ne renvoie que les étapes publiées et
+// la toute prochaine (fait: false) : on ne regarde que les premières.
+function derniereEtapeFaite(etapes) {
+  const faites = (etapes || []).filter(e => e && e.fait === true);
+  return faites.length ? faites[faites.length - 1] : null;
+}
+
+function reponsePosition(trip) {
+  const etapes = trip?.etapes || [];
+  const derniere = derniereEtapeFaite(etapes);
+
+  if (derniere?.arrivee) {
+    return `La dernière étape publiée arrive à ${derniere.arrivee}. ` +
+      "Par sécurité, le site garde toujours une étape de retard sur la position réelle.";
+  }
+
+  if (etapes.length) {
+    return "Le voyage n'a pas encore vraiment commencé : la première étape n'est pas encore publiée.";
+  }
+
+  return "Je n'arrive pas à joindre les données du voyage pour l'instant.";
+}
+
+function reponseChiffres(key, trip) {
+  const t = trip?.totaux || {};
+
+  if (t.jours === undefined) {
+    return "Je n'arrive pas à joindre les chiffres du voyage pour l'instant.";
+  }
+
+  switch (key) {
+    case "km_total_parcouru":
+      return `Nous avons parcouru ${fmtNombre(t.km_faits)} km sur ${fmtNombre(t.km_total)} km prévus.`;
+    case "km_total_prévu":
+      return `Le parcours complet fait ${fmtNombre(t.km_total)} km, en ${fmtNombre(t.jours)} étapes.`;
+    case "denivele_cumule":
+      return `Le dénivelé réalisé est de ${fmtNombre(t.denivele_fait)} m sur ${fmtNombre(t.denivele_total)} m prévus.`;
+    case "jours_velo":
+      return `${fmtNombre(t.jours_faits)} ${t.jours_faits > 1 ? "étapes réalisées" : "étape réalisée"} sur ${fmtNombre(t.jours)} au total.`;
+    default:
+      return null;
+  }
+}
+
+function reponseDate(key) {
+  const maintenant = new Date();
+
+  if (key === "jour_actuel") {
+    const jour = maintenant.toLocaleDateString("fr-FR", { weekday: "long" });
+    return `Nous sommes ${jour}.`;
+  }
+
+  return `Nous sommes le ${maintenant.toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  })}.`;
+}
+
+export function buildComputedIntents(liveData = {}, trip = {}) {
+  const questionCatalog = liveData._questions || {};
+  const intents = [];
+
+  for (const key of COMPUTED_SHEET_KEYS) {
+    const formulations = questionCatalog[key];
+    if (!Array.isArray(formulations) || !formulations.length) continue;
+
+    let answer;
+
+    if (key === "region_actuelle" || key === "pays_actuel" || key === "poi_du_moment") {
+      answer = reponsePosition(trip);
+    } else if (key === "jour_actuel" || key === "date_actuelle") {
+      answer = reponseDate(key);
+    } else {
+      answer = reponseChiffres(key, trip);
+    }
+
+    if (!answer) continue;
+
+    intents.push({
+      id: `sheet_${key}`,
+      label: key.replace(/_/g, " "),
+      keywords: formulations,
+      answers: [answer],
+      source: "sheet",
+      conversational: false
+    });
+  }
+
+  return intents;
 }
 
 // --------------------------------------------------
@@ -104,6 +226,8 @@ export function buildIntentsFromLiveData(liveData = {}) {
   for (const [key, formulations] of Object.entries(questionCatalog)) {
     if (!Array.isArray(formulations) || !formulations.length) continue;
     if (DYNAMIC_PREFIXES.some(prefix => key.startsWith(prefix))) continue;
+    // Réponse calculée à partir de l'API : voir buildComputedIntents.
+    if (COMPUTED_SHEET_KEYS.has(key)) continue;
 
     const value = liveData[key];
     const customAnswer = responses[key];
