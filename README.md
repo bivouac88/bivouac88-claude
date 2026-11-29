@@ -283,28 +283,23 @@ figées.
 Le détail technique (personnage, dialogue, scènes, zones, éditeur) est dans
 `assistant-bivouac88/README.md`. Ici, ce qui la relie au reste du site.
 
-**D'où viennent ses réponses**
+**D'où viennent ses réponses** (depuis le 29 novembre 2026, l'onglet
+`public_Niamh` du classeur et son Action de mise à jour ont été retirés) :
 
-- `data/niamh-data.json` : les réponses « humaines » (humeur, anecdote,
-  recettes…) et les formulations de questions. Ce fichier est écrit par
-  l'Action GitHub **« Mettre à jour les données de Niamh »**
-  (`.github/workflows/update-niamh-data.yml`, toutes les 3 h ou à la main
-  depuis l'onglet Actions). Elle lance
-  `assistant-bivouac88/scripts/update-niamh-data.js`, qui lit l'onglet
-  `public_Niamh` du classeur `Lieux_GPS`, publié sur le web en TSV
-  (colonnes : clé, valeur, formulations séparées par `;`, réponse perso).
-- L'API `?public=1` : les totaux et les étapes, les mêmes que les pages.
+- **La route en direct** : l'API `?public=1`, la même que les pages.
+  Position = arrivée de la dernière étape **faite** (une étape de retard,
+  comme le site), totaux, prochaine étape (nom seulement).
+- **Le « du jour »** : le mot du soir (`note.commentaire`, `note.avis`) et
+  la météo de la dernière étape faite, toujours via l'API. Rien de plus à
+  saisir pour Tito.
+- **Sa bibliothèque** : `assistant-bivouac88/data/bibliotheque.json`
+  (cuisine, bivouac, vélo, voyage, histoire des villes…) et les textes
+  d'ouverture de chaque page. Une entrée marquée `ville` ne s'active que si
+  la ville figure dans une étape publiée : sinon elle dévoilerait le
+  parcours. Les rubriques du site et la politesse sont dans
+  `data/knowledge.json`, le caractère dans `js/personality.js`.
 
-**Règle de position.** L'onglet `public_Niamh` est lisible par n'importe qui
-possédant son lien (présent dans le script). Il ne doit donc jamais
-contenir de vraie position. Le script vide de toute façon la valeur des
-lignes `region_actuelle`, `pays_actuel`, `poi_du_moment` (et leur réponse
-perso), ainsi que les chiffres et la date (`km_total_parcouru`,
-`km_total_prévu`, `denivele_cumule`, `jours_velo`, `jour_actuel`,
-`date_actuelle`). Leurs formulations restent : `js/knowledge.js` y répond
-avec la dernière étape **faite** de l'API (une étape de retard, comme le
-site), ses totaux et la date du navigateur. Les deux listes de clés
-(script et `knowledge.js`) doivent rester alignées.
+Toute réplique suit `assistant-bivouac88/CHARTE-TON.md`.
 
 **Worker Cloudflare** (`bivouac88-auth.antonista04.workers.dev`). Il sert
 uniquement à la connexion GitHub de l'éditeur de scènes

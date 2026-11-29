@@ -2,8 +2,7 @@
 
 À relire avant d'écrire la moindre réplique de Niamh, dans le code
 (`js/personality.js`, `js/engine.js`, `js/knowledge.js`,
-`data/knowledge.json`) comme dans le classeur (onglet `public_Niamh`,
-colonne D).
+`data/knowledge.json`, `data/bibliotheque.json`).
 
 ## Qui elle est
 

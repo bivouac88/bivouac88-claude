@@ -7,9 +7,10 @@ abonnement. Trois briques indépendantes :
   position et sa zone cliquable. Le modèle est `Assets/Nouvelle_IA.glb`.
 - **Le dialogue** (`js/dialogue.js`, `js/engine.js`, `js/knowledge.js`) :
   la bulle et le champ de saisie. C'est le seul endroit où Niamh parle. Ses
-  réponses viennent de `data/niamh-data.json` (onglet `public_Niamh` du
-  classeur, recopié par une Action GitHub) et de l'API publique pour les
-  chiffres et la position. Voir la section « Niamh » du README principal.
+  réponses viennent de l'API publique (chiffres, position, mot du soir),
+  de `data/bibliotheque.json` (ce qu'elle sait) et de `data/knowledge.json`
+  (rubriques du site, politesse). Voir la section « Niamh » du README
+  principal.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 
@@ -19,9 +20,7 @@ GitHub vérifiée par le Worker Cloudflare (`js/admin-loader.js`), en ajoutant
 
 **Le ton de Niamh** (tutoiement, « on » pour le voyage, elfe espiègle et
 un peu cruche) est fixé dans `CHARTE-TON.md` : à relire avant d'écrire une
-réplique, dans le code comme dans le classeur. Dans la colonne D de
-l'onglet `public_Niamh`, `{valeur}` insère la colonne B (humeur du jour,
-petit-déj…). Banc d'essai : `node assistant-bivouac88/tests/banc-questions.mjs`
+réplique, dans le code comme dans le classeur. Banc d'essai : `node assistant-bivouac88/tests/banc-questions.mjs`
 (questions dans `tests/banc-questions.json`).
 
 ## Ce qu'est une scène

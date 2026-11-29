@@ -140,26 +140,18 @@ export function createEngine(knowledge) {
     );
   }
 
-  function liveDataValue(key) {
-    const data = knowledge.liveData || {};
-    const customResponse = data._responses?.[key];
-
-    if (customResponse) return customResponse;
-
-    const value = data[key];
-
-    if (value === undefined || value === null || value === "") {
-      return null;
-    }
-
-    return value;
+  // Message d'ouverture et description de chaque page : section
+  // « pages » de data/bibliotheque.json.
+  function pageText(page, kind) {
+    const value = knowledge.pages?.[page]?.[kind];
+    return value ? String(value) : null;
   }
 
   function getPageWelcomeMessage() {
     const page = currentPageKey();
     if (!page) return null;
 
-    return liveDataValue(`message_ouverture_${page}`);
+    return pageText(page, "ouverture");
   }
 
   function getPageDescriptionAnswer(question) {
@@ -174,7 +166,7 @@ export function createEngine(knowledge) {
     const page = currentPageKey();
     if (!page) return null;
 
-    const description = liveDataValue(`description_page_${page}`);
+    const description = pageText(page, "description");
     if (!description) return null;
 
     return {
