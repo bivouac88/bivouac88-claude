@@ -180,6 +180,7 @@ async function initDialogue(character) {
       );
     } else {
       showBubble(engine.getWelcomeMessage());
+      ajouterSuggestions();
     }
 
     input.focus();
@@ -199,6 +200,32 @@ async function initDialogue(character) {
     });
 
     choices.appendChild(button);
+  }
+
+  // --- Suggestions de la page (questions toutes prêtes) ---
+
+  function ajouterSuggestions() {
+    if (!engine || typeof engine.getSuggestions !== "function") return;
+
+    engine.getSuggestions().forEach(question => {
+      addChoice(question, () => {
+        displayResult(engine.ask(question));
+      });
+    });
+  }
+
+  // --- Actions : ouvrir une page, lancer la visite ---
+
+  function ouvrirPage(url) {
+    const racine = (window.B88 && window.B88.racine) || "";
+    window.location.href = racine + url;
+  }
+
+  function lancerVisite() {
+    hideDialogue();
+    setTimeout(() => {
+      document.dispatchEvent(new CustomEvent("b88:start-tour"));
+    }, 300);
   }
 
   // --- Traitement des réponses ---
@@ -244,10 +271,34 @@ async function initDialogue(character) {
       });
     }
 
-    if (result.action === "tour") {
-      addChoice("Découvrir le site", () => {
-        document.dispatchEvent(new CustomEvent("b88:start-tour"));
-      });
+    const action = typeof result.action === "string"
+      ? { type: result.action }
+      : result.action;
+
+    if (action && action.type === "tour") {
+      if (action.direct) {
+        setTimeout(lancerVisite, 1500);
+      } else {
+        addChoice(action.label || "Lancer la visite guidée", lancerVisite);
+      }
+    }
+
+    const dejaSurLaPage = action && action.type === "page" && action.url &&
+      (location.pathname.endsWith("/" + action.url) ||
+        (action.url === "index.html" && location.pathname.endsWith("/")));
+
+    if (dejaSurLaPage) {
+      showBubble("On y est déjà ! Regarde autour de toi. (Je t'ai eu, hein ?)");
+    } else if (action && action.type === "page" && action.url) {
+      // Elle y va toute seule après un instant ; le bouton reste là si
+      // le visiteur est plus rapide qu'elle.
+      addChoice("Y aller", () => ouvrirPage(action.url));
+      setTimeout(() => ouvrirPage(action.url), 1500);
+    }
+
+    // Elle n'a pas compris : on repropose les questions de la page.
+    if (result.type === "fallback") {
+      ajouterSuggestions();
     }
   }
 

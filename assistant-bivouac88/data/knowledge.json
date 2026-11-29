@@ -352,6 +352,30 @@
       }
     },
     {
+      "id": "lancer_visite",
+      "label": "Lancer la visite",
+      "keywords": [
+        "lance la visite",
+        "lancer la visite",
+        "demarre la visite",
+        "démarre la visite",
+        "commence la visite",
+        "fais moi la visite",
+        "fais-moi la visite",
+        "fais moi visiter",
+        "fais-moi visiter",
+        "on visite"
+      ],
+      "answers": [
+        "C'est parti ! Suis-moi, et ne traîne pas. (Je connais le chemin, évidemment.)"
+      ],
+      "action": {
+        "type": "tour",
+        "label": "Lancer la visite guidée",
+        "direct": true
+      }
+    },
+    {
       "id": "support",
       "label": "Soutenir le projet",
       "keywords": [

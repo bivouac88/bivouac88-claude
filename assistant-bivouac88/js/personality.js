@@ -22,7 +22,7 @@ function normalize(value = "") {
 
 export function getWelcomeMessage() {
   return (
-    "Salut ! Moi, c'est Niamh, l'elfe de Bivouac88. " +
+    "Moi, c'est Niamh, l'elfe de Bivouac88. " +
     "Tu veux découvrir le voyage, les chiffres, la pêche, ou juste papoter ? " +
     "Je ne mords pas. Enfin, presque jamais."
   );

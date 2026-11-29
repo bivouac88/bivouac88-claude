@@ -1,6 +1,7 @@
 export async function loadKnowledge() {
   const knowledgeUrl = new URL("../data/knowledge.json", import.meta.url);
   const bibliothequeUrl = new URL("../data/bibliotheque.json", import.meta.url);
+  const poissonsUrl = new URL("../../peche/poissons.json", import.meta.url);
   // Même API que les pages (B88.API, commun.js), adresse de secours sinon.
   const voyageApiUrl = (
     (typeof window !== "undefined" && window.B88 && window.B88.API) ||
@@ -66,9 +67,20 @@ export async function loadKnowledge() {
   // Messages d'ouverture et descriptions de page (engine.js).
   knowledge.pages = bibliotheque.pages || {};
 
+  // Poissons de saison (même fichier que la page Météo et pêche).
+  let poissons = null;
+  try {
+    const rep = await fetch(poissonsUrl);
+    if (rep.ok) poissons = await rep.json();
+  } catch (error) {
+    console.warn("[Niamh] Poissons indisponibles :", error);
+  }
+
   computedIntents.push(
     ...buildLibraryIntents(bibliotheque, knowledge.tripData),
-    ...buildDailyIntents(knowledge.tripData)
+    ...buildDailyIntents(knowledge.tripData),
+    ...buildExtraIntents(knowledge.tripData, poissons),
+    ...buildActionIntents()
   );
 
   // Les intentions de knowledge.json (bonjour, ça va, aide, rubriques du
@@ -379,6 +391,115 @@ export function buildDailyIntents(trip = {}) {
   }
 
   return intents;
+}
+
+// --------------------------------------------------
+// RECORDS, COMPTE À REBOURS, POISSONS DU MOIS
+// --------------------------------------------------
+
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
+  "août", "septembre", "octobre", "novembre", "décembre"];
+const GROUPES_MER = new Set(["plats", "gadidés", "pélagiques", "sparidés", "mer"]);
+
+function poissonsDuMois(poissons, mois) {
+  const liste = Array.isArray(poissons?.especes) ? poissons.especes : [];
+  const rang = r => (/^Statut : commune/i.test(r[5] || "") ? 0 : /^Statut : indigène/i.test(r[5] || "") ? 1 : 2);
+
+  return liste
+    .filter(r => Array.isArray(r) && String(r[3] || "").charAt(mois) === "1" && !GROUPES_MER.has(r[2]))
+    .sort((a, b) => rang(a) - rang(b) || String(a[0]).localeCompare(String(b[0]), "fr"))
+    .map(r => r[0]);
+}
+
+export function buildExtraIntents(trip = {}, poissons = null, maintenant = new Date()) {
+  const t = trip?.totaux || {};
+  const intents = [];
+
+  // Records. Par prudence (comme resume.html), le trajet n'est nommé que
+  // si l'étape est déjà faite : jamais une ville à venir.
+  const rk = t.record_km && typeof t.record_km === "object" ? t.record_km : null;
+  const rd = t.record_denivele && typeof t.record_denivele === "object" ? t.record_denivele : null;
+  const faits = new Set((trip?.etapes || []).filter(e => e && e.fait).map(e => Number(e.jour)));
+  const trajet = rec => (faits.has(Number(rec.jour)) && rec.depart && rec.arrivee
+    ? `, de ${rec.depart} à ${rec.arrivee}`
+    : "");
+  intents.push({
+    id: "calc_records",
+    label: "les records",
+    keywords: ["record", "records", "plus longue etape", "plus grosse etape", "plus gros denivele", "etape la plus dure", "meilleure etape"],
+    answers: [rk || rd
+      ? [
+          rk ? `La plus longue étape : l'étape ${rk.jour}${trajet(rk)}, ${fmtNombre(rk.km)} km.` : "",
+          rd ? `Le plus gros dénivelé : l'étape ${rd.jour}, ${fmtNombre(rd.denivele)} m de grimpette.` : "",
+          "Tito en parle encore. Souvent."
+        ].filter(Boolean).join(" ")
+      : "Pas encore de record : aucune étape publiée. Le premier jour, tout sera un record. Pratique."],
+    source: "sheet",
+    conversational: false
+  });
+
+  // Compte à rebours avant le départ (trip.depart = « 2026-12-20T08:00 »).
+  const depart = trip?.depart ? new Date(trip.depart) : null;
+  if (depart && !isNaN(depart)) {
+    const jours = Math.ceil((depart - maintenant) / 86400000);
+    intents.push({
+      id: "calc_depart",
+      label: "le départ",
+      keywords: ["quand part", "date de depart", "c est quand le depart", "compte a rebours", "dans combien de temps", "dans combien de jours", "quand tu pars", "quand partez", "quand pars", "quand commence le voyage", "depart"],
+      answers: [jours > 1
+        ? `Départ le ${depart.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}, dans ${jours} jours. Je compte. Tito, lui, fait ses sacoches. Et les défait. Et les refait.`
+        : jours === 1
+          ? "Départ demain ! Je ne stresse pas du tout. (Je stresse énormément.)"
+          : "On est partis ! Le compte à rebours est fini, maintenant c'est le compteur de kilomètres qui tourne."],
+      source: "sheet",
+      conversational: false
+    });
+  }
+
+  // Poissons du mois (eau douce).
+  const mois = maintenant.getMonth();
+  const noms = poissonsDuMois(poissons, mois);
+  if (noms.length) {
+    const premiers = noms.slice(0, 6);
+    intents.push({
+      id: "calc_poissons_mois",
+      label: "les poissons du mois",
+      keywords: ["poisson du mois", "poissons du mois", "quel poisson", "quels poissons", "poissons ce mois ci", "que pecher", "quoi pecher", "pecher en ce moment", "peche ce mois ci", "pecher ce mois ci", "on peche quoi"],
+      answers: [`En ${MOIS[mois]}, côté eau douce : ${premiers.join(", ")}${noms.length > premiers.length ? `, et ${noms.length - premiers.length} autres` : ""}. Vérifie toujours les règles du coin, la page Météo et pêche les donne. Moi, je regarde de loin : ils ont des yeux bizarres.`],
+      source: "sheet",
+      conversational: false
+    });
+  }
+
+  return intents;
+}
+
+// --------------------------------------------------
+// ACTIONS : ouvrir une page, lancer la visite
+// --------------------------------------------------
+
+const PAGES_DU_SITE = [
+  { id: "hub", url: "index.html", noms: ["l accueil", "accueil", "hub"] },
+  { id: "resume", url: "resume.html", noms: ["le resume", "resume"] },
+  { id: "etapes", url: "etapes.html", noms: ["les etapes", "etapes"] },
+  { id: "stats", url: "stats.html", noms: ["les stats", "stats", "statistiques"] },
+  { id: "journal", url: "journal.html", noms: ["le journal", "journal", "carnet"] },
+  { id: "meteo", url: "peche/meteo.html", noms: ["la meteo", "meteo", "la peche", "peche"] },
+  { id: "poi", url: "carte-poi.html", noms: ["la carte des points utiles", "points utiles", "carte des poi", "poi"] }
+];
+
+export function buildActionIntents() {
+  const verbes = ["emmene moi", "emmene moi a", "emmene moi sur", "amene moi", "amene moi a", "ouvre", "va sur", "va a", "aller sur", "aller a", "montre moi", "je veux voir", "conduis moi", "conduis moi a"];
+
+  return PAGES_DU_SITE.map(page => ({
+    id: `aller_${page.id}`,
+    label: `aller sur ${page.noms[0]}`,
+    keywords: page.noms.flatMap(nom => verbes.map(v => `${v} ${nom}`)),
+    answers: ["C'est parti, suis-moi ! (Je marche devant, évidemment.)"],
+    action: { type: "page", url: page.url },
+    source: "sheet",
+    conversational: true
+  }));
 }
 
 export function pickAnswer(intent) {

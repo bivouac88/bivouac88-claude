@@ -5,8 +5,18 @@ import {
   personalizeIntentAnswer,
   getWelcomeMessage as defaultWelcomeMessage
 } from "./personality.js";
+import {
+  lireConversation,
+  ecrireConversation,
+  lireVisiteur,
+  retenirPrenom,
+  oublierVisiteur,
+  compterVisite
+} from "./memoire.js";
 
-export function createEngine(knowledge) {
+// options.memoire === false : pas de stockage (banc d'essai).
+export function createEngine(knowledge, options = {}) {
+  const avecMemoire = options.memoire !== false;
   let fallbackIndex = 0;
 
   const history = [];
@@ -26,8 +36,30 @@ export function createEngine(knowledge) {
   ]);
 
   // --------------------------------------------------
-  // MÉMOIRE DES ÉCHANGES
+  // MÉMOIRE DES ÉCHANGES (suit le visiteur de page en page)
   // --------------------------------------------------
+
+  function sauverConversation() {
+    if (!avecMemoire) return;
+    ecrireConversation({
+      history: history.slice(-MAX_HISTORY),
+      recentTopics: recentTopics.slice(0, MAX_TOPICS),
+      currentIntentId: currentIntent?.id || null
+    });
+  }
+
+  if (avecMemoire) {
+    const precedente = lireConversation();
+    if (precedente) {
+      (precedente.history || []).forEach(m => history.push(m));
+      (precedente.recentTopics || []).forEach(t => recentTopics.push(t));
+      currentIntent = (knowledge.intents || []).find(
+        i => i.id === precedente.currentIntentId
+      ) || null;
+    }
+  }
+
+  const visiteur = avecMemoire ? compterVisite() : {};
 
   function remember(role, text, intentId = null) {
     history.push({
@@ -41,6 +73,79 @@ export function createEngine(knowledge) {
     if (history.length > MAX_HISTORY) {
       history.shift();
     }
+
+    sauverConversation();
+  }
+
+  // --------------------------------------------------
+  // LE PRÉNOM DU VISITEUR
+  // --------------------------------------------------
+
+  const PAS_UN_PRENOM = new Set([
+    "pas", "plus", "rien", "personne", "un", "une", "le", "la", "ton", "ta",
+    "tres", "trop", "bien", "content", "contente", "fatigue", "fatiguee", "perdu",
+    "perdue", "nul", "nulle", "la", "ici", "moi", "toi", "comment", "quoi"
+  ]);
+
+  // Le prénom donné pendant cette visite, même sans stockage possible.
+  let prenomDonne;
+
+  function prenomCourant() {
+    if (prenomDonne !== undefined) return prenomDonne;
+    return avecMemoire ? (lireVisiteur().prenom || null) : null;
+  }
+
+  function getNameAnswer(question) {
+    const brut = String(question).trim();
+    const texte = normalizeText(brut);
+
+    if (/\b(oublie|efface) (mon prenom|moi|tout)\b/.test(texte)) {
+      prenomDonne = null;
+      if (avecMemoire) oublierVisiteur();
+      return "C'est fait, j'ai tout oublié. Qui es-tu, déjà ? (Je plaisante. Enfin, non : je ne sais vraiment plus.)";
+    }
+
+    if (/\b(comment je m appelle|tu sais comment je m appelle|tu te souviens de moi|tu connais mon prenom|c est quoi mon prenom|qui suis je)\b/.test(texte)) {
+      const prenom = prenomCourant();
+      return prenom
+        ? `Tu es ${prenom}, évidemment. J'ai une mémoire d'elfe. (Elle tient dans ton navigateur, mais quand même.)`
+        : "Tu ne me l'as jamais dit ! Dis-moi « je m'appelle… » et je m'en souviendrai.";
+    }
+
+    const m = brut.match(/\b(?:je m['’ ]?appelle|moi c['’ ]?est|mon pr[ée]nom (?:est|c['’ ]?est)|appelle[- ]moi)\s+([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’-]{1,19})/i);
+    if (!m) return null;
+
+    const mot = m[1];
+    if (PAS_UN_PRENOM.has(normalizeText(mot))) return null;
+
+    const prenom = mot.charAt(0).toLocaleUpperCase("fr") + mot.slice(1).toLocaleLowerCase("fr");
+    prenomDonne = prenom;
+    if (avecMemoire) retenirPrenom(prenom);
+
+    return `Enchantée, ${prenom} ! Je retiens. Je ne le dirai à personne, même pas à Tito. (Si tu veux que j'oublie, dis « oublie mon prénom ».)`;
+  }
+
+  // --------------------------------------------------
+  // SALUER SELON L'HEURE ET LA VISITE
+  // --------------------------------------------------
+
+  function salutation() {
+    const heure = new Date().getHours();
+    const prenom = prenomCourant();
+    const nom = prenom ? ` ${prenom}` : "";
+
+    if (heure >= 23 || heure < 5) {
+      return `Tu ne dors pas${nom} ? Moi non plus, remarque. Je ne dors jamais.`;
+    }
+
+    const revient = Number(visiteur.visites) > 1;
+    const bonjour = heure < 11 ? "Bonjour" : heure < 18 ? "Salut" : "Bonsoir";
+
+    if (revient && visiteur.nouvelleSession) {
+      return `Re-${bonjour.toLocaleLowerCase("fr")}${nom} ! Tu reviens voir où on en est ? J'aime ça.`;
+    }
+
+    return `${bonjour}${nom} !`;
   }
 
   // --------------------------------------------------
@@ -378,6 +483,15 @@ export function createEngine(knowledge) {
       };
     }
 
+    const nameAnswer = getNameAnswer(cleanQuestion);
+
+    if (nameAnswer) {
+      const response = { type: "personality", text: nameAnswer };
+      remember("user", cleanQuestion);
+      saveExchange(response);
+      return response;
+    }
+
     const pageDescriptionAnswer = getPageDescriptionAnswer(cleanQuestion);
 
     if (pageDescriptionAnswer) {
@@ -492,8 +606,25 @@ export function createEngine(knowledge) {
     };
   }
 
+  // Salutation (heure, prénom, retour) puis message de la page.
+  // Une conversation déjà entamée sur une autre page reprend sans
+  // tout répéter.
   function getWelcomeMessage() {
-    return getPageWelcomeMessage() || defaultWelcomeMessage();
+    const page = getPageWelcomeMessage();
+    const dejaParle = history.some(m => m.role === "user");
+
+    if (dejaParle) {
+      return `Me revoilà ! ${page || "On continue ? Je n'ai rien oublié."}`;
+    }
+
+    return `${salutation()} ${page || defaultWelcomeMessage()}`;
+  }
+
+  // Suggestions de questions pour la page en cours (boutons du dialogue).
+  function getSuggestions() {
+    const page = currentPageKey();
+    const liste = knowledge.pages?.[page]?.suggestions || knowledge.pages?._defaut?.suggestions || [];
+    return Array.isArray(liste) ? liste.slice(0, 3) : [];
   }
 
   return {
@@ -502,6 +633,7 @@ export function createEngine(knowledge) {
     getIntent,
     getHistory,
     getContext,
-    getWelcomeMessage
+    getWelcomeMessage,
+    getSuggestions
   };
 }

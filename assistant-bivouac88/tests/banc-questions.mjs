@@ -18,7 +18,8 @@ const base = lire("data/knowledge.json");
 
 // Totaux fictifs, au format de l'API ?public=1.
 const trip = {
-  totaux: { jours: 47, jours_faits: 1, km_total: 2202.8, km_faits: 61.2, km_restants: 2141.6, denivele_total: 20000, denivele_fait: 540 },
+  depart: "2027-04-12T08:00",
+  totaux: { jours: 47, jours_faits: 1, km_total: 2202.8, km_faits: 61.2, km_restants: 2141.6, denivele_total: 20000, denivele_fait: 540, record_km: { jour: 1, depart: "Départ", arrivee: "Arrivée 1", km: 61.2 }, record_denivele: { jour: 1, depart: "Départ", arrivee: "Arrivée 1", denivele: 540 } },
   etapes: [
     { jour: 1, depart: "Départ", arrivee: "Arrivée 1", fait: true, km: 61.2, denivele: 540,
       note: { commentaire: "Première nuit, il a plu dans la tente.", avis: "Dur mais génial." },
@@ -28,10 +29,13 @@ const trip = {
 };
 
 const biblio = lire("data/bibliotheque.json");
+const poissons = JSON.parse(fs.readFileSync(path.join(racine, "../peche/poissons.json"), "utf8"));
 const fromSheet = [
   ...k.buildComputedIntents(trip),
   ...k.buildLibraryIntents(biblio, trip),
-  ...k.buildDailyIntents(trip)
+  ...k.buildDailyIntents(trip),
+  ...k.buildExtraIntents(trip, poissons, new Date("2026-11-29T21:00")),
+  ...k.buildActionIntents()
 ];
 const ids = new Set(fromSheet.map(i => i.id));
 const knowledge = { ...base, pages: biblio.pages || {}, tripData: trip, intents: [...base.intents.filter(i => !ids.has(i.id)), ...fromSheet] };
@@ -40,9 +44,17 @@ const questions = JSON.parse(fs.readFileSync(path.join(ici, "banc-questions.json
 let secours = 0;
 
 for (const q of questions) {
-  const r = await createEngine(knowledge).ask(q);
+  const r = await createEngine(knowledge, { memoire: false }).ask(q);
   if (r?.type === "fallback") secours++;
   console.log(q.padEnd(40), "=>", `${r?.type} | ${String(r?.text).slice(0, 110)}`);
 }
 
 console.log(`\n${secours} réponse(s) de secours sur ${questions.length}.`);
+
+// Une petite conversation suivie, pour le prénom.
+const suivi = createEngine(knowledge, { memoire: false });
+for (const q of ["je m'appelle Léa", "comment je m'appelle ?", "oublie mon prénom", "comment je m'appelle"]) {
+  const r = await suivi.ask(q);
+  console.log(q.padEnd(40), "=>", `${r?.type} | ${String(r?.text).slice(0, 110)}`);
+}
+console.log("suggestions (hub) :", createEngine(knowledge, { memoire: false, page: "hub" }).getSuggestions?.());

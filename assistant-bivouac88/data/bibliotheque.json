@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_lisezmoi": "Bibliothèque de Niamh : ce qu'elle sait en dehors des chiffres du voyage. Une entrée = un sujet. keywords = façons de poser la question ; answers = répliques (une tirée au hasard), dans le ton de CHARTE-TON.md. 'ville' : l'entrée ne s'active que si cette ville apparaît dans une étape publiée (sécurité : ne jamais dévoiler le parcours à venir). 'conversational' : politesse, identité (pas retenue comme sujet en cours). 'pages' : message d'ouverture et description par page (body[data-page]).",
+  "_lisezmoi": "Bibliothèque de Niamh : ce qu'elle sait en dehors des chiffres du voyage. Une entrée = un sujet. keywords = façons de poser la question ; answers = répliques (une tirée au hasard), dans le ton de CHARTE-TON.md. 'ville' : l'entrée ne s'active que si cette ville apparaît dans une étape publiée (sécurité : ne jamais dévoiler le parcours à venir). 'conversational' : politesse, identité (pas retenue comme sujet en cours). 'pages' : message d'ouverture et description par page (body[data-page]). pages.<page>.suggestions : 3 questions proposées en boutons à l'ouverture du dialogue (_defaut sinon).",
   "entrees": [
     {
       "id": "petit_dej",
@@ -849,24 +849,84 @@
       "answers": [
         "Verdun, c'est le lieu d'une des batailles les plus meurtrières de la Première Guerre mondiale, en 1916. Là, je ne fais pas de blague."
       ]
+    },
+    {
+      "id": "etapes_secretes",
+      "theme": "securite",
+      "keywords": [
+        "etapes secretes",
+        "pourquoi les etapes sont secretes",
+        "pourquoi c est cache",
+        "destination tenue secrete",
+        "pourquoi on ne voit pas la suite",
+        "etape de retard"
+      ],
+      "answers": [
+        "Par sécurité : le site garde toujours une étape de retard. On ne voit que les étapes faites et la toute prochaine. Comme ça, personne ne sait où Tito dort ce soir. Même pas moi. Surtout pas moi, je suis bavarde."
+      ]
     }
   ],
   "pages": {
     "hub": {
-      "ouverture": "Salut ! Moi, c'est Niamh, l'elfe de Bivouac88. On visite, on regarde les chiffres, ou on papote ? Je ne mords pas. Presque jamais.",
-      "description": "Ici, c'est l'accueil de Lost but Free, qui présente Bivouac88. Avec moi en prime. Une chance."
+      "ouverture": "Moi, c'est Niamh, l'elfe de Bivouac88. On visite, on regarde les chiffres, ou on papote ? Je ne mords pas. Presque jamais.",
+      "description": "Ici, c'est l'accueil de Lost but Free, qui présente Bivouac88. Avec moi en prime. Une chance.",
+      "suggestions": [
+        "C'est quoi Bivouac88 ?",
+        "Combien de km déjà ?",
+        "Lance la visite"
+      ]
     },
     "resume": {
       "ouverture": "Ici, le voyage en un coup d'œil : la carte, les chiffres, la prochaine étape. Les détails sont sur les autres pages.",
-      "description": "Le résumé, c'est l'aventure en image et en chiffres. Pour les détails, les autres pages t'attendent. Moi aussi."
+      "description": "Le résumé, c'est l'aventure en image et en chiffres. Pour les détails, les autres pages t'attendent. Moi aussi.",
+      "suggestions": [
+        "Combien de km ?",
+        "C'est quoi la prochaine étape ?",
+        "Quoi de neuf ?"
+      ]
     },
     "stats": {
       "ouverture": "Ici, toutes les stats, mises à jour chaque jour. J'adore les chiffres : ils ne discutent jamais.",
-      "description": "La page Stats : kilomètres, dénivelé, records, météo encaissée. Tout est mis à jour chaque jour. Par moi. (Non, par le site, mais je supervise.)"
+      "description": "La page Stats : kilomètres, dénivelé, records, météo encaissée. Tout est mis à jour chaque jour. Par moi. (Non, par le site, mais je supervise.)",
+      "suggestions": [
+        "C'est quoi le record ?",
+        "Combien de dénivelé ?",
+        "Il reste combien de km ?"
+      ]
     },
     "etapes": {
       "ouverture": "Ici, les étapes, avec l'avis de Tito sur chaque journée. Tu peux laisser un like et un commentaire, ça lui fait plaisir le soir sous la tente.",
-      "description": "La page Étapes : une carte par journée, avec le trajet, la météo et le mot du soir de Tito. Les étapes à venir restent secrètes, sauf la prochaine."
+      "description": "La page Étapes : une carte par journée, avec le trajet, la météo et le mot du soir de Tito. Les étapes à venir restent secrètes, sauf la prochaine.",
+      "suggestions": [
+        "C'est quoi la prochaine étape ?",
+        "Comment va Tito ?",
+        "Pourquoi les étapes sont secrètes ?"
+      ]
+    },
+    "meteo": {
+      "ouverture": "Ici, la météo et les coins de pêche autour de toi. Moi, les poissons me font peur, mais je connais ceux du mois.",
+      "description": "La page Météo et pêche : les prévisions là où tu es, une carte des lacs et rivières, les poissons de saison et les règles du coin.",
+      "suggestions": [
+        "Quels poissons ce mois-ci ?",
+        "Le bivouac, c'est légal ?",
+        "Où trouver de l'eau ?"
+      ]
+    },
+    "poi": {
+      "ouverture": "Ici, la carte des points utiles : eau, toilettes, abris, réparateurs. Le genre de carte qui sauve une journée.",
+      "description": "La carte des points utiles le long du parcours. Filtre par catégorie, cherche un lieu, ou laisse la carte te montrer où tu es.",
+      "suggestions": [
+        "Où trouver de l'eau ?",
+        "Où planter la tente ?",
+        "Emmène-moi au résumé"
+      ]
+    },
+    "_defaut": {
+      "suggestions": [
+        "Combien de km ?",
+        "Raconte une blague",
+        "Lance la visite"
+      ]
     }
   }
 }
