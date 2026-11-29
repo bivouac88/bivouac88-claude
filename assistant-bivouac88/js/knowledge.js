@@ -78,10 +78,17 @@ export async function loadKnowledge() {
     knowledge.tripData
   );
 
-  // Comportement inchangé : seules les intentions issues du classeur
-  // sont gardées (les anciennes de knowledge.json, qui parlent encore
-  // du « Bivouaciste », étaient déjà écartées par le filtre d'origine).
-  knowledge.intents = [...sheetIntents, ...computedIntents];
+  // Les intentions de knowledge.json (bonjour, ça va, aide, rubriques du
+  // site…) restent ; une ligne du classeur portant le même identifiant
+  // les remplace. Un ancien filtre les écartait toutes par erreur : Niamh
+  // ne répondait plus à « salut » ni à « ça va ».
+  const fromSheet = [...sheetIntents, ...computedIntents];
+  const sheetIds = new Set(fromSheet.map(i => i.id));
+
+  knowledge.intents = [
+    ...(knowledge.intents || []).filter(i => !sheetIds.has(i.id)),
+    ...fromSheet
+  ];
 
   return knowledge;
 }
