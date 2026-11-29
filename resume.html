@@ -506,7 +506,7 @@ function afficherStats(t, etapes) {
 function afficherJournal(etapes) {
     var ol = $('journal');
     ol.innerHTML = '';
-    $('journal-compteur').textContent = etapes.length + ' étapes';
+    $('journal-compteur').textContent = etapes.length + (etapes.length > 1 ? ' étapes' : ' étape');
 
     var premierNonFait = -1;
     for (var i = 0; i < etapes.length; i++) { if (!etapes[i].fait) { premierNonFait = i; break; } }
