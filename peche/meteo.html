@@ -87,6 +87,11 @@ h2.bloc { display: flex; align-items: baseline; gap: 10px; font: 600 20px var(--
 .p-alerte { font: 500 12px/1.5 var(--mono); border-radius: 10px; padding: 9px 12px; margin-bottom: 14px; border: 1px solid var(--trait); background: var(--trait-subtil); color: var(--papier); }
 .p-alerte.ferme { border-color: color-mix(in srgb, var(--accent) 60%, var(--trait)); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
 .p-alerte.peut-etre { border-color: color-mix(in srgb, hsl(40,80%,55%) 55%, var(--trait)); background: color-mix(in srgb, hsl(40,80%,55%) 10%, transparent); }
+#hero-peche .p-reglages { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -4px 0 14px; }
+#hero-peche .p-reglages label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font: 400 10px var(--mono); color: var(--discret); text-transform: uppercase; letter-spacing: .05em; }
+#hero-peche .p-reglages select, #hero-peche .p-reglages input { width: 100%; min-width: 0; font: 500 13px var(--mono); color: var(--papier); background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 8px; padding: 7px 9px; text-transform: none; }
+#hero-peche .p-reglages .mes { display: flex; gap: 4px; }
+#hero-peche .p-reglages .mes button { flex: none; font: 500 12px var(--mono); color: var(--discret); background: var(--trait-subtil); border: 1px solid var(--trait); border-radius: 8px; padding: 0 9px; cursor: pointer; }
 #hero-peche .score.barre { text-decoration: line-through; text-decoration-thickness: 3px; opacity: .55; }
 .creneaux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
 .creneaux > div { background: var(--trait-subtil); border-radius: 10px; padding: 9px 11px; min-width: 0; }
@@ -471,7 +476,13 @@ function $(id) { return document.getElementById(id); }
   // ── Indicateur pêche (INDICATIF) ──
   // Score = 50 + points de chaque critère (courbes progressives), lissé sur ±2 h, arrondi. Tous les réglages sont ici.
   var PECHE = {
-    base: 50, arrondi: 5, min: 5, max: 95,
+    base: 50, arrondi: 1, min: 0, max: 100,
+    // Marge affichée à côté du score : l'eau estimée est la plus grosse incertitude
+    marge: { estimee: 12, mesuree: 6 },
+    // Fraie (sources chiffrées seulement) : le poisson mange peu pendant, reprend juste après
+    fraie: { pendant: -15, apres: 8, apresDegres: 3 },
+    // Eau trouble : cumul de pluie des 48 h précédentes (mm), poids selon le type d'eau
+    trouble: { de: 10, a: 30, riviere: 8, autre: 4 },
     niveaux: [[75, 'Excellente'], [60, 'Bonne'], [40, 'Correcte'], [25, 'Faible'], [0, 'Mauvaise']],
     // eau : [début de plage, début d'optimum, fin d'optimum, fin de plage, points max] ; inertie : part de l'écart air/eau rattrapée chaque jour
     eau: { inertie: 0.2, carnassiers: [4, 10, 20, 26, 22], carpes: [6, 14, 26, 32, 22], blancs: [2, 8, 20, 27, 20], autres: [4, 10, 22, 28, 18] },
@@ -489,25 +500,49 @@ function $(id) { return document.getElementById(id); }
   // lum : goût pour la faible lumière (0 aucun, 1 modéré, 2 fort)
   // nuit : points la nuit (positif = actif la nuit, négatif = chasse à vue, peu actif)
   // vent : un vent modéré l'aide (eau ridée, poisson fourrage remué)
+  // fraie : [°C début, °C fin, mois (0 = janvier)] d'après FAO (Appendix III, reproduction des poissons
+  //   d'élevage) ; seules les espèces avec une source chiffrée l'ont, les autres n'en tiennent pas compte
+  // trouble : effet de l'eau trouble après de fortes pluies (-1 chasse à vue, +1 profite de l'eau trouble)
   // Valeurs indicatives tirées de la littérature halieutique courante, à affiner.
   var PROFILS = {
-    'brochet':                    { nom: 'Brochet', fam: 'Carnassiers', eau: [4, 8, 18, 24], lum: 1, nuit: -6, vent: true },
-    'sandre':                     { nom: 'Sandre', fam: 'Carnassiers', eau: [6, 12, 22, 27], lum: 2, nuit: 6, vent: true },
-    'perche-commune':             { nom: 'Perche', fam: 'Carnassiers', eau: [6, 12, 22, 27], lum: 1, nuit: -8, vent: true },
-    'black-bass-a-grande-bouche': { nom: 'Black-bass', fam: 'Carnassiers', eau: [12, 18, 27, 32], lum: 2, nuit: -4, vent: false },
-    'silure-glane':               { nom: 'Silure', fam: 'Carnassiers', eau: [10, 18, 28, 32], lum: 1, nuit: 10, vent: false },
-    'aspe':                       { nom: 'Aspe', fam: 'Carnassiers', eau: [8, 14, 24, 28], lum: 1, nuit: -6, vent: true },
-    'truite-fario':               { nom: 'Truite fario', fam: 'Salmonidés', eau: [4, 8, 16, 20], lum: 2, nuit: -4, vent: false },
-    'truite-arc-en-ciel':         { nom: 'Truite arc-en-ciel', fam: 'Salmonidés', eau: [5, 10, 18, 22], lum: 1, nuit: -4, vent: false },
-    'ombre-commun':               { nom: 'Ombre commun', fam: 'Salmonidés', eau: [4, 8, 16, 20], lum: 1, nuit: -6, vent: false },
-    'carpe-commune':              { nom: 'Carpe', fam: 'Carpes et blancs', eau: [8, 16, 26, 32], lum: 0, nuit: 6, vent: false },
-    'tanche':                     { nom: 'Tanche', fam: 'Carpes et blancs', eau: [10, 18, 26, 30], lum: 1, nuit: 4, vent: false },
-    'breme-commune':              { nom: 'Brème', fam: 'Carpes et blancs', eau: [8, 14, 24, 28], lum: 1, nuit: 4, vent: false },
-    'barbeau-fluviatile':         { nom: 'Barbeau', fam: 'Carpes et blancs', eau: [8, 14, 24, 28], lum: 1, nuit: 4, vent: false },
-    'gardon':                     { nom: 'Gardon', fam: 'Carpes et blancs', eau: [4, 10, 22, 26], lum: 0, nuit: 0, vent: false },
-    'chevaine':                   { nom: 'Chevesne', fam: 'Carpes et blancs', eau: [4, 10, 22, 27], lum: 0, nuit: -2, vent: false },
-    'rotengle':                   { nom: 'Rotengle', fam: 'Carpes et blancs', eau: [10, 16, 26, 30], lum: 0, nuit: 0, vent: false }
+    'brochet':                    { nom: 'Brochet', fam: 'Carnassiers', eau: [4, 8, 18, 24], lum: 1, nuit: -6, vent: true, fraie: [6, 12, [1, 2, 3]], trouble: -1 },
+    'sandre':                     { nom: 'Sandre', fam: 'Carnassiers', eau: [6, 12, 22, 27], lum: 2, nuit: 6, vent: true, fraie: [10, 12, [2, 3, 4]], trouble: 0.5 },
+    'perche-commune':             { nom: 'Perche', fam: 'Carnassiers', eau: [6, 12, 22, 27], lum: 1, nuit: -8, vent: true, trouble: -1 },
+    'black-bass-a-grande-bouche': { nom: 'Black-bass', fam: 'Carnassiers', eau: [12, 18, 27, 32], lum: 2, nuit: -4, vent: false, trouble: -1 },
+    'silure-glane':               { nom: 'Silure', fam: 'Carnassiers', eau: [10, 18, 28, 32], lum: 1, nuit: 10, vent: false, fraie: [22, 24, [4, 5]], trouble: 1 },
+    'aspe':                       { nom: 'Aspe', fam: 'Carnassiers', eau: [8, 14, 24, 28], lum: 1, nuit: -6, vent: true, trouble: -1 },
+    'truite-fario':               { nom: 'Truite fario', fam: 'Salmonidés', eau: [4, 8, 16, 20], lum: 2, nuit: -4, vent: false, trouble: -1 },
+    'truite-arc-en-ciel':         { nom: 'Truite arc-en-ciel', fam: 'Salmonidés', eau: [5, 10, 18, 22], lum: 1, nuit: -4, vent: false, trouble: -1 },
+    'ombre-commun':               { nom: 'Ombre commun', fam: 'Salmonidés', eau: [4, 8, 16, 20], lum: 1, nuit: -6, vent: false, trouble: -1 },
+    'carpe-commune':              { nom: 'Carpe', fam: 'Carpes et blancs', eau: [8, 16, 26, 32], lum: 0, nuit: 6, vent: false, fraie: [18, 22, [3, 4, 5]], trouble: 0 },
+    'tanche':                     { nom: 'Tanche', fam: 'Carpes et blancs', eau: [10, 18, 26, 30], lum: 1, nuit: 4, vent: false, fraie: [22, 24, [4, 5]], trouble: 0 },
+    'breme-commune':              { nom: 'Brème', fam: 'Carpes et blancs', eau: [8, 14, 24, 28], lum: 1, nuit: 4, vent: false, trouble: 0 },
+    'barbeau-fluviatile':         { nom: 'Barbeau', fam: 'Carpes et blancs', eau: [8, 14, 24, 28], lum: 1, nuit: 4, vent: false, trouble: 1 },
+    'gardon':                     { nom: 'Gardon', fam: 'Carpes et blancs', eau: [4, 10, 22, 26], lum: 0, nuit: 0, vent: false, trouble: 0 },
+    'chevaine':                   { nom: 'Chevesne', fam: 'Carpes et blancs', eau: [4, 10, 22, 27], lum: 0, nuit: -2, vent: false, trouble: 1 },
+    'rotengle':                   { nom: 'Rotengle', fam: 'Carpes et blancs', eau: [10, 16, 26, 30], lum: 0, nuit: 0, vent: false, trouble: 0 }
   };
+  // ── Type d'eau : vitesse à laquelle l'eau suit l'air (part de l'écart rattrapée par jour) ──
+  // Un petit étang peu profond suit l'air en quelques jours, un grand lac profond en plusieurs semaines.
+  var TYPES_EAU = {
+    etang: { nom: 'Petit étang', k: 0.33 },
+    moyen: { nom: 'Étang ou lac moyen', k: 0.2 },
+    lac: { nom: 'Grand lac profond', k: 0.1 },
+    riviere: { nom: 'Rivière', k: 0.25 }
+  };
+  var typeEau = 'moyen';
+  try { var te = localStorage.getItem('b88-type-eau'); if (te && TYPES_EAU[te]) typeEau = te; } catch (e) {}
+  // Température de l'eau mesurée par l'utilisateur : vaut pour le jour de la mesure, à moins de 10 km,
+  // puis l'eau repart de cette valeur et suit l'air les jours suivants.
+  var MESURE = null;
+  try { MESURE = JSON.parse(localStorage.getItem('b88-eau-mesuree') || 'null'); } catch (e) { MESURE = null; }
+  function mesureValide() {
+    if (!MESURE || typeof MESURE.v !== 'number' || !POS) return null;
+    if (distKm(POS.lat, POS.lng, MESURE.lat, MESURE.lng) > 10) return null;
+    var auj = new Date(), d = MESURE.date;
+    var jourAuj = auj.getFullYear() + '-' + String(auj.getMonth() + 1).padStart(2, '0') + '-' + String(auj.getDate()).padStart(2, '0');
+    return d === jourAuj ? MESURE : null;
+  }
   var cible = 'brochet';
   try { var cs = localStorage.getItem('especePeche'); if (cs && PROFILS[cs]) cible = cs; } catch (e) {}
   function choisirCible(s) {
@@ -641,20 +676,33 @@ function $(id) { return document.getElementById(id); }
           if (mx[q] === null || mn[q] === null) throw new Error('données incomplètes');
           moy.push((mx[q] + mn[q]) / 2);
         }
-        e = (moy[0] + moy[1] + moy[2]) / 3;
-        for (q = 0; q < moy.length; q++) { e += PECHE.eau.inertie * (moy[q] - e); eau.push(Math.max(1, e)); }
-        HIST = { dates: d.daily.time, moy: moy, eau: eau, t: Date.now() };
+        HIST = { dates: d.daily.time, moy: moy, t: Date.now() };
+        calculerEau();
       })
       .catch(function () {});
     return HIST_P;
   }
-  function eauDe(date) { if (!HIST) return null; var q = HIST.dates.indexOf(date); return q < 0 ? null : HIST.eau[q]; }
+  // Eau jour par jour : part de la moyenne de la 1re semaine, rattrape chaque jour une part k de
+  // l'écart avec l'air (k selon le type d'eau). Une mesure du jour remplace l'estimation et sert de départ.
+  function calculerEau() {
+    if (!HIST) return;
+    var moy = HIST.moy, k = TYPES_EAU[typeEau].k, e = 0, q, eau = [], m = mesureValide(), qm = m ? HIST.dates.indexOf(m.date) : -1;
+    for (q = 0; q < 7; q++) e += moy[q] / 7;
+    for (q = 0; q < moy.length; q++) {
+      if (q === qm) e = m.v;
+      else e += k * (moy[q] - e);
+      eau.push(Math.max(1, e));
+    }
+    HIST.eau = eau; HIST.qm = qm;
+  }
+  function eauDe(date) { if (!HIST || !HIST.eau) return null; var q = HIST.dates.indexOf(date); return q < 0 ? null : HIST.eau[q]; }
+  function eauMesureeDe(date) { return !!(HIST && HIST.qm >= 0 && HIST.dates[HIST.qm] === date); }
   function froidDe(date) { if (!HIST) return null; var q = HIST.dates.indexOf(date); return q < 2 ? null : HIST.moy[q] - HIST.moy[q - 2]; }
   function profilDe(s) { return PROFILS[s] || PROFILS.brochet; }
   function evaluerPeche(s, x) {
     var P = PECHE, F = profilDe(s), T = [], E = F.eau, bo = bosse(x.eau, E[0], E[1], E[2], E[3]), W = P.ventCarnassiers, fl, vf, pl, rf, fr, tot, poidsLum;
     function ajoute(txt, pts, note) { T.push([txt, pts, !!note]); }
-    ajoute('Eau estimée ' + n(x.eau) + ' °' + (bo > 0.8 ? ' : idéale pour ' + F.nom.toLowerCase() : bo < 0.2 ? ' : peu favorable' : ''), (bo - 0.5) * 2 * 22);
+    ajoute('Eau ' + (x.mesuree ? 'mesurée ' : 'estimée ') + n(x.eau, x.mesuree ? 1 : 0) + ' °' + (bo > 0.8 ? ' : idéale pour ' + F.nom.toLowerCase() : bo < 0.2 ? ' : peu favorable' : ''), (bo - 0.5) * 2 * 22);
     if (x.nuit) {
       if (F.nuit > 0) ajoute('Nuit : moment fort pour ' + F.nom.toLowerCase(), F.nuit * Math.max(0.3, bo));
       else if (F.nuit < 0) ajoute('Nuit : chasse surtout à vue, peu active', F.nuit);
@@ -668,6 +716,14 @@ function $(id) { return document.getElementById(id); }
     } else {
       vf = rampe(x.vent, P.ventFort.de, P.ventFort.a);
       if (vf > 0) ajoute('Vent fort (' + n(x.vent) + ' km/h)', vf * P.ventFort.poids);
+    }
+    if (F.fraie && F.fraie[2].indexOf(x.mois) >= 0) {
+      if (x.eau >= F.fraie[0] && x.eau <= F.fraie[1]) ajoute('Fraie probable (' + F.fraie[0] + '–' + F.fraie[1] + ' °) : mange peu', P.fraie.pendant);
+      else if (x.eau > F.fraie[1] && x.eau <= F.fraie[1] + P.fraie.apresDegres) ajoute('Juste après la fraie : reprise alimentaire', P.fraie.apres);
+    }
+    if (F.trouble && x.pluie48 >= P.trouble.de) {
+      var tr = rampe(x.pluie48, P.trouble.de, P.trouble.a) * F.trouble * (typeEau === 'riviere' ? P.trouble.riviere : P.trouble.autre);
+      ajoute('Eau sans doute trouble (' + n(x.pluie48) + ' mm en 48 h)' + (F.trouble < 0 ? ' : gêne la chasse à vue' : ''), tr);
     }
     if (x.orage) ajoute('Orage', P.orage);
     else { pl = rampe(x.pluie, P.pluie.de, P.pluie.a); if (pl > 0) ajoute('Pluie marquée (' + n(x.pluie, 1) + ' mm)', pl * P.pluie.poids); }
@@ -712,6 +768,11 @@ function $(id) { return document.getElementById(id); }
     for (q = Math.max(0, k - r); q <= Math.min(a.length - 1, k + r); q++) { if (a[q] !== null && a[q] !== undefined) { s += a[q]; nb++; } }
     return nb ? s / nb : 0;
   }
+  function sommeAvant(a, k, r) {
+    var s = 0, q;
+    for (q = Math.max(0, k - r); q < k; q++) { if (a[q]) s += a[q]; }
+    return s;
+  }
   function maxAutour(a, k, r) {
     var m = 0, q;
     for (q = Math.max(0, k - r); q <= Math.min(a.length - 1, k + r); q++) { if (a[q] !== null && a[q] !== undefined && a[q] > m) m = a[q]; }
@@ -729,7 +790,8 @@ function $(id) { return document.getElementById(id); }
       raf: maxAutour(hh.wind_gusts_10m, k, 2), pluie: maxAutour(hh.precipitation, k, 1),
       orage: !!hh.weather_code && maxAutour(hh.weather_code, k, 2) >= 95,
       nuit: hh.is_day[k] === 0, aubeCrep: 1 - rampe(ecart, 45, 120),
-      froid: froidDe(date)
+      froid: froidDe(date), mesuree: eauMesureeDe(date), mois: Number(date.slice(5, 7)) - 1,
+      pluie48: sommeAvant(hh.precipitation, k, 48)
     };
   }
   // Score d'un jour = moyenne de ses 6 meilleures heures (à partir de maintenant)
@@ -1076,9 +1138,15 @@ function $(id) { return document.getElementById(id); }
     bande = '<div class="bande">' + vals.map(function (v, q) {
         return '<span' + ((mx - mn >= 10 && q >= a && q <= b) ? ' class="top"' : '') + ' style="background:' + couleur(v) + '" title="' + et[q] + ' h · ' + v + '/100"></span>';
       }).join('') + '</div><div class="bande-et">' + et.map(function (e, q) { return '<span>' + (q % 3 === 0 ? e : '') + '</span>'; }).join('') + '</div>';
+    var mv = mesureValide();
     var html = '<h3>Conditions maintenant</h3>' + selectEspeces()
+      + '<div class="p-reglages"><label><span>Type d’eau</span><select id="type-eau">' + Object.keys(TYPES_EAU).map(function (q) {
+          return '<option value="' + q + '"' + (q === typeEau ? ' selected' : '') + '>' + TYPES_EAU[q].nom + '</option>';
+        }).join('') + '</select></label>'
+      + '<label><span>🌡️ Eau mesurée</span><span class="mes"><input id="eau-mes" type="number" inputmode="decimal" step="0.5" min="0" max="35" placeholder="°C" value="' + (mv ? mv.v : '') + '">'
+      + (mv ? '<button type="button" id="eau-eff" aria-label="Effacer la mesure">✕</button>' : '') + '</span></label></div>'
       + (al ? '<div class="p-alerte ' + al.niveau + '">' + (al.niveau === 'ferme' ? '⛔ ' : '⚠ ') + esc(al.texte) + '</div>' : '')
-      + '<div class="score' + (al && al.niveau === 'ferme' ? ' barre' : '') + '" style="--c:' + couleur(rep.score) + '">' + rep.score + '<small>/100</small></div>'
+      + '<div class="score' + (al && al.niveau === 'ferme' ? ' barre' : '') + '" style="--c:' + couleur(rep.score) + '">' + rep.score + '<small>/100 · ±' + (eauMesureeDe(M.hh.time[i].slice(0, 10)) ? PECHE.marge.mesuree : PECHE.marge.estimee) + '</small></div>'
       + '<div class="verdict" style="--c:' + couleur(rep.score) + '"><span class="v-lib">' + libelle(rep.score) + '</span><span class="v-tend">' + tend + '</span></div>'
       + '<div class="jauge"><span style="left:' + rep.score + '%"></span></div>'
       + '<div class="creneaux"><div><span>Meilleur créneau aujourd’hui</span><b>' + (cA && !cA.plat ? texteCreneau(cA) : cA ? 'stable · ' + cA.score + '/100' : 'journée finie') + '</b></div>'
@@ -1088,11 +1156,28 @@ function $(id) { return document.getElementById(id); }
       var p = Math.round(c[1]);
       html += '<div class="l"><span>' + esc(c[0]) + '</span><span' + (c[2] ? '' : ' class="' + (p > 0 ? 'hausse' : 'baisse') + '"') + '>' + (c[2] ? '' : (p > 0 ? '+' : '') + n(p)) + '</span></div>';
     });
-    html += '<details><summary>Comment ce score est calculé</summary><p>Indice maison de conditions favorables, pas une prédiction de prises. Il part de 50 et ajoute ou retire des points de façon progressive, selon le profil de l’espèce choisie : sa plage de température idéale, son goût pour la faible lumière (aube, crépuscule, ciel couvert), son activité la nuit et l’effet d’un vent modéré. Pour toutes : orage, pluie marquée, rafales et coup de froid (baisse de l’air d’au moins 3 ° sur 48 h) pénalisent. Conditions lissées sur ±2 h, score arrondi de 5 en 5 : seuls des écarts nets ont un sens.</p>'
-      + '<p>Température de l’eau : estimée à partir de l’air des 3 dernières semaines (l’eau réagit lentement), pas mesurée. Les sondes officielles françaises (Hub’Eau) publient leurs mesures avec plusieurs mois de retard, elles ne servent donc pas au jour le jour. Pression et lune n’entrent pas dans le score : aucun effet démontré n’a été retenu. Profils : <i>' + Object.keys(PROFILS).map(function (s) { var e = PROFILS[s].eau; return PROFILS[s].nom + ' ' + e[1] + '–' + e[2] + ' °'; }).join(', ') + '</i>.</p></details>';
+    html += '<details><summary>Comment ce score est calculé</summary><p>Indice maison de conditions favorables, pas une prédiction de prises. Il part de 50 et ajoute ou retire des points de façon progressive, selon le profil de l’espèce choisie : sa plage de température idéale, son goût pour la faible lumière (aube, crépuscule, ciel couvert), son activité la nuit et l’effet d’un vent modéré. Pour toutes : orage, pluie marquée, rafales et coup de froid (baisse de l’air d’au moins 3 ° sur 48 h) pénalisent. Conditions lissées sur ±2 h. La marge (±12 avec l’eau estimée, ±6 avec une eau mesurée) rappelle que seuls des écarts nets ont un sens.</p>'
+      + '<p>Fraie : pour le brochet (6–12 °), le sandre (10–12 °), la carpe (18–22 °), la tanche et le silure (22–24 °), d’après la FAO, au printemps seulement : malus pendant, petit bonus juste après. Les autres espèces n’en tiennent pas compte faute de chiffres sourcés. Eau trouble : au-delà de 10 mm de pluie en 48 h, malus pour les chasseurs à vue, bonus pour chevesne, barbeau et silure, plus fort en rivière.</p>'
+      + '<p>Température de l’eau : estimée à partir de l’air des 3 dernières semaines, plus ou moins vite selon le type d’eau choisi. Si tu la mesures (thermomètre), entre-la : elle remplace l’estimation pour la journée. Les sondes officielles françaises (Hub’Eau) publient leurs mesures avec plusieurs mois de retard, elles ne servent donc pas au jour le jour. Pression et lune n’entrent pas dans le score : aucun effet démontré n’a été retenu. Profils : <i>' + Object.keys(PROFILS).map(function (s) { var e = PROFILS[s].eau; return PROFILS[s].nom + ' ' + e[1] + '–' + e[2] + ' °'; }).join(', ') + '</i>.</p></details>';
     hero.innerHTML = html;
     var sel = $('choix-cible');
     if (sel) sel.addEventListener('change', function () { choisirCible(sel.value); });
+    var te2 = $('type-eau');
+    if (te2) te2.addEventListener('change', function () {
+      typeEau = te2.value;
+      try { localStorage.setItem('b88-type-eau', typeEau); } catch (e) {}
+      calculerEau(); dessinerPeche();
+    });
+    var em = $('eau-mes');
+    if (em) em.addEventListener('change', function () {
+      var v = parseFloat(String(em.value).replace(',', '.'));
+      if (isNaN(v) || v < 0 || v > 35) { enregistrerMesure(null); return; }
+      var d = new Date();
+      enregistrerMesure({ v: Math.round(v * 2) / 2, lat: POS.lat, lng: POS.lng,
+        date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') });
+    });
+    var ef = $('eau-eff');
+    if (ef) ef.addEventListener('click', function () { enregistrerMesure(null); });
 
     // Qui mord en ce moment ? Meilleur créneau d'aujourd'hui pour chaque espèce de saison
     if (plus) {
@@ -1125,6 +1210,11 @@ function $(id) { return document.getElementById(id); }
       el.innerHTML = '<span class="pt" style="background:' + couleur(s) + '"></span>' + s;
       el.title = PROFILS[cible].nom + ' : ' + libelle(s) + ' (' + s + '/100) · moyenne des meilleures heures';
     });
+  }
+  function enregistrerMesure(m) {
+    MESURE = m;
+    try { if (m) localStorage.setItem('b88-eau-mesuree', JSON.stringify(m)); else localStorage.removeItem('b88-eau-mesuree'); } catch (e) {}
+    calculerEau(); dessinerPeche();
   }
   // Liste des espèces fermées aujourd'hui en France (règles nationales)
   function fermesMaintenantFR() {

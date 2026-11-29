@@ -178,8 +178,19 @@ Tout est dans `peche/meteo.html` (premier script), sans service externe :
 - `evaluerPeche(espèce, heure)` part de 50 et ajoute/retire des points ;
   `creneau()` cherche la meilleure fenêtre de la journée. L'espèce choisie
   est gardée dans `localStorage` (`especePeche`).
-- Température de l'eau : estimée depuis 21 jours d'air. Hub'Eau (sondes
-  officielles) publie avec des mois de retard, donc inutilisable au jour le jour.
+- Température de l'eau : estimée depuis 21 jours d'air, à une vitesse qui
+  dépend du type d'eau choisi (`TYPES_EAU` : petit étang 0,33, moyen 0,2,
+  grand lac 0,1, rivière 0,25 = part de l'écart air/eau rattrapée par jour).
+  Une mesure saisie (`b88-eau-mesuree` dans localStorage, valable le jour même
+  à moins de 10 km) remplace l'estimation et sert de point de départ.
+  Hub'Eau (sondes officielles) publie avec des mois de retard : inutilisable.
+- Score à l'unité avec une marge affichée (±12 eau estimée, ±6 eau mesurée).
+- Fraie : uniquement pour les espèces avec une source chiffrée (FAO,
+  Appendix III « reproductive biology of some cultivated fishes ») : brochet
+  6–12 °, sandre 10–12 °, carpe 18–22 °, tanche et silure 22–24 °, sur les
+  mois de printemps. Malus pendant, petit bonus juste après.
+- Eau trouble : pluie des 48 h précédentes ≥ 10 mm, effet `trouble` du profil
+  (−1 chasse à vue, +1 chevesne/barbeau/silure), poids double en rivière.
 - Pays : `peche/pays.json` (frontières Natural Earth simplifiées, 21 pays,
   58 Ko, en cache hors ligne), point-dans-polygone côté page.
 - `REGLES` : fiche par pays (permis, liens officiels, notes). `fermetureFR()`
