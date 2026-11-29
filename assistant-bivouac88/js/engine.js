@@ -121,11 +121,15 @@ export function createEngine(knowledge, options = {}) {
       const n = lireNombre(question);
       if (n !== null) {
         quizEnCours = null;
-        return { text: corriger(q, n), suggestions: ["Une autre question !"] };
+        const texteCorrige = corriger(q, n);
+        const humeur = /^Bravo/.test(texteCorrige) ? "Clapping"
+          : /^Presque/.test(texteCorrige) ? "Happy"
+          : "Pointe_Doigt_Gauche";
+        return { text: texteCorrige, humeur, suggestions: ["Une autre question !"] };
       }
       if (JE_SAIS_PAS.test(texte)) {
         quizEnCours = null;
-        return { text: `${q.explication} Ce n'était pas si dur. (Si, un peu.)`, suggestions: ["Une autre question !"] };
+        return { text: `${q.explication} Ce n'était pas si dur. (Si, un peu.)`, humeur: "Pointe_Doigt_Gauche", suggestions: ["Une autre question !"] };
       }
       // Autre chose : le quiz s'arrête, on répond normalement.
       quizEnCours = null;
@@ -133,7 +137,7 @@ export function createEngine(knowledge, options = {}) {
 
     const dernierQuiz = history.length && history[history.length - 1]?.intentId === "quiz";
     if (DEMANDE_QUIZ.test(texte) || (dernierQuiz && AUTRE_QUESTION.test(texte))) {
-      return { text: nouvelleQuestion() };
+      return { text: nouvelleQuestion(), humeur: "Excited" };
     }
 
     return null;

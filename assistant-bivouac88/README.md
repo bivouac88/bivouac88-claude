@@ -25,7 +25,12 @@ abonnement. Trois briques indépendantes :
   un petit quiz chiffré sur le voyage (`js/quiz.js`, questions tirées des
   étapes faites). Après 90 s sans rien faire sur une page, elle lance une
   petite remarque, une seule fois par visite, jamais pendant la visite
-  guidée.
+  guidée. Chaque réponse déclenche une animation d'humeur (table
+  `HUMEURS` de `js/dialogue.js` : bisou pour un compliment, colère pour
+  une insulte, pêche pour les poissons…), puis retour à `Standing`.
+  Certaines animations du GLB ont été exportées à 60 images/s et
+  paraissent au ralenti : la table `VITESSE` de `js/character.js` les
+  rejoue deux fois plus vite.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 

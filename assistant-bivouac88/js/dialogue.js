@@ -230,6 +230,77 @@ async function initDialogue(character) {
     }, 300);
   }
 
+  // --- Humeur : une animation selon la réponse ---
+  //
+  // Niamh joue une animation qui colle à ce qu'elle dit, puis revient au
+  // repos (« Standing ») après quelques secondes. Si une scène a repris la
+  // main entre-temps, on ne touche à rien.
+
+  const ANIMATION_REPOS = "Standing";
+  const HUMEUR_MAX_S = 6;
+
+  const HUMEURS = {
+    // Intentions (knowledge.json, bibliothèque, calculées)
+    greeting: "Happy",
+    politeness: "Thankfull",
+    lib_remerciement: "Thankfull",
+    compliment: "Blow_a_Kiss",
+    lib_au_revoir: "Blow_a_Kiss",
+    vexee: "Angry",
+    blague: "Hip Hop Dancing",
+    identity: "Classique_Pose",
+    lib_niamh: "Classique_Pose",
+    tito: "Pose chill main tete",
+    fishing_weather: "Fishing",
+    calc_poissons_mois: "Fishing",
+    lib_pluie: "Terrified",
+    meteo_maintenant: "Terrified",
+    lib_velo: "Cycle_Crunch",
+    lib_velo_crevaison: "Cycle_Crunch",
+    lib_velo_entretien: "Cycle_Crunch",
+    calc_records: "Excited",
+    calc_depart: "Excited",
+    tour: "Reaching Out",
+    lancer_visite: "Excited",
+    // Types de réponse
+    fallback: "Loser.",
+    clarification: "Reaching Out",
+    pageDescription: "Pointe_Doigt_Gauche",
+    personality: "Classique_Pose",
+    // Ouverture spontanée après un long silence
+    attente: "Shuffling"
+  };
+
+  let minuteurHumeur = null;
+
+  function jouerHumeur(nom) {
+    if (!nom || typeof window.characterPlay !== "function") return;
+    if (Array.isArray(window.characterAnimations) && !window.characterAnimations.includes(nom)) return;
+
+    clearTimeout(minuteurHumeur);
+    window.characterPlay(nom);
+
+    const duree = typeof window.characterAnimationDuration === "function"
+      ? window.characterAnimationDuration(nom)
+      : 0;
+    // Une pose fixe ou une animation courte : on la tient un peu ; une
+    // longue : on la coupe à HUMEUR_MAX_S.
+    const tenue = Math.min(HUMEUR_MAX_S, Math.max(3, duree || 3));
+
+    minuteurHumeur = setTimeout(() => {
+      const enCours = typeof window.characterCurrentAnimation === "function"
+        ? window.characterCurrentAnimation()
+        : nom;
+      if (enCours === nom) window.characterPlay(ANIMATION_REPOS);
+    }, tenue * 1000);
+  }
+
+  function humeurDe(result) {
+    if (result.humeur) return result.humeur;
+    if (result.action && (result.action.type === "page" || result.action === "page")) return "Excited";
+    return HUMEURS[result.intentId] || HUMEURS[result.type] || null;
+  }
+
   // --- Traitement des réponses ---
 
   function displayResult(result) {
@@ -237,6 +308,7 @@ async function initDialogue(character) {
 
     showBubble(result.text || "Je n'ai pas de réponse pour le moment.");
     choices.replaceChildren();
+    jouerHumeur(humeurDe(result));
 
     if (result.type === "clarification" && Array.isArray(result.choices)) {
       result.choices.forEach(choice => {
@@ -374,6 +446,7 @@ async function initDialogue(character) {
     }
     const message = REMARQUES_ATTENTE[Math.floor(Math.random() * REMARQUES_ATTENTE.length)];
     openDialogue({ message });
+    jouerHumeur(HUMEURS.attente);
   }
 
   ["pointerdown", "keydown", "scroll", "wheel", "touchstart", "mousemove"].forEach(type => {
