@@ -136,8 +136,8 @@
      Sur le dépôt de développement, le site vit dans un sous-dossier :
      on recale les liens pour ne pas renvoyer vers la racine du domaine. */
   (function () {
-    var DEV = '/bivouac88-claude/';
-    var base = location.pathname.indexOf(DEV) === 0 ? DEV : '/';
+    var m = /^\/bivouac88-[^\/]+\//.exec(location.pathname);
+    var base = m ? m[0] : '/';
     if (base === '/') return;
     document.getElementById('lien-accueil').href = base;
     document.getElementById('lien-resume').href = base + 'resume.html';

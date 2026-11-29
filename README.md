@@ -4,9 +4,9 @@ Site du voyage à vélo à travers l'Europe : carnet de route, statistiques, car
 points d'intérêt, météo/pêche. Pages statiques (HTML/CSS/JS, sans framework),
 données servies par une API Google Apps Script.
 
-**Ce dépôt (`bivouac88-claude`) est l'espace de développement.** Le site en
-production est `bivouac88.github.io` — toute modification se fait ici, jamais
-directement là-bas.
+**Développement puis production.** Toute modification se fait d'abord sur le
+dépôt de développement, puis passe en production sur `bivouac88.github.io`
+par une demande de fusion, jamais en écrivant directement là-bas.
 
 ## Règle de sécurité — à respecter sur toute nouvelle page
 

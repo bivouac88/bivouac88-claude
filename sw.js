@@ -19,7 +19,7 @@
    ===================================================================== */
 var VERSION = 'v1.1-6';
 
-var PORTEE = self.registration.scope;              // .../ (prod) ou .../bivouac88-claude/ (dev)
+var PORTEE = self.registration.scope;              // .../ (prod) ou .../<dépôt de dev>/ (dev)
 var PREFIXE = 'b88|' + new URL(PORTEE).pathname + '|';
 var STATIQUE = PREFIXE + 'statique|' + VERSION;
 var DONNEES = PREFIXE + 'donnees';
