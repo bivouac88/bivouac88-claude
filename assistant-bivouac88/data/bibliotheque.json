@@ -891,7 +891,7 @@
       "suggestions": [
         "C'est quoi le record ?",
         "Combien de dénivelé ?",
-        "Il reste combien de km ?"
+        "Fais-moi un quiz"
       ]
     },
     "etapes": {
@@ -924,7 +924,7 @@
     "_defaut": {
       "suggestions": [
         "Combien de km ?",
-        "Raconte une blague",
+        "Fais-moi un quiz",
         "Lance la visite"
       ]
     }

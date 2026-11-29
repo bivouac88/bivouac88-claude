@@ -11,8 +11,10 @@ import {
   lireVisiteur,
   retenirPrenom,
   oublierVisiteur,
-  compterVisite
+  compterVisite,
+  noterInstantane
 } from "./memoire.js";
+import { questionsDuQuiz, lireNombre, corriger } from "./quiz.js";
 
 // options.memoire === false : pas de stockage (banc d'essai).
 export function createEngine(knowledge, options = {}) {
@@ -23,6 +25,13 @@ export function createEngine(knowledge, options = {}) {
   const recentTopics = [];
 
   let currentIntent = null;
+
+  // Quiz en cours et questions déjà posées (quiz.js).
+  let quizEnCours = null;
+  const quizPosees = new Set();
+
+  // « Depuis ton dernier passage… » : dit une seule fois par session.
+  let depuisAnnonce = false;
 
   const MAX_HISTORY = 24;
   const MAX_TOPICS = 8;
@@ -44,7 +53,10 @@ export function createEngine(knowledge, options = {}) {
     ecrireConversation({
       history: history.slice(-MAX_HISTORY),
       recentTopics: recentTopics.slice(0, MAX_TOPICS),
-      currentIntentId: currentIntent?.id || null
+      currentIntentId: currentIntent?.id || null,
+      quizId: quizEnCours?.id || null,
+      quizPosees: [...quizPosees],
+      depuisAnnonce
     });
   }
 
@@ -56,10 +68,76 @@ export function createEngine(knowledge, options = {}) {
       currentIntent = (knowledge.intents || []).find(
         i => i.id === precedente.currentIntentId
       ) || null;
+      (precedente.quizPosees || []).forEach(id => quizPosees.add(id));
+      quizEnCours = precedente.quizId
+        ? questionsDuQuiz(knowledge.tripData).find(q => q.id === precedente.quizId) || null
+        : null;
+      depuisAnnonce = Boolean(precedente.depuisAnnonce);
     }
   }
 
   const visiteur = avecMemoire ? compterVisite() : {};
+
+  // Ce qui a changé depuis la dernière visite (null si rien ou inconnu).
+  // options.depuis permet de le simuler dans le banc d'essai.
+  const depuis = options.depuis !== undefined
+    ? options.depuis
+    : avecMemoire ? noterInstantane(knowledge.tripData?.totaux) : null;
+
+  function phraseDepuis() {
+    if (!depuis || !depuis.etapes) return null;
+    const fmt = n => Number(n || 0).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+    const etapes = depuis.etapes > 1 ? `${depuis.etapes} étapes` : "une étape";
+    const km = depuis.km ? ` et ${fmt(depuis.km)} km` : "";
+    return `Depuis ton dernier passage, on a fait ${etapes}${km}. Tito a les mollets qui chantent, moi je suis toute fraîche.`;
+  }
+
+  // --------------------------------------------------
+  // LE QUIZ
+  // --------------------------------------------------
+
+  const DEMANDE_QUIZ = /\b(quiz|quizz|devinette|pose moi une question|teste moi|on joue|on fait un jeu|jouer)\b/;
+  const AUTRE_QUESTION = /^(une autre question|une autre|encore une|encore|on continue|question suivante|la suivante)\b/;
+  const JE_SAIS_PAS = /\b(je (ne )?sais pas|j sais pas|sais pas|aucune idee|donne (moi )?la reponse|j abandonne|abandonne|joker|dis moi)\b/;
+
+  function nouvelleQuestion() {
+    let liste = questionsDuQuiz(knowledge.tripData).filter(q => !quizPosees.has(q.id));
+    if (!liste.length) {
+      quizEnCours = null;
+      quizPosees.clear();
+      return "J'ai vidé mes parchemins à questions ! Reviens quand on aura roulé un peu, j'en aurai des nouvelles. (Ou redemande-moi un quiz, je recommence au début. Je n'ai pas honte.)";
+    }
+    const q = liste[Math.floor(Math.random() * liste.length)];
+    quizEnCours = q;
+    quizPosees.add(q.id);
+    return `${q.question} (Réponds avec un nombre.)`;
+  }
+
+  function getQuizAnswer(question) {
+    const texte = normalizeText(question);
+
+    if (quizEnCours) {
+      const q = quizEnCours;
+      const n = lireNombre(question);
+      if (n !== null) {
+        quizEnCours = null;
+        return { text: corriger(q, n), suggestions: ["Une autre question !"] };
+      }
+      if (JE_SAIS_PAS.test(texte)) {
+        quizEnCours = null;
+        return { text: `${q.explication} Ce n'était pas si dur. (Si, un peu.)`, suggestions: ["Une autre question !"] };
+      }
+      // Autre chose : le quiz s'arrête, on répond normalement.
+      quizEnCours = null;
+    }
+
+    const dernierQuiz = history.length && history[history.length - 1]?.intentId === "quiz";
+    if (DEMANDE_QUIZ.test(texte) || (dernierQuiz && AUTRE_QUESTION.test(texte))) {
+      return { text: nouvelleQuestion() };
+    }
+
+    return null;
+  }
 
   function remember(role, text, intentId = null) {
     history.push({
@@ -129,7 +207,7 @@ export function createEngine(knowledge, options = {}) {
   // SALUER SELON L'HEURE ET LA VISITE
   // --------------------------------------------------
 
-  function salutation() {
+  function salutation(court = false) {
     const heure = new Date().getHours();
     const prenom = prenomCourant();
     const nom = prenom ? ` ${prenom}` : "";
@@ -142,7 +220,9 @@ export function createEngine(knowledge, options = {}) {
     const bonjour = heure < 11 ? "Bonjour" : heure < 18 ? "Salut" : "Bonsoir";
 
     if (revient && visiteur.nouvelleSession) {
-      return `Re-${bonjour.toLocaleLowerCase("fr")}${nom} ! Tu reviens voir où on en est ? J'aime ça.`;
+      return court
+        ? `Re-${bonjour.toLocaleLowerCase("fr")}${nom} !`
+        : `Re-${bonjour.toLocaleLowerCase("fr")}${nom} ! Tu reviens voir où on en est ? J'aime ça.`;
     }
 
     return `${bonjour}${nom} !`;
@@ -483,6 +563,27 @@ export function createEngine(knowledge, options = {}) {
       };
     }
 
+    const quizAnswer = getQuizAnswer(cleanQuestion);
+
+    if (quizAnswer) {
+      const response = { type: "quiz", intentId: "quiz", ...quizAnswer };
+      remember("user", cleanQuestion, "quiz");
+      saveExchange(response);
+      return response;
+    }
+
+    const depuisMaVisite = /\bdepuis (ma|mon|la) (derniere visite|dernier passage|derniere fois)\b/.test(normalizeText(cleanQuestion));
+
+    if (depuisMaVisite) {
+      const response = {
+        type: "personality",
+        text: phraseDepuis() || "Rien de nouveau depuis ton dernier passage, ou alors je n'étais pas là pour compter. (J'étais là. Il ne s'est rien passé.)"
+      };
+      remember("user", cleanQuestion);
+      saveExchange(response);
+      return response;
+    }
+
     const nameAnswer = getNameAnswer(cleanQuestion);
 
     if (nameAnswer) {
@@ -615,6 +716,13 @@ export function createEngine(knowledge, options = {}) {
 
     if (dejaParle) {
       return `Me revoilà ! ${page || "On continue ? Je n'ai rien oublié."}`;
+    }
+
+    const nouvelles = !depuisAnnonce ? phraseDepuis() : null;
+    if (nouvelles) {
+      depuisAnnonce = true;
+      sauverConversation();
+      return `${salutation(true)} ${nouvelles}`;
     }
 
     return `${salutation()} ${page || defaultWelcomeMessage()}`;

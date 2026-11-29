@@ -57,4 +57,16 @@ for (const q of ["je m'appelle Léa", "comment je m'appelle ?", "oublie mon pré
   const r = await suivi.ask(q);
   console.log(q.padEnd(40), "=>", `${r?.type} | ${String(r?.text).slice(0, 110)}`);
 }
+// Le quiz : une question, une réponse, « je sais pas », puis on change de sujet.
+const quiz = createEngine(knowledge, { memoire: false });
+for (const q of ["fais-moi un quiz", "2200", "Une autre question !", "aucune idée", "encore une", "combien de km"]) {
+  const r = await quiz.ask(q);
+  console.log(q.padEnd(40), "=>", `${r?.type} | ${String(r?.text).slice(0, 130)}`);
+}
+
+// « Depuis ton dernier passage » (simulé).
+const retour = createEngine(knowledge, { memoire: false, depuis: { etapes: 3, km: 182.4, denivele: 900 } });
+console.log("accueil au retour".padEnd(40), "=>", retour.getWelcomeMessage());
+console.log("quoi de neuf depuis ma dernière visite".padEnd(40), "=>", (await retour.ask("quoi de neuf depuis ma dernière visite ?")).text);
+
 console.log("suggestions (hub) :", createEngine(knowledge, { memoire: false, page: "hub" }).getSuggestions?.());

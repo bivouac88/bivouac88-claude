@@ -20,6 +20,12 @@ abonnement. Trois briques indépendantes :
   démarre la visite guidée. Elle connaît aussi les records (trajet nommé
   seulement pour une étape faite), le compte à rebours du départ et les
   poissons d'eau douce du mois (`peche/poissons.json`).
+  Au retour d'un visiteur, elle dit ce qui a changé depuis son dernier
+  passage (étapes et km, instantané gardé dans `memoire.js`). Elle fait
+  un petit quiz chiffré sur le voyage (`js/quiz.js`, questions tirées des
+  étapes faites). Après 90 s sans rien faire sur une page, elle lance une
+  petite remarque, une seule fois par visite, jamais pendant la visite
+  guidée.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 

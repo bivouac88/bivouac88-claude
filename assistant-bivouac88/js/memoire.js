@@ -92,3 +92,42 @@ export function compterVisite() {
 
   return { ...visiteur, nouvelleSession };
 }
+
+// --- Ce qui a changé depuis la dernière visite ----------------------
+//
+// À chaque page, on garde un instantané des totaux (étapes et km faits).
+// À la première page d'une nouvelle session, on le compare à l'instantané
+// précédent : la différence reste en sessionStorage pour toute la session.
+const CLE_DEPUIS = "b88-niamh-depuis-v1";
+
+export function noterInstantane(totaux) {
+  if (!session || !local) return null;
+
+  const deja = lire(session, CLE_DEPUIS, undefined);
+  if (deja !== undefined) return deja;
+
+  // Données absentes (API injoignable) : on ne touche à rien.
+  if (!totaux || totaux.jours_faits === undefined) return null;
+
+  const visiteur = lireVisiteur();
+  const avant = visiteur.instantane;
+  const maintenant = {
+    jours_faits: Number(totaux.jours_faits) || 0,
+    km_faits: Number(totaux.km_faits) || 0,
+    denivele_fait: Number(totaux.denivele_fait) || 0
+  };
+
+  let depuis = null;
+  if (avant && maintenant.jours_faits > (Number(avant.jours_faits) || 0)) {
+    depuis = {
+      etapes: maintenant.jours_faits - (Number(avant.jours_faits) || 0),
+      km: Math.max(0, maintenant.km_faits - (Number(avant.km_faits) || 0)),
+      denivele: Math.max(0, maintenant.denivele_fait - (Number(avant.denivele_fait) || 0))
+    };
+  }
+
+  ecrire(session, CLE_DEPUIS, depuis);
+  visiteur.instantane = maintenant;
+  ecrireVisiteur(visiteur);
+  return depuis;
+}

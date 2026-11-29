@@ -165,7 +165,7 @@ async function initDialogue(character) {
     }, 0);
   }
 
-  function openDialogue() {
+  function openDialogue(options = {}) {
     opened = true;
     dialogue.classList.add("active");
     choices.replaceChildren();
@@ -179,11 +179,13 @@ async function initDialogue(character) {
         "Oups... Mon cerveau est encore dans mes sacoches. Réessaie dans un instant !"
       );
     } else {
-      showBubble(engine.getWelcomeMessage());
+      showBubble(options.message || engine.getWelcomeMessage());
       ajouterSuggestions();
     }
 
-    input.focus();
+    // Ouverture spontanée : pas de focus, sinon le clavier du téléphone
+    // surgit sans que le visiteur ait rien demandé.
+    if (!options.message) input.focus();
   }
 
   // --- Boutons de choix ---
@@ -296,6 +298,13 @@ async function initDialogue(character) {
       setTimeout(() => ouvrirPage(action.url), 1500);
     }
 
+    // Questions de relance proposées par la réponse (quiz…).
+    if (Array.isArray(result.suggestions)) {
+      result.suggestions.forEach(question => {
+        addChoice(question, () => displayResult(engine.ask(question)));
+      });
+    }
+
     // Elle n'a pas compris : on repropose les questions de la page.
     if (result.type === "fallback") {
       ajouterSuggestions();
@@ -321,6 +330,57 @@ async function initDialogue(character) {
 
     displayResult(engine.ask(question));
   });
+
+  // --- Le visiteur ne fait plus rien : une petite remarque ---
+  //
+  // Une seule fois par visite (session), après 90 s sans clic, touche,
+  // défilement ni souris, page visible, dialogue fermé, hors visite guidée.
+
+  const ATTENTE_MS = 90000;
+  const CLE_ATTENTE = "b88-niamh-attente-v1";
+  const REMARQUES_ATTENTE = [
+    "Tu es toujours là ? Moi oui, évidemment. Si tu as une question, je suis douée. (Très.)",
+    "Psst. Si tu cherches quelque chose, demande-moi : je connais le grimoire par cœur.",
+    "Tu lis tout ? Tito va être content. Moi, je connais déjà, si tu veux la version courte.",
+    "Je ne m'ennuie pas du tout, hein. Mais une petite question, ça me ferait plaisir."
+  ];
+
+  function attenteDejaFaite() {
+    try {
+      return sessionStorage.getItem(CLE_ATTENTE) === "1";
+    } catch (erreur) {
+      return true; // stockage bloqué : on s'abstient plutôt que de répéter
+    }
+  }
+
+  let minuteurAttente = null;
+
+  function relancerAttente() {
+    clearTimeout(minuteurAttente);
+    if (attenteDejaFaite()) return;
+    minuteurAttente = setTimeout(remarqueAttente, ATTENTE_MS);
+  }
+
+  function remarqueAttente() {
+    const visiteEnCours = window.B88TourState && window.B88TourState.active;
+    if (opened || !engine || visiteEnCours || document.hidden || attenteDejaFaite()) {
+      relancerAttente();
+      return;
+    }
+    try {
+      sessionStorage.setItem(CLE_ATTENTE, "1");
+    } catch (erreur) {
+      return;
+    }
+    const message = REMARQUES_ATTENTE[Math.floor(Math.random() * REMARQUES_ATTENTE.length)];
+    openDialogue({ message });
+  }
+
+  ["pointerdown", "keydown", "scroll", "wheel", "touchstart", "mousemove"].forEach(type => {
+    window.addEventListener(type, relancerAttente, { passive: true });
+  });
+  document.addEventListener("visibilitychange", relancerAttente);
+  relancerAttente();
 
   // --- Fermeture et ouverture ---
 
