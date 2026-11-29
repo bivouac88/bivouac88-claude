@@ -301,8 +301,9 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
 #poissons-mois .pm-ligne-info { font: 400 12px var(--mono); color: var(--discret); padding: 3px 0; }
 #poissons-mois .pm-ligne-info a { color: var(--accent); }
 #poissons-mois .pm-photo.wiki img { object-fit: cover !important; }
-#poissons-mois .pm-grande { margin: 12px 0 4px; border-radius: 12px; overflow: hidden; background: #f4f2ec; }
-#poissons-mois .pm-grande img { display: block; width: 100%; max-height: 320px; object-fit: cover; }
+#poissons-mois .pm-grande { margin: 12px 0 4px; }
+#poissons-mois .pm-grande { display: flex; justify-content: center; }
+#poissons-mois .pm-grande img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(60vh, 520px); object-fit: contain; border-radius: 12px; }
 #poissons-mois .pm-credit { font: 400 10px var(--mono); color: var(--discret); margin-bottom: 8px; }
 #poissons-mois .pm-credit a { color: inherit; }
 #poissons-mois .pm-avert { margin-top: 12px; font: 400 11px var(--mono); color: var(--discret); line-height: 1.5; }
