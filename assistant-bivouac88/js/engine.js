@@ -51,7 +51,9 @@ export function createEngine(knowledge) {
     const text = normalizeText(question);
     const trip = knowledge.tripData;
 
-    if (!trip || !trip.totaux || !Array.isArray(trip.etapes)) {
+    // Données du voyage absentes (API injoignable) : on laisse les
+    // intentions calculées répondre « réessaie dans un moment ».
+    if (!trip || !trip.totaux || trip.totaux.jours === undefined || !Array.isArray(trip.etapes) || !trip.etapes.length) {
       return null;
     }
 

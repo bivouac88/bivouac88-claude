@@ -1,7 +1,11 @@
 export async function loadKnowledge() {
   const knowledgeUrl = new URL("../data/knowledge.json", import.meta.url);
   const bibliothequeUrl = new URL("../data/bibliotheque.json", import.meta.url);
-  const voyageApiUrl = "https://script.google.com/macros/s/AKfycbyptX2-OXsxh8yXqk9Hi_ygvcxP1_4vD0AT-KzZPcTFzR9AfEKHbQnBvgi3Pvw5a-LL/exec?public=1";
+  // Même API que les pages (B88.API, commun.js), adresse de secours sinon.
+  const voyageApiUrl = (
+    (typeof window !== "undefined" && window.B88 && window.B88.API) ||
+    "https://script.google.com/macros/s/AKfycbyptX2-OXsxh8yXqk9Hi_ygvcxP1_4vD0AT-KzZPcTFzR9AfEKHbQnBvgi3Pvw5a-LL/exec"
+  ) + "?public=1";
   // Chargement de la base de connaissances habituelle
   const response = await fetch(knowledgeUrl, {
     cache: "no-store"
