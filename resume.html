@@ -433,7 +433,7 @@ function afficherStats(t, etapes) {
       lignes.push(fmtDec(kmFaits / PARIS_MARSEILLE, 1) + '× la distance Paris–Marseille déjà parcourue à vélo.');
     }
     if (restantsJours > 0) {
-      lignes.push('Encore ' + pluriel(restantsJours, 'étape') + ' avant la ligne d’arrivée.');
+      lignes.push('Encore ' + pluriel(restantsJours, 'étape') + (restantsJours > 1 ? ' prévues' : ' prévue') + ', et la route décidera du reste.');
     }
     if (lignes.length) {
       var titre = document.createElement('div');
