@@ -167,6 +167,30 @@ acceptées. Les données publiques ne sont chargées qu'une fois par page
   stations d'épuration… (`NOMS_EXCLUS` dans `peche/meteo.html`), sauf les
   lacs « pêche » et ceux ajoutés à la main.
 
+## Pêche : score par espèce et règles par pays
+
+Tout est dans `peche/meteo.html` (premier script), sans service externe :
+- `PROFILS` : 16 espèces d'eau douce. `eau` = plage de température
+  [début, début optimum, fin optimum, fin] en °C, `lum` = goût pour la
+  faible lumière (0-2), `nuit` = points la nuit, `vent` = un vent modéré
+  aide. Ajouter une espèce = une ligne (clé = slug du nom dans
+  `poissons.json`, pour retrouver sa photo et sa saison).
+- `evaluerPeche(espèce, heure)` part de 50 et ajoute/retire des points ;
+  `creneau()` cherche la meilleure fenêtre de la journée. L'espèce choisie
+  est gardée dans `localStorage` (`especePeche`).
+- Température de l'eau : estimée depuis 21 jours d'air. Hub'Eau (sondes
+  officielles) publie avec des mois de retard, donc inutilisable au jour le jour.
+- Pays : `peche/pays.json` (frontières Natural Earth simplifiées, 21 pays,
+  58 Ko, en cache hors ligne), point-dans-polygone côté page.
+- `REGLES` : fiche par pays (permis, liens officiels, notes). `fermetureFR()`
+  calcule les fermetures nationales françaises (brochet, truites, ombre ;
+  sandre et black-bass signalés « selon le département »). `ALERTES` :
+  espèces protégées (anguille, saumon, truite de mer). Les tailles et
+  quotas ne sont pas codés : ils varient selon l'arrêté local.
+- La section « À pêcher en… » prévient le bandeau via `window.B88Peche`
+  (`especes`, `profil`, `fermeture`, `choisir`). Tout élément portant
+  `data-cible="<slug>"` dans `#meteo` change l'espèce visée.
+
 ## Hors ligne (`sw.js`)
 
 Principe du projet : tout le site doit s'ouvrir sans réseau. `commun.js`
