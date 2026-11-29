@@ -11,6 +11,15 @@ abonnement. Trois briques indépendantes :
   de `data/bibliotheque.json` (ce qu'elle sait) et de `data/knowledge.json`
   (rubriques du site, politesse). Voir la section « Niamh » du README
   principal.
+  **Sa mémoire** (`js/memoire.js`) reste dans le navigateur du visiteur :
+  la conversation le suit de page en page (sessionStorage), son prénom et
+  le nombre de visites restent d'une visite à l'autre (localStorage),
+  « oublie mon prénom » efface tout. Elle salue selon l'heure, propose
+  trois questions par page (`pages.*.suggestions` de la bibliothèque) et
+  sait agir : « emmène-moi à la météo » ouvre la page, « lance la visite »
+  démarre la visite guidée. Elle connaît aussi les records (trajet nommé
+  seulement pour une étape faite), le compte à rebours du départ et les
+  poissons d'eau douce du mois (`peche/poissons.json`).
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 
@@ -20,7 +29,7 @@ GitHub vérifiée par le Worker Cloudflare (`js/admin-loader.js`), en ajoutant
 
 **Le ton de Niamh** (tutoiement, « on » pour le voyage, elfe espiègle et
 un peu cruche) est fixé dans `CHARTE-TON.md` : à relire avant d'écrire une
-réplique, dans le code comme dans le classeur. Banc d'essai : `node assistant-bivouac88/tests/banc-questions.mjs`
+réplique, dans le code comme dans la bibliothèque. Banc d'essai : `node assistant-bivouac88/tests/banc-questions.mjs`
 (questions dans `tests/banc-questions.json`).
 
 ## Ce qu'est une scène
