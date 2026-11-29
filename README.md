@@ -152,6 +152,21 @@ acceptées. Les données publiques ne sont chargées qu'une fois par page
 - Le **tampon de date** est positionné en absolu en bas de page, jamais
   dans le flux : un titre long ne peut plus passer dessous.
 
+## Pêche : photos et liens des espèces
+
+- `peche/especes-infos.json` (clé = nom français en slug) donne pour chaque
+  espèce la photo `peche/photos/wiki/<slug>.webp` (480 px, Wikimedia
+  Commons, auteur et licence affichés sous la photo), la fiche INPN et
+  l'article Wikipédia. Sans fiche, l'ancienne illustration
+  `peche/photos/<slug>.jpg` sert de repli.
+- Produit par le workflow GitHub « Photos des espèces (pêche) », lancé à la
+  main (onglet Actions → Run workflow), qui lit Wikidata et Commons.
+  Une photo mal choisie se remplace dans `.github/scripts/choix-photos.json`
+  (nom scientifique → fichier Commons), puis on relance le workflow.
+- La liste des lacs écarte côté page les mares, lavoirs, bassins d'orage,
+  stations d'épuration… (`NOMS_EXCLUS` dans `peche/meteo.html`), sauf les
+  lacs « pêche » et ceux ajoutés à la main.
+
 ## Hors ligne (`sw.js`)
 
 Principe du projet : tout le site doit s'ouvrir sans réseau. `commun.js`
