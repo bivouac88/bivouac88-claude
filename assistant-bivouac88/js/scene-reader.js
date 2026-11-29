@@ -999,7 +999,7 @@ const attachAll = () => {
   // Une scène enregistrée pour la même page, le même appareil et le même
   // déclencheur passe toujours devant.
 
-  const HAUTEUR_NIAMH_PX = 250;  // place à garder au-dessus de ses pieds
+  const HAUTEUR_NIAMH_PX = 190;  // place à garder au-dessus de ses pieds
   const DEMI_LARGEUR_PX = 45;    // demi-largeur, pour ne pas mordre un bloc
   const MARGE_PX = 12;
 
@@ -1069,12 +1069,18 @@ const attachAll = () => {
     // contre son bord droit, à l'intérieur.
     const place = 2 * DEMI_LARGEUR_PX + MARGE_PX;
     let x;
+    let piedsVoulus = cible.bottom;
     if (cible.left >= place) x = cible.left - DEMI_LARGEUR_PX - MARGE_PX;
     else if (L - cible.right >= place) x = cible.right + DEMI_LARGEUR_PX + MARGE_PX;
-    else x = cible.right - DEMI_LARGEUR_PX - MARGE_PX;
+    else {
+      // Bloc pleine largeur : perchée sur son bord haut, côté droit,
+      // pour ne rien cacher. Faute de place au-dessus, contre son bas.
+      x = cible.right - DEMI_LARGEUR_PX - MARGE_PX;
+      if (cible.top >= HAUTEUR_NIAMH_PX) piedsVoulus = cible.top;
+    }
 
-    // Pieds au bas du bloc, mais la tête reste à l'écran.
-    let pieds = borner(cible.bottom, HAUTEUR_NIAMH_PX, H - DOCK_BAS_PX);
+    // La tête reste toujours à l'écran.
+    let pieds = borner(piedsVoulus, HAUTEUR_NIAMH_PX, H - DOCK_BAS_PX);
 
     // Jamais derrière la carte de la visite : elle monte dessus, ou
     // se décale à côté si la carte est trop haute.
