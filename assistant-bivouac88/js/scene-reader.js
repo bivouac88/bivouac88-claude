@@ -444,7 +444,13 @@ if (!preview && !reprise && !canRun(scene)) return;
         item => String(item.id) === String(runningScene.id)
       );
 
+      // La visite passe avant tout : une scène de chargement « non
+      // interruptible » (qui tient la pose indéfiniment) ne doit pas
+      // bloquer Niamh pendant la visite.
+      const visitePrioritaire = tourActive && isTourScene(scene);
+
       if (
+        !visitePrioritaire &&
         currentDefinition &&
         currentDefinition.conditions?.interruptible === false
       ) {
