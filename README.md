@@ -165,7 +165,13 @@ acceptées. Les données publiques ne sont chargées qu'une fois par page
   (nom scientifique → fichier Commons), puis on relance le workflow.
 - La liste des lacs écarte côté page les mares, lavoirs, bassins d'orage,
   stations d'épuration… (`NOMS_EXCLUS` dans `peche/meteo.html`), sauf les
-  lacs « pêche » et ceux ajoutés à la main.
+  lacs « pêche » et ceux ajoutés à la main. Depuis le 29 novembre 2026, le
+  même filtre (`NOMS_EXCLUS_LACS`) est appliqué par `8_Lacs.gs` au scan et
+  à la publication : les deux sont à garder identiques.
+- Fermetures : la colonne P de l'onglet `Poissons` (5e champ de
+  `poissons.json`) porte la règle française de chaque espèce (remplie le
+  29 novembre 2026 par `9_Fermetures.gs`, à lancer une fois). L'alerte du
+  jour de `fermetureFR()` passe devant quand elle existe.
 
 ## Pêche : score par espèce et règles par pays
 
