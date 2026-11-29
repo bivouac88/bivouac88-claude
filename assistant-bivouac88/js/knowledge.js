@@ -126,33 +126,33 @@ function reponsePosition(trip) {
   const derniere = derniereEtapeFaite(etapes);
 
   if (derniere?.arrivee) {
-    return `La dernière étape publiée arrive à ${derniere.arrivee}. ` +
-      "Par sécurité, le site garde toujours une étape de retard sur la position réelle.";
+    return `D'après mes parchemins, la dernière étape publiée arrive à ${derniere.arrivee}. ` +
+      "Mais le site garde toujours une étape de retard, par sécurité : où on dort vraiment ce soir, c'est un secret. Même pour moi.";
   }
 
   if (etapes.length) {
-    return "Le voyage n'a pas encore vraiment commencé : la première étape n'est pas encore publiée.";
+    return "Pour l'instant, aucune étape n'est publiée : officiellement, on n'est nulle part. C'est très reposant.";
   }
 
-  return "Je n'arrive pas à joindre les données du voyage pour l'instant.";
+  return "Je n'arrive pas à joindre mes parchemins pour l'instant. Réessaie dans un moment ?";
 }
 
 function reponseChiffres(key, trip) {
   const t = trip?.totaux || {};
 
   if (t.jours === undefined) {
-    return "Je n'arrive pas à joindre les chiffres du voyage pour l'instant.";
+    return "Je n'arrive pas à joindre les chiffres pour l'instant. Réessaie dans un moment ?";
   }
 
   switch (key) {
     case "km_total_parcouru":
-      return `Nous avons parcouru ${fmtNombre(t.km_faits)} km sur ${fmtNombre(t.km_total)} km prévus.`;
+      return `On a parcouru ${fmtNombre(t.km_faits)} km sur ${fmtNombre(t.km_total)} prévus. Il en reste un peu. Beaucoup. Ne lui dis pas.`;
     case "km_total_prévu":
-      return `Le parcours complet fait ${fmtNombre(t.km_total)} km, en ${fmtNombre(t.jours)} étapes.`;
+      return `Le parcours prévu fait ${fmtNombre(t.km_total)} km, en ${fmtNombre(t.jours)} étapes. Pour l'instant : Tito change d'avis plus vite que de chaussettes.`;
     case "denivele_cumule":
-      return `Le dénivelé réalisé est de ${fmtNombre(t.denivele_fait)} m sur ${fmtNombre(t.denivele_total)} m prévus.`;
+      return `On a grimpé ${fmtNombre(t.denivele_fait)} m sur ${fmtNombre(t.denivele_total)} prévus. Moi, je n'ai rien senti.`;
     case "jours_velo":
-      return `${fmtNombre(t.jours_faits)} ${t.jours_faits > 1 ? "étapes réalisées" : "étape réalisée"} sur ${fmtNombre(t.jours)} au total.`;
+      return `${fmtNombre(t.jours_faits)} ${t.jours_faits > 1 ? "étapes faites" : "étape faite"} sur ${fmtNombre(t.jours)}. On avance, une sacoche après l'autre.`;
     default:
       return null;
   }
@@ -163,10 +163,10 @@ function reponseDate(key) {
 
   if (key === "jour_actuel") {
     const jour = maintenant.toLocaleDateString("fr-FR", { weekday: "long" });
-    return `Nous sommes ${jour}.`;
+    return `On est ${jour}. Je le sais, j'ai un calendrier dans la tête. Enfin, dans le navigateur.`;
   }
 
-  return `Nous sommes le ${maintenant.toLocaleDateString("fr-FR", {
+  return `On est le ${maintenant.toLocaleDateString("fr-FR", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -174,13 +174,24 @@ function reponseDate(key) {
   })}.`;
 }
 
+// Formulations de base, ajoutées à celles du classeur : la question de
+// position doit marcher même si l'onglet n'en propose pas.
+const FORMULATIONS_PAR_DEFAUT = {
+  region_actuelle: ["où es-tu", "t'es où", "tu es où", "où est tito", "où en est tito", "où êtes-vous", "vous êtes où", "où dormez-vous ce soir", "où dors-tu ce soir"],
+  km_total_parcouru: ["combien de km", "combien de kilomètres"],
+  jours_velo: ["depuis combien de jours"]
+};
+
 export function buildComputedIntents(liveData = {}, trip = {}) {
   const questionCatalog = liveData._questions || {};
   const intents = [];
 
   for (const key of COMPUTED_SHEET_KEYS) {
-    const formulations = questionCatalog[key];
-    if (!Array.isArray(formulations) || !formulations.length) continue;
+    const formulations = [
+      ...(questionCatalog[key] || []),
+      ...(FORMULATIONS_PAR_DEFAUT[key] || [])
+    ];
+    if (!formulations.length) continue;
 
     let answer;
 
@@ -225,8 +236,19 @@ const CONVERSATIONAL_SHEET_KEYS = new Set([
   "au_revoir"
 ]);
 
+// Formulations ajoutées à celles du classeur pour des questions
+// fréquentes qu'il ne prévoit pas encore.
+const FORMULATIONS_EN_PLUS = {
+  nom_bivouac88: ["pourquoi 88", "pourquoi bivouac88", "ça veut dire quoi 88"],
+  pluie: ["il pleut", "tu aimes la pluie"]
+};
+
 export function buildIntentsFromLiveData(liveData = {}) {
-  const questionCatalog = liveData._questions || {};
+  const questionCatalog = { ...(liveData._questions || {}) };
+
+  for (const [cle, extra] of Object.entries(FORMULATIONS_EN_PLUS)) {
+    if (questionCatalog[cle]) questionCatalog[cle] = [...questionCatalog[cle], ...extra];
+  }
   const responses = liveData._responses || {};
   const intents = [];
 
@@ -245,9 +267,23 @@ export function buildIntentsFromLiveData(liveData = {}) {
       continue;
     }
 
+    // Dans la colonne D, « {valeur} » est remplacé par la colonne B :
+    // la réplique garde le ton de Niamh et la valeur du jour (humeur,
+    // petit-déj, anecdote…) se met à jour sans retoucher la phrase.
+    const valeurPhrase = String(value || "").trim().replace(/\.{2,}$/, "…");
+    // « Une salade » devient « une salade » au milieu de la phrase
+    // (sauf un nom propre en majuscules, comme « UE »).
+    const valeurMinuscule = /^[A-ZÀ-Ý][a-zà-ÿ]/.test(valeurPhrase)
+      ? valeurPhrase[0].toLocaleLowerCase("fr") + valeurPhrase.slice(1)
+      : valeurPhrase;
+    const valeurPonctuee = /[.!?…]$/.test(valeurMinuscule) || !valeurMinuscule
+      ? valeurMinuscule
+      : valeurMinuscule + ".";
+    const avecValeur = text => text.replace(/\{valeur\}/g, valeurPonctuee);
+
     const answerVariants = customAnswer
-      ? customAnswer.split("||").map(a => a.trim()).filter(Boolean)
-      : [`Concernant ${key.replace(/_/g, " ")}, j'ai noté : ${value}.`];
+      ? customAnswer.split("||").map(a => avecValeur(a.trim())).filter(Boolean)
+      : [`Dans mes parchemins, à « ${key.replace(/_/g, " ")} », il y a : ${value}.`];
 
     intents.push({
       id: `sheet_${key}`,

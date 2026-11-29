@@ -14,7 +14,7 @@ const lire = f => JSON.parse(fs.readFileSync(path.join(racine, f), "utf8"));
 const k = await import(path.join(racine, "js/knowledge.js"));
 const { createEngine } = await import(path.join(racine, "js/engine.js"));
 
-const live = lire("data/niamh-data.json");
+const live = process.env.NIAMH_DATA ? JSON.parse(fs.readFileSync(process.env.NIAMH_DATA, "utf8")) : lire("data/niamh-data.json");
 const base = lire("data/knowledge.json");
 
 // Totaux fictifs, au format de l'API ?public=1.

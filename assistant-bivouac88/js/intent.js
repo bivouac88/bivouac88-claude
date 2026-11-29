@@ -66,6 +66,15 @@ const SYNONYMS = {
   ],
   peche: [
     "pecher", "pecheur", "pecheurs"
+  ],
+  solo: [
+    "seul", "seule", "tout seul", "toute seule"
+  ],
+  budget: [
+    "coute", "coutent", "cout", "argent", "prix"
+  ],
+  dejeuner: [
+    "dej", "petit dej"
   ]
 };
 

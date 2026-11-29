@@ -67,10 +67,10 @@ export function createEngine(knowledge) {
     ) {
       const e = etapes.find(item => !item.fait);
 
-      if (!e) return "Toutes les étapes sont terminées !";
+      if (!e) return "Toutes les étapes sont faites ! On a fini. Enfin, pour l'instant : Tito n'a jamais dit qu'il s'arrêtait.";
 
       // L'API ne donne que le nom de la prochaine étape, sans chiffres.
-      return `La prochaine étape est l'étape ${e.jour} : ${e.depart} vers ${e.arrivee}.`;
+      return `Prochaine étape, la ${e.jour} : de ${e.depart} à ${e.arrivee}. Les kilomètres, on te les dira une fois qu'ils seront dans les mollets de Tito.`;
     }
 
     // Détails d'une étape précise
@@ -81,8 +81,8 @@ export function createEngine(knowledge) {
 
       if (e) {
         return e.fait
-          ? `Étape ${e.jour} : ${e.depart} vers ${e.arrivee}, ${fmt(e.km)} km, ${fmt(e.denivele)} m de dénivelé. Cette étape est réalisée.`
-          : `Étape ${e.jour} : ${e.depart} vers ${e.arrivee}. C'est la prochaine, les détails arrivent une fois qu'elle est faite.`;
+          ? `Étape ${e.jour} : de ${e.depart} à ${e.arrivee}, ${fmt(e.km)} km et ${fmt(e.denivele)} m de dénivelé. Faite, et bien faite.`
+          : `Étape ${e.jour} : de ${e.depart} à ${e.arrivee}. C'est la prochaine : les détails arrivent une fois qu'elle est faite.`;
       }
     }
 
@@ -92,7 +92,7 @@ export function createEngine(knowledge) {
       text.includes("km parcourus") ||
       text.includes("distance parcourue")
     ) {
-      return `Nous avons parcouru ${fmt(t.km_faits)} km sur ${fmt(t.km_total)} km prévus.`;
+      return `On a parcouru ${fmt(t.km_faits)} km sur ${fmt(t.km_total)} prévus. Il en reste un peu. Beaucoup. Ne lui dis pas.`;
     }
 
     if (
@@ -100,14 +100,14 @@ export function createEngine(knowledge) {
       text.includes("km restants") ||
       text.includes("distance restante")
     ) {
-      return `Il reste ${fmt(t.km_restants)} km à parcourir.`;
+      return `Il reste ${fmt(t.km_restants)} km. Je compte, Tito pédale : chacun son talent.`;
     }
 
     if (
       text.includes("denivele") &&
       (text.includes("parcouru") || text.includes("fait") || text.includes("total"))
     ) {
-      return `Le dénivelé réalisé est de ${fmt(t.denivele_fait)} m sur ${fmt(t.denivele_total)} m prévus.`;
+      return `On a grimpé ${fmt(t.denivele_fait)} m sur ${fmt(t.denivele_total)} prévus. Moi, je n'ai rien senti.`;
     }
 
     if (
@@ -115,7 +115,7 @@ export function createEngine(knowledge) {
       text.includes("pourcentage du voyage") ||
       text.includes("progression du voyage")
     ) {
-      return `Le voyage est réalisé à ${fmt(t.avancement)} %.`;
+      return `On en est à ${fmt(t.avancement)} % du voyage. Évidemment, c'est grâce à moi.`;
     }
 
     if (
@@ -123,7 +123,7 @@ export function createEngine(knowledge) {
       text.includes("nombre d etapes") ||
       text.includes("etapes realisees")
     ) {
-      return `${fmt(t.jours_faits)} étapes réalisées sur ${fmt(t.jours)} au total.`;
+      return `${fmt(t.jours_faits)} ${Number(t.jours_faits) > 1 ? "étapes faites" : "étape faite"} sur ${fmt(t.jours)}. On avance, une sacoche après l'autre.`;
     }
 
     return null;
@@ -333,9 +333,9 @@ export function createEngine(knowledge) {
       intentId: intent.id,
       intentLabel: intent.label,
       text:
-        `On parlait de ${intent.label.toLowerCase()}. ` +
-        "Je garde le fil de notre conversation, mais je n'ai pas encore " +
-        "l'information précise que tu demandes. Tu peux préciser ?",
+        `On parlait de ${intent.label.toLowerCase()}, je suis le fil… ` +
+        "mais ça précisément, ce n'est pas dans mes parchemins. " +
+        "Tu peux me le demander autrement ?",
       related: getRelatedIntents(intent)
     };
   }
@@ -380,7 +380,7 @@ export function createEngine(knowledge) {
     if (!cleanQuestion) {
       return {
         type: "empty",
-        text: "Écris-moi une question et on regarde ça."
+        text: "Tu ne m'as rien écrit. C'est un test ? Je l'ai réussi ?"
       };
     }
 
@@ -439,7 +439,7 @@ export function createEngine(knowledge) {
     if (result.ambiguous.length) {
       response = {
         type: "clarification",
-        text: "J'hésite entre plusieurs sujets. Tu peux préciser ?",
+        text: "Là, j'hésite entre plusieurs choses (ça m'arrive, j'ai beaucoup de choses dans la tête). Tu parles duquel ?",
         choices: result.ambiguous
       };
     } else if (result.intent) {

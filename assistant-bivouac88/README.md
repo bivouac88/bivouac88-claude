@@ -17,6 +17,13 @@ L'éditeur de scènes (`js/controller.js`) ne se charge qu'après la connexion
 GitHub vérifiée par le Worker Cloudflare (`js/admin-loader.js`), en ajoutant
 `?edit=bivouac88admin` à l'adresse d'une page.
 
+**Le ton de Niamh** (tutoiement, « on » pour le voyage, elfe espiègle et
+un peu cruche) est fixé dans `CHARTE-TON.md` : à relire avant d'écrire une
+réplique, dans le code comme dans le classeur. Dans la colonne D de
+l'onglet `public_Niamh`, `{valeur}` insère la colonne B (humeur du jour,
+petit-déj…). Banc d'essai : `node assistant-bivouac88/tests/banc-questions.mjs`
+(questions dans `tests/banc-questions.json`).
+
 ## Ce qu'est une scène
 
 Une scène est une **chorégraphie muette** : une suite d'étapes, chacune avec
