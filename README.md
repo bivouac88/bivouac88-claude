@@ -313,6 +313,10 @@ dépôt. Un bouton « Publier » depuis le téléphone (le Worker écrirait
 `scenes-v2.json` dans le dépôt) est prévu mais pas encore fait : pour
 l'instant l'éditeur exporte le fichier, à remplacer à la main.
 
+**Sans scène enregistrée**, Niamh accompagne seule la visite guidée de
+chaque page puis se pose en bas à droite (détails dans
+`assistant-bivouac88/README.md`, « Niamh automatique »).
+
 **Téléphone.** Sous 768 px, une scène enregistrée pour PC est jouée en
 version automatique (même animation, Niamh dans le coin en bas à droite).
 Une scène enregistrée pour mobile avec le même déclencheur passe devant.

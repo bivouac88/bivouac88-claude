@@ -34,6 +34,27 @@ Niamh reste dans le coin en bas à droite, sans marche, et les bulles
 gardent leur place par défaut. Une scène enregistrée pour mobile avec le
 même déclencheur (même type, même événement) la remplace.
 
+## Niamh automatique (sans scène enregistrée)
+
+`scene-reader.js` fait vivre Niamh même quand aucune scène n'est prévue :
+
+- **Pendant la visite guidée**, sur chaque page, `tour.js` émet
+  `b88:visite-etape` (blocs présentés, carte de la visite). Sur PC, Niamh
+  se tient à gauche du bloc, sinon à droite, sinon perchée sur son bord
+  haut (bloc pleine largeur), jamais derrière la carte de la visite. Sur
+  téléphone, elle se tient sur la carte de la visite. Poses : `Happy` à la
+  première étape, `Thankfull` à la dernière, et entre les deux
+  `Classique_Pose`, `Reaching Out`, `Pose cool`, `Debout mains dos`.
+- **Au chargement et à la fin de la visite**, elle se pose en bas à droite
+  (`Standing`), prête à être interrogée. Si la page a sa propre scène de
+  chargement, c'est elle qui est rejouée.
+- Une scène enregistrée pour la même page, le même appareil et le même
+  déclencheur (`b88:NsurM`, chargement) passe toujours devant. La visite
+  interrompt une scène de chargement même « non interruptible ».
+
+Les réglages (hauteur de Niamh, marges, poses) sont en tête de la section
+« NIAMH AUTOMATIQUE » de `scene-reader.js`.
+
 ## Zones — le repère à utiliser
 
 Les pages portent des repères `data-niamh="…"` sur leurs blocs importants.
