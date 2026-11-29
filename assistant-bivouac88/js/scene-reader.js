@@ -50,9 +50,20 @@
     return rect.width > 0 && rect.height > 0 ? element : null;
   }
 
+  // Coin du téléphone : là où Niamh se tient par défaut (bas droite).
+  const DOCK_DROITE_PX = 70;
+  const DOCK_BAS_PX = 6;
+
   function resolvePoint(point) {
     if (!point || typeof point !== 'object') {
       return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    }
+
+    if (point.dock === true) {
+      return {
+        x: Math.max(DOCK_DROITE_PX, window.innerWidth - DOCK_DROITE_PX),
+        y: DOCK_BAS_PX
+      };
     }
 
     // Zone d'abord, ancien sélecteur ensuite, position d'écran en dernier.
@@ -894,16 +905,33 @@ function tryRun(scene) {
     const page = currentPage();
     const device = currentDevice();
 
-    scenes = data.scenes.filter(scene => {
-      return (
-        scene &&
-        scene.enabled === true &&
-        Array.isArray(scene.pages) &&
-        scene.pages.includes(page) &&
-        Array.isArray(scene.devices) &&
-        scene.devices.includes(device)
-      );
-    });
+    const surLaPage = scene => (
+      scene &&
+      scene.enabled === true &&
+      Array.isArray(scene.pages) &&
+      scene.pages.includes(page) &&
+      Array.isArray(scene.devices)
+    );
+
+    scenes = data.scenes.filter(
+      scene => surLaPage(scene) && scene.devices.includes(device)
+    );
+
+    // Téléphone : une scène PC sans équivalent mobile est jouée en
+    // version « coin d'écran » (voir versionMobileAuto). Une vraie scène
+    // mobile, enregistrée avec le même déclencheur, passe devant.
+    if (device === 'mobile') {
+      const declencheursMobiles = new Set(scenes.map(cleDeclencheur));
+
+      data.scenes
+        .filter(scene => (
+          surLaPage(scene) &&
+          scene.devices.includes('pc') &&
+          !scene.devices.includes('mobile') &&
+          !declencheursMobiles.has(cleDeclencheur(scene))
+        ))
+        .forEach(scene => scenes.push(versionMobileAuto(scene)));
+    }
 
     scenes.sort((a, b) => {
       return (Number(b.priority) || 0) - (Number(a.priority) || 0);
@@ -935,6 +963,42 @@ const attachAll = () => {
         once: true
       });
     }
+  }
+
+  // ---------------------------------------------------------------
+  // VERSION MOBILE AUTOMATIQUE
+  // ---------------------------------------------------------------
+
+  // Deux scènes « se remplacent » si elles partent du même déclencheur.
+  function cleDeclencheur(scene) {
+    const t = scene.trigger || {};
+    return [t.type || '', t.eventName || t.selector || ''].join('|');
+  }
+
+  // Les points PC visent des éléments placés pour un grand écran : sur
+  // téléphone, la mise en page empile tout et ces positions tombent
+  // n'importe où. La version auto garde la chorégraphie (animations,
+  // durées, pauses, orientation, enchaînements) et cale Niamh dans le
+  // coin, sans marche et avec les bulles à leur place par défaut.
+  function versionMobileAuto(scene) {
+    const points = {};
+
+    Object.keys(scene.points || {}).forEach(nom => {
+      points[nom] = { dock: true, mode: 'follow' };
+    });
+
+    return {
+      ...scene,
+      devices: ['mobile'],
+      autoMobile: true,
+      points,
+      steps: (scene.steps || []).map(step => ({
+        ...step,
+        move: { type: 'instant' },
+        bubble: { x: 0, y: 0 },
+        form: { x: 0, y: 0 }
+      }))
+    };
   }
 
   // ---------------------------------------------------------------
