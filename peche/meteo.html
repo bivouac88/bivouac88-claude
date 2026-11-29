@@ -249,6 +249,11 @@ body.pause .couche-nuages, body.pause .sc, body.pause #fond-meteo::after { anima
 #poissons-mois .pm-an span.now { outline: 1.5px solid var(--accent); outline-offset: 1px; }
 #poissons-mois .pm-ligne-info { font: 400 12px var(--mono); color: var(--discret); padding: 3px 0; }
 #poissons-mois .pm-ligne-info a { color: var(--accent); }
+#poissons-mois .pm-photo.wiki img { object-fit: cover !important; }
+#poissons-mois .pm-grande { margin: 12px 0 4px; border-radius: 12px; overflow: hidden; background: #f4f2ec; }
+#poissons-mois .pm-grande img { display: block; width: 100%; max-height: 320px; object-fit: cover; }
+#poissons-mois .pm-credit { font: 400 10px var(--mono); color: var(--discret); margin-bottom: 8px; }
+#poissons-mois .pm-credit a { color: inherit; }
 #poissons-mois .pm-avert { margin-top: 12px; font: 400 11px var(--mono); color: var(--discret); line-height: 1.5; }
 @media (max-width: 900px) { .hero-meteo .temp { font-size: 54px; } }
 </style>
@@ -1190,9 +1195,16 @@ var SOUS_GROUPES = {
   function statut(r) { var m = /Statut : ([^.]*)\./.exec(r[5] || ''); return m ? m[1] : ''; }
   function rang(r) { var s = statut(r).toLowerCase(); return s.indexOf('commune') === 0 ? 0 : (s.indexOf('indigène') === 0 ? 1 : 2); }
   function alerte(r) { return (r[5] || '').indexOf('Vérifier impérativement') >= 0; }
+  // Photos libres (Wikimedia Commons) et liens INPN / Wikipédia : especes-infos.json,
+  // produit par le workflow « Photos des espèces ». Sans fiche, l'ancienne illustration sert.
+  var INFOS = {};
+  function info(r) { return INFOS[slug(r[0])] || {}; }
+  function srcPhoto(r) { var f = info(r); return /^photos\/wiki\/[a-z0-9-]+\.webp$/.test(f.photo || '') ? f.photo : 'photos/' + slug(r[0]) + '.jpg'; }
   function photo(r) {
-    return '<span class="pm-photo"><img src="photos/' + slug(r[0]) + '.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain" onerror="this.parentNode.textContent=\'🐟\'"></span>';
+    var wiki = !!info(r).photo;
+    return '<span class="pm-photo' + (wiki ? ' wiki' : '') + '"><img src="' + esc(srcPhoto(r)) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain" onerror="this.parentNode.textContent=\'🐟\'"></span>';
   }
+  function lienSur(u, debut) { return typeof u === 'string' && u.indexOf(debut) === 0; }
   function especesDuMois() {
     return liste.filter(function (r) {
       return r[3].charAt(mois) === '1' && (milieu === 'mer') === !!GROUPES_MER[r[2]] && (groupe === 'tous' || r[2] === groupe);
@@ -1203,8 +1215,14 @@ var SOUS_GROUPES = {
     for (var k = 0; k < 12; k++) an += '<span class="' + (r[3].charAt(k) === '1' ? 'on' : '') + (k === moisNow ? ' now' : '') + '" title="' + MOIS[k] + '">' + MOIS_C[k] + '</span>';
     var note = (r[5] || '').replace(/^Statut : [^.]*\.\s*/, '');
 var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon le pays' : '<a href="' + LIEN_REGLES + '" target="_blank" rel="noopener">Réglementation (Wallonie)</a>';
-    if (/^https:\/\//.test(r[6] || '')) liens += ' · <a href="' + esc(r[6]) + '" target="_blank" rel="noopener">Fiche FishBase</a>';
-    return '<div class="pm-detail"><h3>' + esc(r[0]) + '</h3><div class="pm-sci">' + esc(r[1]) + '</div>'
+    var f = info(r);
+    if (lienSur(f.inpn, 'https://inpn.mnhn.fr/')) liens += ' · <a href="' + esc(f.inpn) + '" target="_blank" rel="noopener">Fiche INPN (officielle)</a>';
+    if (lienSur(f.wiki, 'https://fr.wikipedia.org/')) liens += ' · <a href="' + esc(f.wiki) + '" target="_blank" rel="noopener">Wikipédia</a>';
+    if (/^https:\/\//.test(r[6] || '')) liens += ' · <a href="' + esc(r[6]) + '" target="_blank" rel="noopener">FishBase</a>';
+    var grande = f.photo ? '<div class="pm-grande"><img src="' + esc(srcPhoto(r)) + '" alt="' + esc(r[0]) + '" loading="lazy"></div>'
+      + '<div class="pm-credit">Photo : ' + esc(f.auteur || 'auteur inconnu') + (f.licence ? ' · ' + esc(f.licence) : '')
+      + (lienSur(f.source, 'https://commons.wikimedia.org/') ? ' · <a href="' + esc(f.source) + '" target="_blank" rel="noopener">Wikimedia Commons</a>' : '') + '</div>' : '';
+    return '<div class="pm-detail"><h3>' + esc(r[0]) + '</h3><div class="pm-sci">' + esc(r[1]) + '</div>' + grande
       + '<div class="pm-an">' + an + '</div>'
       + '<div class="pm-ligne-info">Groupe : ' + esc(r[2]) + (statut(r) ? ' · ' + esc(statut(r)) : '') + '</div>'
       + (note ? '<div class="pm-ligne-info">' + esc(note) + '</div>' : '')
@@ -1253,6 +1271,13 @@ var liens = GROUPES_MER[r[2]] ? 'Réglementation maritime : à vérifier selon l
     document.addEventListener('b88-groupe-hero', function (e) {
     if (milieu !== 'douce' || groupe === 'tous' || !liste.length) return;
     groupe = e.detail; choisi = null; dessiner();
+  });
+  B88.chargerAvecCache({
+    cle: 'b88-especes-infos-v1',
+    url: 'especes-infos.json',
+    valide: function (d) { return !!(d && d.especes && typeof d.especes === 'object'); },
+    afficher: function (d) { INFOS = d.especes; if (liste.length) dessiner(); },
+    messageErreur: function () {}
   });
   // Cache local « stale-while-revalidate » : affichage immédiat dès la 2e visite.
   B88.chargerAvecCache({
