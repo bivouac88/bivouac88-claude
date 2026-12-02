@@ -155,11 +155,13 @@ const VITESSE = {
 // ne jamais attendre au début ni en marchant.
 //
 // animations.json et les fichiers ont été tirés de Nouvelle_IA.glb (le
-// fichier d'origine, gardé comme source) par outils/decouper-glb.mjs.
+// fichier d'origine, dans l'historique git, commit d84a090) par
+// outils/decouper-glb.mjs ; les animations Mixamo ajoutées ensuite, par
+// outils/cuire-mixamo.cjs.
 const PRECHARGER = ['Angry', 'Standing', 'Running'];
 
-// Animations ajoutées plus tard, prises sur Mixamo : déposer le fichier
-// dans Assets/animations/ et ajouter une ligne ici.
+// Pour essayer un FBX Mixamo brut sans le cuire : le déposer dans
+// Assets/animations/ et ajouter une ligne ici.
 //   fichier : chemin depuis ce dossier js/ (.fbx tel que Mixamo le donne)
 //   nom     : le nom utilisé dans les scènes, les humeurs et l'outil admin
 //   vitesse : 1 = normal (même principe que VITESSE ci-dessus)

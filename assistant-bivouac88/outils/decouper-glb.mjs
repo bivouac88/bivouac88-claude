@@ -1,4 +1,5 @@
-// Découpe Nouvelle_IA.glb (Niamh + toutes ses animations, ~10 Mo) en :
+// Découpe Nouvelle_IA.glb (Niamh + toutes ses animations, ~10 Mo ; retiré du
+// dépôt, à récupérer dans l'historique : git show d84a090:assistant-bivouac88/Assets/Nouvelle_IA.glb) en :
 //   Assets/Niamh.glb                      Niamh seule, sans animation
 //   Assets/animations/<nom>.glb           une animation par fichier
 //   Assets/animations/animations.json     la liste (nom, fichier, durée)

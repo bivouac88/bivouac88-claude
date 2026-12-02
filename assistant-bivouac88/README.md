@@ -8,9 +8,10 @@ abonnement. Trois briques indépendantes :
   seule, ~330 Ko). Ses animations sont chacune dans un petit fichier de
   `Assets/animations/` (liste : `animations.json`), téléchargé seulement
   la première fois qu'elle s'en sert ; `Angry`, `Standing` et `Running`
-  partent dès l'arrivée (`PRECHARGER`). Ces fichiers sont tirés de
-  `Assets/Nouvelle_IA.glb` (l'original avec tout, 10 Mo, plus chargé par
-  le site) par `outils/decouper-glb.mjs`.
+  partent dès l'arrivée (`PRECHARGER`). Ces fichiers ont été tirés
+  de l'ancien `Assets/Nouvelle_IA.glb` (l'original avec tout, 10 Mo, retiré
+  du dépôt ; il reste dans l'historique, commit `d84a090`) par
+  `outils/decouper-glb.mjs`.
 - **Le dialogue** (`js/dialogue.js`, `js/engine.js`, `js/knowledge.js`) :
   la bulle et le champ de saisie. C'est le seul endroit où Niamh parle. Ses
   réponses viennent de l'API publique (chiffres, position, mot du soir),
