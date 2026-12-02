@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_lisezmoi": "Bibliothèque de Niamh : ce qu'elle sait en dehors des chiffres du voyage. Une entrée = un sujet. keywords = façons de poser la question ; answers = répliques (une tirée au hasard), dans le ton de CHARTE-TON.md. 'ville' : l'entrée ne s'active que si cette ville apparaît dans une étape publiée (sécurité : ne jamais dévoiler le parcours à venir). 'conversational' : politesse, identité (pas retenue comme sujet en cours). 'pages' : message d'ouverture et description par page (body[data-page]). pages.<page>.suggestions : 3 questions proposées en boutons à l'ouverture du dialogue (_defaut sinon). answers_saison : répliques selon la saison en cours (hiver, printemps, ete, automne ; _autre pour les autres saisons), remplace answers quand la saison y figure. saisons.<saison>.arrivee : remarques sur la nouvelle tenue, dites une seule fois par visiteur et par saison, à l'ouverture.",
+  "_lisezmoi": "Bibliothèque de Niamh : ce qu'elle sait en dehors des chiffres du voyage. Une entrée = un sujet. keywords = façons de poser la question ; answers = répliques (une tirée au hasard), dans le ton de CHARTE-TON.md. 'ville' : l'entrée ne s'active que si cette ville apparaît dans une étape publiée (sécurité : ne jamais dévoiler le parcours à venir). 'conversational' : politesse, identité (pas retenue comme sujet en cours). 'pages' : message d'ouverture et description par page (body[data-page]). pages.<page>.suggestions : 3 questions proposées en boutons à l'ouverture du dialogue (_defaut sinon). answers_saison : répliques selon la saison en cours (hiver, printemps, ete, automne ; _autre pour les autres saisons), remplace answers quand la saison y figure. saisons.<saison>.arrivee : remarques sur la nouvelle tenue, dites une seule fois par visiteur et par saison, à l'ouverture. Jours spéciaux (js/saison.js, FETES, aucune fête religieuse : la nature et le voyage) : ils utilisent les mêmes clés, ex. answers_saison.fin_annee et saisons.fin_annee.arrivee ; ils passent avant la saison.",
   "entrees": [
     {
       "id": "petit_dej",
@@ -902,6 +902,10 @@
         ],
         "_autre": [
           "Ma tenue de base : des feuilles, une ceinture et beaucoup d'assurance. Ça suffit largement."
+        ],
+        "fin_annee": [
+          "Tenue de fin d'année : bonnet rouge à pompon blanc, écharpe et pull. C'est la nuit la plus longue de l'année, alors je brille un peu plus. Évidemment.",
+          "Bonnet rouge, bordure blanche, pompon qui pendouille. Tito dit que j'ai l'air d'un lutin. Une lutine très élégante, alors."
         ]
       }
     },
@@ -963,6 +967,10 @@
         ],
         "_autre": [
           "Mon bonnet ? Il est rangé dans la sacoche jusqu'à l'hiver. Avec l'écharpe et le pull. (Tito râle, ça prend de la place.)"
+        ],
+        "fin_annee": [
+          "Mon bonnet rouge, c'est pour les fêtes de fin d'année. Le pompon pend sur le côté, c'est fait exprès. (Il ne tient pas droit.)",
+          "Bonnet rouge jusqu'au jour de l'an, puis je remets mon bonnet tricoté. Je change de tête plus souvent que Tito."
         ]
       }
     },
@@ -1060,6 +1068,9 @@
         ],
         "_autre": [
           "Une elfe verte aux oreilles pointues, habillée de feuilles. Élégante, évidemment."
+        ],
+        "fin_annee": [
+          "Une elfe verte aux oreilles pointues, en bonnet rouge à pompon blanc. Festive, évidemment."
         ]
       }
     },
@@ -1221,6 +1232,34 @@
         "Merci. J'ai fait des efforts. Enfin, c'est Tito qui en a fait, mais je les porte mieux que lui.",
         "Évidemment que je suis bien habillée. Mais merci de l'avoir remarqué."
       ]
+    },
+    {
+      "id": "bonnes_fetes",
+      "theme": "niamh",
+      "conversational": true,
+      "keywords": [
+        "bonnes fêtes",
+        "joyeuses fêtes",
+        "joyeux noël",
+        "bonne année",
+        "meilleurs voeux",
+        "bonne fin d'année",
+        "tu fêtes noël",
+        "tu fêtes le nouvel an",
+        "bon réveillon",
+        "c'est quoi ta fête préférée"
+      ],
+      "answers_saison": {
+        "fin_annee": [
+          "Bonnes fêtes à toi aussi ! Moi, je fête le solstice : à partir de maintenant, les jours rallongent. Tito, lui, fête surtout le chocolat.",
+          "Merci ! Que tes fêtes soient douces et que ta nouvelle année roule bien. Sans crevaison, idéalement.",
+          "Bonnes fêtes ! Les elfes fêtent la nuit la plus longue de l'année. Après, la lumière revient. C'est beau, hein ? (Je l'ai lu dans mes feuilles.)"
+        ],
+        "_autre": [
+          "C'est gentil, mais on n'y est pas encore ! Reviens fin décembre, j'aurai même un bonnet rouge.",
+          "Les fêtes ? Pas encore. Moi, je fête surtout les saisons qui changent. Et les kilomètres de Tito."
+        ]
+      }
     }
   ],
   "pages": {
@@ -1313,6 +1352,13 @@
         "C'est l'automne : mes feuilles sont devenues rousses, et j'ai sorti mon parapluie. Pour la pluie, évidemment. Et pour avoir l'air mystérieuse.",
         "Automne en Belgique : j'ai sorti le parapluie. Tito dit qu'ici, c'est une saison qui dure toute l'année.",
         "Je sors le parapluie dès que je ne bouge plus. Quand je danse, je le range, je ne suis pas folle."
+      ]
+    },
+    "fin_annee": {
+      "arrivee": [
+        "T'as vu mon bonnet rouge ? C'est la fin d'année, la nuit la plus longue est passée. Bonnes fêtes !",
+        "Bonnet rouge, pompon blanc : je suis en tenue de fête. Les jours vont rallonger, on peut sortir les guirlandes. (Tito n'a pas de guirlande. Il a une frontale.)",
+        "Bonnes fêtes ! J'ai sorti le bonnet rouge jusqu'au jour de l'an. Après, retour au bonnet tricoté, je ne suis pas une elfe de luxe."
       ]
     }
   }

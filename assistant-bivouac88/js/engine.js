@@ -730,8 +730,8 @@ export function createEngine(knowledge, options = {}) {
       return `Me revoilà ! ${page || "On continue ? Je n'ai rien oublié."}`;
     }
 
-    // Nouvelle saison pour ce visiteur : elle montre sa tenue.
-    const saison = options.saison || knowledge.saison;
+    // Nouvelle saison (ou jour spécial) pour ce visiteur : elle montre sa tenue.
+    const saison = options.saison || knowledge.fete || knowledge.saison;
     const remarques = knowledge.saisons?.[saison]?.arrivee;
     const presentationDabord = premiere && Number(visiteur.visites) <= 1;
     if (avecMemoire && saison && !presentationDabord && Array.isArray(remarques) && remarques.length && !saisonDejaAnnoncee(saison)) {

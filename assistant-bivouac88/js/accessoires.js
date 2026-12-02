@@ -56,6 +56,42 @@ export const FABRIQUES = {
     return groupe;
   },
 
+  // Bonnet de fin d'année : rouge, bordure et pompon blancs, pointe qui
+  // retombe sur le côté (cône en tronçons de plus en plus penchés).
+  bonnet_fetes({ couleur = '#b3161d', blanc = '#f6f1e7' } = {}) {
+    const groupe = new THREE.Group();
+    const rouge = matiere(couleur);
+    const calotte = new THREE.Mesh(
+      new THREE.SphereGeometry(0.6, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+      matiere(couleur, { side: THREE.DoubleSide })
+    );
+    calotte.scale.set(1, 0.75, 1.12);
+    groupe.add(calotte);
+    // La pointe : chaque tronçon part du bout du précédent, un peu plus penché.
+    let parent = groupe;
+    let base = 0.42;
+    const troncons = [[0.36, 0.42, 0.2], [0.24, 0.34, 0.55], [0.13, 0.32, 0.75], [0.04, 0.3, 0.6]];
+    troncons.forEach(([rayonHaut, hauteur, penche], i) => {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(rayonHaut, base, hauteur, 24, 1, true), rouge);
+      t.position.y = hauteur / 2;
+      const pivot = new THREE.Group();
+      pivot.position.y = i === 0 ? 0.3 : troncons[i - 1][1];
+      pivot.rotation.z = -penche;
+      pivot.add(t);
+      parent.add(pivot);
+      parent = pivot;
+      base = rayonHaut;
+    });
+    const boule = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), matiere(blanc));
+    boule.position.y = troncons[troncons.length - 1][1] + 0.05;
+    parent.add(boule);
+    const bordure = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.11, 12, 32), matiere(blanc));
+    bordure.rotation.x = Math.PI / 2;
+    bordure.scale.set(1, 1.12, 1);
+    groupe.add(bordure);
+    return groupe;
+  },
+
   // Écharpe : un tour de cou et un pan qui tombe devant.
   echarpe({ couleur = '#9b2335', rayure = '#f3ead8' } = {}) {
     const groupe = new THREE.Group();
@@ -334,6 +370,7 @@ export const FABRIQUES = {
 // animations : leur place est réglée sur la pose de la première, et dans
 // une autre (coucou, roue…) ils flotteraient n'importe où.
 export const EMPLACEMENTS = {
+  bonnet_fetes: { os: 'mixamorigHead', position: [0, 0.42, -0.05], rotation: [-0.25, 0, 0], echelle: 1.05 },
   bonnet: { os: 'mixamorigHead', position: [0, 0.42, -0.05], rotation: [-0.25, 0, 0], echelle: 1.05 },
   echarpe: { os: 'mixamorigNeck', position: [0, 0.05, 0.03], echelle: 1.1 },
   fleur: { os: 'mixamorigHead', position: [0.34, 0.74, 0.2], rotation: [0, 0.6, 0.3], echelle: 1.7 },

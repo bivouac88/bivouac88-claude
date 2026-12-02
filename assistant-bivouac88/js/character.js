@@ -3,7 +3,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js/+esm';
 import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js/+esm';
 import { accrocher, EMPLACEMENTS } from './accessoires.js';
-import { saisonDemandee } from './saison.js';
+import { tenueDemandee } from './saison.js';
 
 const CONFIG = {
   // Niamh seule (maillage, squelette, textures), sans aucune animation.
@@ -202,10 +202,15 @@ const SAISONS = {
     texture: '../Assets/saisons/hiver.jpg', // feuilles givrées, haut en pull
     accessoires: ['bonnet', 'echarpe'],
   },
+  // Jours spéciaux (js/saison.js, FETES) : une tenue de saison retouchée.
+  fin_annee: {
+    texture: '../Assets/saisons/hiver.jpg',
+    accessoires: ['bonnet_fetes', 'echarpe'],
+  },
 };
 
 // La saison suit la date (js/saison.js), forçable avec ?saison=hiver.
-let saisonActuelle = saisonDemandee();
+let saisonActuelle = tenueDemandee();
 const MODELE_SAISON = SAISONS[saisonActuelle]?.modele
   ? new URL(SAISONS[saisonActuelle].modele, import.meta.url).href
   : CONFIG.modelUrl;

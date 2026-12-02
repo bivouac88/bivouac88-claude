@@ -256,6 +256,7 @@ async function initDialogue(character) {
     lib_apparence: "Classique_Pose",
     lib_changer_tenue: "Excited",
     lib_qui_habille: "Pose chill main tete",
+    lib_bonnes_fetes: "Excited",
     tito: "Pose chill main tete",
     fishing_weather: "Fishing",
     calc_poissons_mois: "Fishing",

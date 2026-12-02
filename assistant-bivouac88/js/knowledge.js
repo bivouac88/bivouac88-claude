@@ -1,4 +1,4 @@
-import { saisonDemandee } from "./saison.js";
+import { saisonDemandee, feteDemandee } from "./saison.js";
 export async function loadKnowledge() {
   const knowledgeUrl = new URL("../data/knowledge.json", import.meta.url);
   const bibliothequeUrl = new URL("../data/bibliotheque.json", import.meta.url);
@@ -71,6 +71,7 @@ export async function loadKnowledge() {
   // Ce qu'elle dit d'elle-même quand sa tenue change (engine.js).
   knowledge.saisons = bibliotheque.saisons || {};
   knowledge.saison = saisonDemandee();
+  knowledge.fete = feteDemandee(); // jour spécial (fin_annee…) ou null
 
   // Poissons de saison (même fichier que la page Météo et pêche).
   let poissons = null;
@@ -329,27 +330,28 @@ function villesPubliees(trip) {
 
 // Une entrée peut avoir des réponses selon la saison (answers_saison :
 // printemps, ete, automne, hiver, et _autre pour les saisons non citées),
-// pour les questions sur la tenue de Niamh.
-function reponsesDe(entree, saison) {
+// pour les questions sur la tenue de Niamh. Un jour spécial (fin_annee…)
+// passe avant la saison quand l'entrée prévoit une réponse pour lui.
+function reponsesDe(entree, saison, fete) {
   const parSaison = entree.answers_saison;
   if (parSaison && typeof parSaison === "object") {
-    const liste = parSaison[saison] || parSaison._autre;
+    const liste = (fete && parSaison[fete]) || parSaison[saison] || parSaison._autre;
     if (Array.isArray(liste) && liste.length) return liste;
   }
   return Array.isArray(entree.answers) ? entree.answers : [];
 }
 
-export function buildLibraryIntents(bibliotheque = {}, trip = {}, saison = saisonDemandee()) {
+export function buildLibraryIntents(bibliotheque = {}, trip = {}, saison = saisonDemandee(), fete = feteDemandee()) {
   const publiees = villesPubliees(trip);
 
   return (bibliotheque.entrees || [])
-    .filter(e => e && e.id && Array.isArray(e.keywords) && reponsesDe(e, saison).length)
+    .filter(e => e && e.id && Array.isArray(e.keywords) && reponsesDe(e, saison, fete).length)
     .filter(e => !e.ville || publiees.has(sansAccents(e.ville)))
     .map(e => ({
       id: `lib_${e.id}`,
       label: e.theme ? `${e.theme} : ${e.id.replace(/_/g, " ")}` : e.id.replace(/_/g, " "),
       keywords: e.keywords,
-      answers: reponsesDe(e, saison),
+      answers: reponsesDe(e, saison, fete),
       source: "sheet",
       conversational: e.conversational === true
     }));
