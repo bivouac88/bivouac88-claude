@@ -6,7 +6,7 @@ La jupe courte = les triangles verts (couleur des feuilles dans la texture
 d'origine) entre les hauteurs 0,5 et 1,1 (Niamh mesure 1,7).
 
 Avec --jambes : cache aussi les jambes (triangles portés par les os des
-cuisses et des tibias, au-dessus de mi-mollet, hauteur 0,3 : le bas des
+cuisses et des tibias, au-dessus de la cheville, hauteur 0,2 : le bas des
 jambes reste visible pour combler l'écart avec l'ourlet), pour les robes longues
 (Nouvel An) : les jambes ne passent plus à travers la robe.
 
@@ -46,7 +46,7 @@ if '--jambes' in sys.argv:
     sur_jambe = np.array([J[i, np.argmax(W[i])] in jambes for i in range(len(P))])
     dessin = ImageDraw.Draw(masque)
     for t in T:
-        if sur_jambe[t].all() and P[t, 1].min() > 0.3:
+        if sur_jambe[t].all() and P[t, 1].min() > 0.2:
             dessin.polygon([(UV[i, 0] * 512, UV[i, 1] * 512) for i in t], fill=0)
     masque = masque.filter(ImageFilter.MinFilter(3))
 masque.save(sortie)
