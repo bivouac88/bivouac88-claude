@@ -12,7 +12,9 @@ import {
   retenirPrenom,
   oublierVisiteur,
   compterVisite,
-  noterInstantane
+  noterInstantane,
+  saisonDejaAnnoncee,
+  noterSaisonAnnoncee
 } from "./memoire.js";
 import { questionsDuQuiz, lireNombre, corriger } from "./quiz.js";
 
@@ -714,12 +716,28 @@ export function createEngine(knowledge, options = {}) {
   // Salutation (heure, prénom, retour) puis message de la page.
   // Une conversation déjà entamée sur une autre page reprend sans
   // tout répéter.
+  // Un tout nouveau visiteur reçoit d'abord la présentation ; la remarque
+  // sur la tenue de saison attend l'ouverture suivante.
+  let premiereOuverture = true;
+
   function getWelcomeMessage() {
     const page = getPageWelcomeMessage();
+    const premiere = premiereOuverture;
+    premiereOuverture = false;
     const dejaParle = history.some(m => m.role === "user");
 
     if (dejaParle) {
       return `Me revoilà ! ${page || "On continue ? Je n'ai rien oublié."}`;
+    }
+
+    // Nouvelle saison pour ce visiteur : elle montre sa tenue.
+    const saison = options.saison || knowledge.saison;
+    const remarques = knowledge.saisons?.[saison]?.arrivee;
+    const presentationDabord = premiere && Number(visiteur.visites) <= 1;
+    if (avecMemoire && saison && !presentationDabord && Array.isArray(remarques) && remarques.length && !saisonDejaAnnoncee(saison)) {
+      noterSaisonAnnoncee(saison);
+      const remarque = remarques[Math.floor(Math.random() * remarques.length)];
+      return `${salutation(true)} ${remarque}`;
     }
 
     const nouvelles = !depuisAnnonce ? phraseDepuis() : null;
