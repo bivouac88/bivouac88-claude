@@ -1,0 +1,1 @@
+Dépose ici les FBX Mixamo (Without Skin). Ils seront convertis en GLB puis retirés.
