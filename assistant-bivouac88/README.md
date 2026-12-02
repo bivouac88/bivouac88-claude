@@ -4,7 +4,13 @@ Assistant local en HTML / CSS / JavaScript natif, sans service externe ni
 abonnement. Trois briques indépendantes :
 
 - **Le personnage** (`js/character.js`) : l'avatar 3D, ses animations, sa
-  position et sa zone cliquable. Le modèle est `Assets/Nouvelle_IA.glb`.
+  position et sa zone cliquable. Le modèle est `Assets/Niamh.glb` (Niamh
+  seule, ~330 Ko). Ses animations sont chacune dans un petit fichier de
+  `Assets/animations/` (liste : `animations.json`), téléchargé seulement
+  la première fois qu'elle s'en sert ; `Angry`, `Standing` et `Running`
+  partent dès l'arrivée (`PRECHARGER`). Ces fichiers sont tirés de
+  `Assets/Nouvelle_IA.glb` (l'original avec tout, 10 Mo, plus chargé par
+  le site) par `outils/decouper-glb.mjs`.
 - **Le dialogue** (`js/dialogue.js`, `js/engine.js`, `js/knowledge.js`) :
   la bulle et le champ de saisie. C'est le seul endroit où Niamh parle. Ses
   réponses viennent de l'API publique (chiffres, position, mot du soir),
@@ -31,13 +37,10 @@ abonnement. Trois briques indépendantes :
   Certaines animations du GLB ont été exportées à 60 images/s et
   paraissent au ralenti : la table `VITESSE` de `js/character.js` les
   rejoue deux fois plus vite.
-  **Animations en plus** : une animation Mixamo peut être ajoutée sans
-  retoucher le GLB. Déposer le fichier (FBX Mixamo, « Without Skin », ou
-  GLB) dans `Assets/animations/` et l'ajouter à `ANIMATIONS_EN_PLUS` dans
-  `js/character.js` (nom, vitesse, en boucle ou non). Elle se charge après
-  Niamh, le mouvement est reporté sur son squelette (orientation des os et
-  taille corrigées), et elle apparaît dans l'outil admin et pour les
-  scènes / humeurs sous le nom choisi.
+  **Animations en plus** : une animation Mixamo (FBX, « Without Skin »)
+  se dépose dans `Assets/animations/` et s'ajoute à `ANIMATIONS_EN_PLUS`
+  dans `js/character.js`. Chargée au besoin comme les autres, son
+  mouvement est reporté sur le squelette de Niamh.
   **Tenues de saison** : table `SAISONS` de `js/character.js`. Niamh n'a
   qu'une texture de couleur (512 × 512) : une tenue = une copie repeinte
   de cette texture, posée dans `Assets/saisons/`. La saison suit la date

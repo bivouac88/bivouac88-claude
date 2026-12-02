@@ -4,7 +4,11 @@ import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples
 import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js/+esm';
 
 const CONFIG = {
-  modelUrl: new URL('../Assets/Nouvelle_IA.glb', import.meta.url).href,
+  // Niamh seule (maillage, squelette, textures), sans aucune animation.
+  modelUrl: new URL('../Assets/Niamh.glb', import.meta.url).href,
+  // Liste de ses animations : une par fichier, chargée seulement au moment
+  // où elle sert (voir « Animations » plus bas).
+  animationsUrl: new URL('../Assets/animations/animations.json', import.meta.url).href,
   heightPx: 45,
   canvasHeightPx: 220,
   bottomOffsetPx: 6,
@@ -141,24 +145,25 @@ const VITESSE = {
   'Thankfull': 2,
 };
 
-// --- Animations en plus (fichiers séparés) ---
-// Pour ajouter une animation sans retoucher le gros fichier Nouvelle_IA.glb :
-// la télécharger sur Mixamo (même squelette « mixamorig » que Niamh),
-// déposer le fichier dans Assets/animations/, puis ajouter une ligne ici.
+// --- Animations ---
+// Chaque animation est un petit fichier à part dans Assets/animations/,
+// listé dans animations.json (nom, fichier, durée). Niamh s'affiche sans
+// attendre ; une animation n'est téléchargée que la première fois qu'on la
+// demande, puis gardée. Celles de PRECHARGER partent tout de suite, pour
+// ne jamais attendre au début ni en marchant.
 //
-//   fichier : chemin depuis ce dossier js/ (.fbx tel que Mixamo le donne,
-//             ou .glb)
+// animations.json et les fichiers ont été tirés de Nouvelle_IA.glb (le
+// fichier d'origine, gardé comme source) par outils/decouper-glb.mjs.
+const PRECHARGER = ['Angry', 'Standing', 'Running'];
+
+// Animations ajoutées plus tard, prises sur Mixamo : déposer le fichier
+// dans Assets/animations/ et ajouter une ligne ici.
+//   fichier : chemin depuis ce dossier js/ (.fbx tel que Mixamo le donne)
 //   nom     : le nom utilisé dans les scènes, les humeurs et l'outil admin
 //   vitesse : 1 = normal (même principe que VITESSE ci-dessus)
-//   boucle  : false = jouée une seule fois puis figée sur la dernière image
-//             (salut, applaudissement…) ; par défaut elle tourne en boucle
-//
-// Réglages conseillés sur Mixamo : Format FBX Binary, Skin « Without Skin »
-// (fichier léger, seul le mouvement compte), 30 images/s, In Place coché
-// pour les marches et courses.
-//
-// Elles se chargent après Niamh, sans la retarder ; tant qu'une animation
-// n'est pas arrivée, la demander affiche juste un avertissement en console.
+//   boucle  : false = jouée une fois puis figée sur la dernière image
+// Sur Mixamo : FBX Binary, Skin « Without Skin », 30 images/s, In Place
+// coché pour les marches et courses.
 const ANIMATIONS_EN_PLUS = [
   // { fichier: '../Assets/animations/Waving.fbx', nom: 'Salut', boucle: false },
 ];
@@ -175,7 +180,7 @@ const ANIMATIONS_EN_PLUS = [
 //             (plus rapide qu'une texture, mais touche aussi la peau)
 //   modele  : un autre fichier .glb complet, seulement si un jour une
 //             saison a vraiment besoin d'une autre forme. Il doit garder le
-//             squelette mixamorig et contenir ses animations.
+//             squelette mixamorig de Niamh.
 const SAISONS = {
   printemps: {},
   ete: {},
@@ -218,7 +223,16 @@ let currentName = null;
 
 function playAnimation(name) {
   if (!actions[name]) {
-    console.warn('[character] animation introuvable :', name);
+    if (!catalogue.has(name)) {
+      console.warn('[character] animation introuvable :', name);
+      return;
+    }
+    // Pas encore téléchargée : on la charge, et on la lance si elle est
+    // toujours celle demandée à son arrivée.
+    currentName = name;
+    chargerClip(name).then(() => {
+      if (currentName === name) playAnimation(name);
+    });
     return;
   }
 
@@ -366,17 +380,40 @@ function adapterClip(clip, racine) {
   return new THREE.AnimationClip(clip.name, clip.duration, nouvellesPistes);
 }
 
-function chargerAnimation(fichier) {
-  const url = new URL(fichier, import.meta.url).href;
-  const estFbx = /\.fbx$/i.test(fichier);
+// Catalogue : nom -> { fichier, duree, vitesse, boucle, mixamo }
+const catalogue = new Map();
+const chargements = new Map();
+
+const catalogueCharge = fetch(CONFIG.animationsUrl)
+  .then(reponse => reponse.json())
+  .then(liste => {
+    for (const entree of liste) {
+      catalogue.set(entree.nom, {
+        url: new URL(entree.fichier, CONFIG.animationsUrl).href,
+        duree: entree.duree,
+      });
+    }
+    for (const entree of ANIMATIONS_EN_PLUS) {
+      catalogue.set(entree.nom, {
+        url: new URL(entree.fichier, import.meta.url).href,
+        duree: 0, // connue une fois chargée
+        vitesse: entree.vitesse,
+        boucle: entree.boucle,
+        mixamo: /\.fbx$/i.test(entree.fichier),
+      });
+    }
+  })
+  .catch(erreur => console.error('[character] liste des animations illisible :', erreur));
+
+function lireFichier(entree) {
   return new Promise((resolve, reject) => {
-    if (estFbx) {
-      new FBXLoader().load(url, (objet) => resolve({
+    if (entree.mixamo) {
+      new FBXLoader().load(entree.url, objet => resolve({
         clips: objet.animations,
         racine: objet,
       }), undefined, reject);
     } else {
-      loader.load(url, (gltf) => resolve({
+      loader.load(entree.url, gltf => resolve({
         clips: gltf.animations,
         racine: gltf.scene,
       }), undefined, reject);
@@ -384,39 +421,26 @@ function chargerAnimation(fichier) {
   });
 }
 
-async function chargerAnimationsEnPlus() {
-  if (!ANIMATIONS_EN_PLUS.length) return;
-  const ajoutees = [];
-
-  for (const entree of ANIMATIONS_EN_PLUS) {
-    try {
-      const { clips, racine } = await chargerAnimation(entree.fichier);
-      if (!clips || !clips.length) {
-        console.warn('[character] aucune animation dans', entree.fichier);
-        continue;
-      }
-      const clip = adapterClip(clips[0], racine);
-      const nom = ajouterClip(clip, {
-        nom: entree.nom,
-        vitesse: entree.vitesse,
+function chargerClip(nom) {
+  if (actions[nom]) return Promise.resolve();
+  if (!chargements.has(nom)) {
+    const entree = catalogue.get(nom);
+    chargements.set(nom, lireFichier(entree).then(({ clips, racine }) => {
+      if (!clips || !clips.length) throw new Error('fichier sans animation');
+      // Un fichier Mixamo n'a pas les os orientés comme Niamh : on reporte
+      // le mouvement. Ses propres fichiers, eux, se jouent tels quels.
+      const clip = entree.mixamo ? adapterClip(clips[0], racine) : clips[0];
+      ajouterClip(clip, {
+        nom,
+        vitesse: entree.vitesse || VITESSE[nom],
         boucle: entree.boucle,
       });
-      // Même tableau que celui déjà lu par les autres scripts.
-      if (!window.characterAnimations.includes(nom)) {
-        window.characterAnimations.push(nom);
-      }
-      ajoutees.push(nom);
-    } catch (erreur) {
-      console.warn('[character] animation non chargée :', entree.fichier, erreur);
-    }
-  }
-
-  if (ajoutees.length) {
-    console.info('[character] animations en plus :', ajoutees);
-    document.dispatchEvent(new CustomEvent('b88:animations-ready', {
-      detail: { animations: window.characterAnimations, ajoutees }
+    }).catch(erreur => {
+      chargements.delete(nom); // pourra être retentée plus tard
+      console.warn('[character] animation non chargée :', nom, erreur);
     }));
   }
+  return chargements.get(nom);
 }
 
 // --- Application d'une tenue de saison ---
@@ -499,13 +523,8 @@ loader.setDRACOLoader(dracoLoader);
 loader.load(
   MODELE_SAISON,
 
-  (gltf) => {
+  async (gltf) => {
     const model = gltf.scene;
-
-    console.info(
-      '[character] animations disponibles :',
-      gltf.animations.map(animation => animation.name)
-    );
 
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
@@ -534,18 +553,19 @@ loader.load(
     hipsRepos = hipsBase ? hipsBase.position.clone() : null;
     model.traverse(objet => reposNiamh.set(objet.name, objet.quaternion.clone()));
 
-    for (const clip of gltf.animations) {
-      ajouterClip(clip, { vitesse: VITESSE[clip.name] });
+    appliquerSaison(saisonActuelle);
+
+    await catalogueCharge;
+    for (const nom of PRECHARGER) {
+      if (catalogue.has(nom)) chargerClip(nom);
     }
     playAnimation('Angry');
 
-    window.characterAnimations = gltf.animations.map(a => a.name);
+    window.characterAnimations = [...catalogue.keys()];
+    console.info('[character] animations disponibles :', window.characterAnimations);
     document.dispatchEvent(new CustomEvent('b88:animations-ready', {
       detail: { animations: window.characterAnimations }
     }));
-
-    appliquerSaison(saisonActuelle);
-    chargerAnimationsEnPlus();
   },
 
   undefined,
@@ -578,8 +598,10 @@ window.characterCurrentAnimation = () => currentName;
 // Durée réelle d'une animation en secondes, vitesse comprise.
 window.characterAnimationDuration = (name) => {
   const action = actions[name];
-  if (!action) return 0;
-  return action.getClip().duration / (action.timeScale || 1);
+  if (action) return action.getClip().duration / (action.timeScale || 1);
+  const entree = catalogue.get(name);
+  if (!entree) return 0;
+  return entree.duree / (entree.vitesse || VITESSE[name] || 1);
 };
 
 // Tenues de saison : saison en cours, liste, et changement à la main
