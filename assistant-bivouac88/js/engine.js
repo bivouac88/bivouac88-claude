@@ -107,7 +107,7 @@ export function createEngine(knowledge, options = {}) {
     if (!liste.length) {
       quizEnCours = null;
       quizPosees.clear();
-      return "J'ai vidé mes parchemins à questions ! Reviens quand on aura roulé un peu, j'en aurai des nouvelles. (Ou redemande-moi un quiz, je recommence au début. Je n'ai pas honte.)";
+      return "Je n'ai plus de questions sur mes feuilles ! Reviens quand on aura roulé un peu, j'en aurai des nouvelles. (Ou redemande-moi un quiz, je recommence au début. Je n'ai pas honte.)";
     }
     const q = liste[Math.floor(Math.random() * liste.length)];
     quizEnCours = q;
@@ -519,7 +519,7 @@ export function createEngine(knowledge, options = {}) {
       intentLabel: intent.label,
       text:
         `On parlait de ${intent.label.toLowerCase()}, je suis le fil… ` +
-        "mais ça précisément, ce n'est pas dans mes parchemins. " +
+        "mais ça précisément, ce n'est pas dans mes feuilles. " +
         "Tu peux me le demander autrement ?",
       related: getRelatedIntents(intent)
     };
