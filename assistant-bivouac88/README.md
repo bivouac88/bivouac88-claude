@@ -31,6 +31,18 @@ abonnement. Trois briques indépendantes :
   Certaines animations du GLB ont été exportées à 60 images/s et
   paraissent au ralenti : la table `VITESSE` de `js/character.js` les
   rejoue deux fois plus vite.
+  **Animations en plus** : une animation Mixamo peut être ajoutée sans
+  retoucher le GLB. Déposer le fichier (FBX Mixamo, « Without Skin », ou
+  GLB) dans `Assets/animations/` et l'ajouter à `ANIMATIONS_EN_PLUS` dans
+  `js/character.js` (nom, vitesse, en boucle ou non). Elle se charge après
+  Niamh, le mouvement est reporté sur son squelette (orientation des os et
+  taille corrigées), et elle apparaît dans l'outil admin et pour les
+  scènes / humeurs sous le nom choisi.
+  **Tenues de saison** : table `SAISONS` de `js/character.js`. Niamh n'a
+  qu'une texture de couleur (512 × 512) : une tenue = une copie repeinte
+  de cette texture, posée dans `Assets/saisons/`. La saison suit la date
+  (`DEBUT_SAISONS`), se force avec `?saison=hiver` dans l'adresse, ou
+  `characterSetSaison('hiver')` dans la console. Saison vide = look de base.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 

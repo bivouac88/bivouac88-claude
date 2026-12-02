@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/+esm';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm';
 import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js/+esm';
+import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js/+esm';
 
 const CONFIG = {
   modelUrl: new URL('../Assets/Nouvelle_IA.glb', import.meta.url).href,
@@ -140,6 +141,78 @@ const VITESSE = {
   'Thankfull': 2,
 };
 
+// --- Animations en plus (fichiers séparés) ---
+// Pour ajouter une animation sans retoucher le gros fichier Nouvelle_IA.glb :
+// la télécharger sur Mixamo (même squelette « mixamorig » que Niamh),
+// déposer le fichier dans Assets/animations/, puis ajouter une ligne ici.
+//
+//   fichier : chemin depuis ce dossier js/ (.fbx tel que Mixamo le donne,
+//             ou .glb)
+//   nom     : le nom utilisé dans les scènes, les humeurs et l'outil admin
+//   vitesse : 1 = normal (même principe que VITESSE ci-dessus)
+//   boucle  : false = jouée une seule fois puis figée sur la dernière image
+//             (salut, applaudissement…) ; par défaut elle tourne en boucle
+//
+// Réglages conseillés sur Mixamo : Format FBX Binary, Skin « Without Skin »
+// (fichier léger, seul le mouvement compte), 30 images/s, In Place coché
+// pour les marches et courses.
+//
+// Elles se chargent après Niamh, sans la retarder ; tant qu'une animation
+// n'est pas arrivée, la demander affiche juste un avertissement en console.
+const ANIMATIONS_EN_PLUS = [
+  // { fichier: '../Assets/animations/Waving.fbx', nom: 'Salut', boucle: false },
+];
+
+// --- Tenues de saison ---
+// Niamh est un seul maillage avec une seule texture de couleur (512 x 512,
+// Ch34_1001_Diffuse). Une tenue de saison = une copie repeinte de cette
+// texture : même modèle, même squelette, mêmes animations, rien d'autre à
+// refaire. Laisser une saison vide = le look de base.
+//
+//   texture : image qui remplace la texture de couleur (même découpage que
+//             l'originale, exportée sans la retourner)
+//   teinte  : couleur multipliée sur toute la texture, ex. '#ffd8b0'
+//             (plus rapide qu'une texture, mais touche aussi la peau)
+//   modele  : un autre fichier .glb complet, seulement si un jour une
+//             saison a vraiment besoin d'une autre forme. Il doit garder le
+//             squelette mixamorig et contenir ses animations.
+const SAISONS = {
+  printemps: {},
+  ete: {},
+  automne: {},
+  hiver: {},
+};
+
+// Premier jour de chaque saison (mois, jour). Pour changer de calendrier,
+// ex. saisons météo (1er mars, 1er juin…), il suffit de modifier ces dates.
+const DEBUT_SAISONS = [
+  { saison: 'printemps', mois: 3, jour: 20 },
+  { saison: 'ete', mois: 6, jour: 21 },
+  { saison: 'automne', mois: 9, jour: 22 },
+  { saison: 'hiver', mois: 12, jour: 21 },
+];
+
+function saisonDuJour(date = new Date()) {
+  const aujourdHui = (date.getMonth() + 1) * 100 + date.getDate();
+  let saison = 'hiver'; // du 1er janvier au début du printemps
+  for (const debut of DEBUT_SAISONS) {
+    if (aujourdHui >= debut.mois * 100 + debut.jour) saison = debut.saison;
+  }
+  return saison;
+}
+
+// Forcer une saison pour tester : ?saison=hiver dans l'adresse de la page.
+function saisonDemandee() {
+  const forcee = new URLSearchParams(window.location.search).get('saison');
+  if (forcee && SAISONS[forcee]) return forcee;
+  return saisonDuJour();
+}
+
+let saisonActuelle = saisonDemandee();
+const MODELE_SAISON = SAISONS[saisonActuelle]?.modele
+  ? new URL(SAISONS[saisonActuelle].modele, import.meta.url).href
+  : CONFIG.modelUrl;
+
 // --- Gestion des animations ---
 let currentName = null;
 
@@ -160,6 +233,262 @@ function playAnimation(name) {
   console.info('[character] animation :', name);
 }
 
+// --- Ajout des animations au mélangeur ---
+let personnage = null;
+let hipsBase = null;
+let hipsRepos = null; // position du bassin au repos, lue avant toute animation
+const reposNiamh = new Map(); // rotation de chaque os au repos, idem
+
+function ajouterClip(clip, { nom, vitesse, boucle } = {}) {
+  if (nom) clip.name = nom;
+  const action = mixer.clipAction(clip);
+  if (boucle === false) {
+    action.setLoop(THREE.LoopOnce, 1);
+    action.clampWhenFinished = true;
+  } else {
+    action.setLoop(THREE.LoopRepeat, Infinity);
+  }
+  action.timeScale = vitesse || 1;
+  actions[clip.name] = action;
+  return clip.name;
+}
+
+// Une animation venue d'un fichier Mixamo séparé ne peut pas être jouée
+// telle quelle : le fichier Mixamo et le GLB de Niamh (passé par Blender)
+// n'orientent pas les os de la même façon au repos, ni dans les mêmes
+// unités. Joué brut, elle aurait les jambes à l'horizontale ou
+// s'envolerait. On « reporte » donc le mouvement : pour chaque os, on
+// mesure de combien il tourne par rapport à sa pose de repos dans le
+// fichier, et on applique la même rotation à l'os de Niamh. Le bassin
+// (Hips) garde aussi ses déplacements, remis à la taille de Niamh.
+
+// Rotation d'un os dans le repère du personnage entier, pose de repos.
+function rotationGlobale(os, racine, reposLocaux) {
+  const rotation = new THREE.Quaternion();
+  let courant = os;
+  while (courant && courant !== racine) {
+    const locale = reposLocaux?.get(courant.name) || courant.quaternion;
+    rotation.premultiply(locale);
+    courant = courant.parent;
+  }
+  return rotation;
+}
+
+function matriceDuParent(os, racine, reposLocaux) {
+  const matrice = new THREE.Matrix4();
+  let courant = os.parent;
+  while (courant && courant !== racine) {
+    const locale = new THREE.Matrix4().compose(
+      courant.position,
+      reposLocaux?.get(courant.name) || courant.quaternion,
+      courant.scale
+    );
+    matrice.premultiply(locale);
+    courant = courant.parent;
+  }
+  return matrice;
+}
+
+function adapterClip(clip, racine) {
+  if (!racine || !personnage) return clip;
+  const pistes = new Map(); // nom de l'os -> piste de rotation
+  let pisteBassin = null;
+  for (const piste of clip.tracks) {
+    const [os, propriete] = piste.name.split('.');
+    if (propriete === 'quaternion') pistes.set(os, piste);
+    if (os === 'mixamorigHips' && propriete === 'position') pisteBassin = piste;
+  }
+
+  // Os présents des deux côtés, parents avant enfants.
+  const ordre = [];
+  personnage.traverse(objet => {
+    if (pistes.has(objet.name) && racine.getObjectByName(objet.name)) ordre.push(objet.name);
+  });
+  if (!ordre.length) return clip;
+
+  const repos = {};
+  for (const nom of ordre) {
+    const source = racine.getObjectByName(nom);
+    const cible = personnage.getObjectByName(nom);
+    repos[nom] = {
+      source: rotationGlobale(source, racine),
+      cible: rotationGlobale(cible, personnage, reposNiamh),
+      parentCible: rotationGlobale(cible.parent, personnage, reposNiamh),
+      parentSource: rotationGlobale(source.parent, racine),
+      nomParent: ordre.includes(source.parent.name) ? source.parent.name : null,
+    };
+    repos[nom].inverseSource = repos[nom].source.clone().invert();
+  }
+
+  // Les clés de Mixamo tombent aux mêmes instants pour tous les os.
+  const temps = pistes.get(ordre[0]).times;
+  const lecteurs = Object.fromEntries(ordre.map(nom => [nom, pistes.get(nom).createInterpolant()]));
+  const valeurs = Object.fromEntries(ordre.map(nom => [nom, new Float32Array(temps.length * 4)]));
+  const globaleSource = {};
+  const globaleCible = {};
+  const locale = new THREE.Quaternion();
+
+  for (let k = 0; k < temps.length; k++) {
+    for (const nom of ordre) {
+      const r = repos[nom];
+      locale.fromArray(lecteurs[nom].evaluate(temps[k]));
+      const parentSource = r.nomParent ? globaleSource[r.nomParent] : r.parentSource;
+      const parentCible = r.nomParent ? globaleCible[r.nomParent] : r.parentCible;
+      globaleSource[nom] = parentSource.clone().multiply(locale);
+      // Rotation par rapport au repos dans le fichier, appliquée au repos de Niamh.
+      globaleCible[nom] = globaleSource[nom].clone().multiply(r.inverseSource).multiply(r.cible);
+      parentCible.clone().invert().multiply(globaleCible[nom]).toArray(valeurs[nom], k * 4);
+    }
+  }
+
+  const nouvellesPistes = ordre.map(nom =>
+    new THREE.QuaternionKeyframeTrack(`${nom}.quaternion`, temps, valeurs[nom]));
+
+  // Déplacements du bassin : repère du fichier -> repère de Niamh, à sa taille.
+  const hipsSource = racine.getObjectByName('mixamorigHips');
+  if (pisteBassin && hipsSource && hipsBase && hipsRepos) {
+    const versSource = matriceDuParent(hipsSource, racine);
+    const versCible = matriceDuParent(hipsBase, personnage, reposNiamh);
+    const hauteurSource = hipsSource.position.clone().applyMatrix4(versSource).y;
+    const hauteurCible = hipsRepos.clone().applyMatrix4(versCible).y;
+    const echelle = hauteurSource ? hauteurCible / hauteurSource : 1;
+    const inverseCible = versCible.clone().invert();
+    const position = new THREE.Vector3();
+    const valeursBassin = new Float32Array(pisteBassin.values.length);
+    for (let i = 0; i < pisteBassin.values.length; i += 3) {
+      position.fromArray(pisteBassin.values, i).applyMatrix4(versSource)
+        .multiplyScalar(echelle).applyMatrix4(inverseCible).toArray(valeursBassin, i);
+    }
+    nouvellesPistes.push(new THREE.VectorKeyframeTrack(
+      'mixamorigHips.position', pisteBassin.times, valeursBassin));
+  }
+
+  return new THREE.AnimationClip(clip.name, clip.duration, nouvellesPistes);
+}
+
+function chargerAnimation(fichier) {
+  const url = new URL(fichier, import.meta.url).href;
+  const estFbx = /\.fbx$/i.test(fichier);
+  return new Promise((resolve, reject) => {
+    if (estFbx) {
+      new FBXLoader().load(url, (objet) => resolve({
+        clips: objet.animations,
+        racine: objet,
+      }), undefined, reject);
+    } else {
+      loader.load(url, (gltf) => resolve({
+        clips: gltf.animations,
+        racine: gltf.scene,
+      }), undefined, reject);
+    }
+  });
+}
+
+async function chargerAnimationsEnPlus() {
+  if (!ANIMATIONS_EN_PLUS.length) return;
+  const ajoutees = [];
+
+  for (const entree of ANIMATIONS_EN_PLUS) {
+    try {
+      const { clips, racine } = await chargerAnimation(entree.fichier);
+      if (!clips || !clips.length) {
+        console.warn('[character] aucune animation dans', entree.fichier);
+        continue;
+      }
+      const clip = adapterClip(clips[0], racine);
+      const nom = ajouterClip(clip, {
+        nom: entree.nom,
+        vitesse: entree.vitesse,
+        boucle: entree.boucle,
+      });
+      // Même tableau que celui déjà lu par les autres scripts.
+      if (!window.characterAnimations.includes(nom)) {
+        window.characterAnimations.push(nom);
+      }
+      ajoutees.push(nom);
+    } catch (erreur) {
+      console.warn('[character] animation non chargée :', entree.fichier, erreur);
+    }
+  }
+
+  if (ajoutees.length) {
+    console.info('[character] animations en plus :', ajoutees);
+    document.dispatchEvent(new CustomEvent('b88:animations-ready', {
+      detail: { animations: window.characterAnimations, ajoutees }
+    }));
+  }
+}
+
+// --- Application d'une tenue de saison ---
+let materiaux = [];
+let texturesDeBase = new Map();
+const texturesSaison = new Map();
+
+function memoriserMateriaux() {
+  if (materiaux.length || !personnage) return;
+  personnage.traverse(objet => {
+    if (!objet.isMesh) return;
+    for (const materiau of [].concat(objet.material)) {
+      if (!materiaux.includes(materiau)) {
+        materiaux.push(materiau);
+        texturesDeBase.set(materiau, {
+          map: materiau.map,
+          color: materiau.color.clone(),
+        });
+      }
+    }
+  });
+}
+
+function chargerTexture(fichier) {
+  const url = new URL(fichier, import.meta.url).href;
+  if (!texturesSaison.has(url)) {
+    texturesSaison.set(url, new THREE.TextureLoader().loadAsync(url).then(texture => {
+      // Mêmes réglages que les textures lues dans le GLB.
+      texture.flipY = false;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    }));
+  }
+  return texturesSaison.get(url);
+}
+
+async function appliquerSaison(nom) {
+  const tenue = SAISONS[nom];
+  if (!tenue || !personnage) return;
+  memoriserMateriaux();
+  saisonActuelle = nom;
+
+  let texture = null;
+  if (tenue.texture) {
+    try {
+      texture = await chargerTexture(tenue.texture);
+    } catch (erreur) {
+      console.warn('[character] texture de saison introuvable :', tenue.texture, erreur);
+    }
+  }
+  if (saisonActuelle !== nom) return; // une autre saison a été demandée entre-temps
+
+  for (const materiau of materiaux) {
+    const base = texturesDeBase.get(materiau);
+    if (texture) {
+      // Garder le placement de l'originale (répétition, filtrage).
+      if (base.map) {
+        texture.wrapS = base.map.wrapS;
+        texture.wrapT = base.map.wrapT;
+      }
+      materiau.map = texture;
+    } else {
+      materiau.map = base.map;
+    }
+    materiau.color.copy(base.color);
+    if (tenue.teinte) materiau.color.multiply(new THREE.Color(tenue.teinte));
+    materiau.needsUpdate = true;
+  }
+  console.info('[character] tenue :', nom);
+  document.dispatchEvent(new CustomEvent('b88:saison', { detail: { saison: nom } }));
+}
+
 // --- Chargement du modèle GLB ---
 const dracoLoader = new DRACOLoader();
 dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
@@ -168,7 +497,7 @@ const loader = new GLTFLoader();
 loader.setDRACOLoader(dracoLoader);
 
 loader.load(
-  CONFIG.modelUrl,
+  MODELE_SAISON,
 
   (gltf) => {
     const model = gltf.scene;
@@ -200,12 +529,13 @@ loader.load(
     scene.add(runner);
 
     mixer = new THREE.AnimationMixer(model);
+    personnage = model;
+    hipsBase = model.getObjectByName('mixamorigHips');
+    hipsRepos = hipsBase ? hipsBase.position.clone() : null;
+    model.traverse(objet => reposNiamh.set(objet.name, objet.quaternion.clone()));
 
     for (const clip of gltf.animations) {
-      const action = mixer.clipAction(clip);
-      action.setLoop(THREE.LoopRepeat, Infinity);
-      action.timeScale = VITESSE[clip.name] || 1;
-      actions[clip.name] = action;
+      ajouterClip(clip, { vitesse: VITESSE[clip.name] });
     }
     playAnimation('Angry');
 
@@ -213,6 +543,9 @@ loader.load(
     document.dispatchEvent(new CustomEvent('b88:animations-ready', {
       detail: { animations: window.characterAnimations }
     }));
+
+    appliquerSaison(saisonActuelle);
+    chargerAnimationsEnPlus();
   },
 
   undefined,
@@ -247,6 +580,19 @@ window.characterAnimationDuration = (name) => {
   const action = actions[name];
   if (!action) return 0;
   return action.getClip().duration / (action.timeScale || 1);
+};
+
+// Tenues de saison : saison en cours, liste, et changement à la main
+// (outil admin, tests). Le changement de modèle complet, lui, demande de
+// recharger la page avec ?saison=…
+window.characterSaison = () => saisonActuelle;
+window.characterSaisons = () => Object.keys(SAISONS);
+window.characterSetSaison = (nom) => {
+  if (!SAISONS[nom]) {
+    console.warn('[character] saison inconnue :', nom);
+    return;
+  }
+  appliquerSaison(nom);
 };
 
 window.characterMoveTo = (x, y) => {
