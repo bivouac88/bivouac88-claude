@@ -485,7 +485,7 @@ export const EMPLACEMENTS = {
   chapeau: { os: 'mixamorigHead', position: [0, 0.55, -0.03], rotation: [0.08, 0, 0], echelle: 1.0 },
   cocktail: { os: 'mixamorigRightHand', position: [0.02, -0.05, 0.2], echelle: 1.4, pendant: ['Standing'] },
   chapeau_pointu: { os: 'mixamorigHead', position: [0, 0.55, -0.03], rotation: [-0.08, 0, 0], echelle: 1.0 },
-  lanterne: { os: 'mixamorigRightHand', position: [-0.5, 0.15, 0.35], rotation: [0, 0.35, 0], echelle: 0.85, pendant: ['Standing'] }, // écartée de la robe de Samhain
+  lanterne: { os: 'mixamorigRightHand', position: [0, 0, 0.1], rotation: [-0.35, 0.35, -0.9], echelle: 0.9, pendant: ['Standing'] }, // anse en main, citrouille penchée vers l'extérieur (loin de la robe)
   parapluie: { os: 'mixamorigRightHand', position: [0, -0.05, 0.12], rotation: [0, 0, -0.12], pendant: ['Standing'] },
 };
 
