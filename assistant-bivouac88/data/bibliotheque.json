@@ -1198,7 +1198,7 @@
       ],
       "answers_saison": {
         "hiver": [
-          "L'hiver, je porte une longue robe blanche en pointes de givre, jusqu'aux chevilles. Très chic. Et enfin chaud aux genoux."
+          "L'hiver, je porte une longue robe blanche, avec une surjupe de pointes de givre. Très chic. Et enfin chaud aux genoux."
         ],
         "printemps": [
           "Ma robe est en feuilles. Au printemps elles repoussent toutes neuves, vert tendre. Je suis comme neuve aussi."
@@ -1207,10 +1207,10 @@
           "Ma robe est en feuilles, vert profond l'été. Comme un arbre en pleine forme. Moi aussi."
         ],
         "automne": [
-          "Cet automne, j'ai une robe longue de feuilles mortes, jusqu'aux mollets. Rousses, dorées, brunes : j'ai pris toutes les couleurs de la forêt. Elles ne tombent pas, je les ai collées."
+          "Ma robe est en feuilles, et l'automne elles deviennent rousses. Elles ne tombent pas, je les ai collées."
         ],
         "fin_annee": [
-          "L'hiver, je porte une longue robe blanche en pointes de givre, jusqu'aux chevilles. Très chic. Et enfin chaud aux genoux."
+          "L'hiver, je porte une longue robe blanche, avec une surjupe de pointes de givre. Très chic. Et enfin chaud aux genoux."
         ],
         "samhain": [
           "Pour Samhain, robe courte en lambeaux violets, bord couleur citrouille. Elle est déchirée exprès. Enfin, en grande partie."
@@ -1396,7 +1396,7 @@
         "T'as vu mon bonnet ? L'hiver est là, j'ai sorti le pull et l'écharpe. Tito dit que je n'ai pas froid, vu que je vis dans un téléphone. Il n'a jamais été dans une sacoche en décembre.",
         "Nouvelle tenue : bonnet, écharpe, pull en laine. Je l'ai tricoté moi-même. (Non. Mais j'aurais pu.)",
         "C'est l'hiver, alors je me suis emmitouflée. Les feuilles de ma robe ont givré, c'est normal. (Enfin, je crois.)",
-        "L'hiver est là : nouvelle robe longue, blanche comme le givre. Avec le bonnet et l'écharpe, je suis parée. Tito, lui, a juste deux polaires."
+        "L'hiver est là : longue robe blanche et surjupe de givre. Avec le bonnet et l'écharpe, je suis parée. Tito, lui, a juste deux polaires."
       ]
     },
     "printemps": {
@@ -1417,8 +1417,7 @@
       "arrivee": [
         "C'est l'automne : mes feuilles sont devenues rousses, et j'ai sorti mon parapluie. Pour la pluie, évidemment. Et pour avoir l'air mystérieuse.",
         "Automne en Belgique : j'ai sorti le parapluie. Tito dit qu'ici, c'est une saison qui dure toute l'année.",
-        "Je sors le parapluie dès que je ne bouge plus. Quand je danse, je le range, je ne suis pas folle.",
-        "C'est l'automne : j'ai sorti ma robe longue de feuilles mortes. Jusqu'aux mollets. Et le parapluie, évidemment."
+        "Je sors le parapluie dès que je ne bouge plus. Quand je danse, je le range, je ne suis pas folle."
       ]
     },
     "fin_annee": {

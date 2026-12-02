@@ -809,14 +809,27 @@ export const JUPES = {
     rangs: 3,
     parRang: 11,
   },
-  // Hiver : robe blanche de longues pointes de givre, de la taille à la cheville.
+  // Hiver : robe longue blanche, lisse comme la neige (dessous)…
+  voile_hiver: {
+    forme: 'voile',
+    couleurs: ['#eef3f7'],
+    galon: '#9cc6e0',
+    profil: [TAILLE, HANCHES_LARGES, [0.08, 0.3, 0.23]],
+    rangs: 1,
+    parRang: 22,
+    largeur: 1.06,
+    plis: 0.05,
+    lignes: 10,
+    matiere: { roughness: 0.5, metalness: 0.05 },
+  },
+  // … et par-dessus, une surjupe de pointes de givre jusqu'au genou.
   givre: {
     forme: 'givre',
     couleurs: ['#f4f8fb', '#e8f1f7', '#ffffff'],
-    profil: [TAILLE, HANCHES_LARGES, [0.12, 0.37, 0.28]],
-    rangs: 3,
+    profil: [[0.97, 0.19, 0.135], [0.8, 0.265, 0.2], [0.42, 0.34, 0.27]],
+    rangs: 2,
     parRang: 16,
-    largeur: 1.8,
+    largeur: 1.6,
     matiere: { roughness: 0.4, metalness: 0.05 },
   },
   // Samhain : robe courte en lambeaux, nuit violette et lueur de citrouille.
