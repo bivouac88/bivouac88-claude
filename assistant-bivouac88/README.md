@@ -41,11 +41,15 @@ abonnement. Trois briques indépendantes :
   se dépose dans `Assets/animations/` et s'ajoute à `ANIMATIONS_EN_PLUS`
   dans `js/character.js`. Chargée au besoin comme les autres, son
   mouvement est reporté sur le squelette de Niamh.
-  **Tenues de saison** : table `SAISONS` de `js/character.js`. Niamh n'a
-  qu'une texture de couleur (512 × 512) : une tenue = une copie repeinte
-  de cette texture, posée dans `Assets/saisons/`. La saison suit la date
+  **Tenues de saison** : table `SAISONS` de `js/character.js`. Chaque
+  saison = une texture recolorée (`Assets/saisons/`, peintes par
+  `outils/peindre-saisons.py` : feuilles, ceinture, pierres, haut en pull
+  l'hiver) + des accessoires 3D fabriqués dans `js/accessoires.js` et
+  accrochés à un os (fleur au printemps ; lunettes et cocktail l'été ;
+  parapluie l'automne ; bonnet et écharpe l'hiver). Les objets tenus en
+  main ne s'affichent que pendant `Standing`. La saison suit la date
   (`DEBUT_SAISONS`), se force avec `?saison=hiver` dans l'adresse, ou
-  `characterSetSaison('hiver')` dans la console. Saison vide = look de base.
+  `characterSetSaison('hiver')` dans la console.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 

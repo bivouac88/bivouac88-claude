@@ -2,7 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/+esm';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm';
 import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js/+esm';
 import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js/+esm';
-import { accrocher } from './accessoires.js';
+import { accrocher, EMPLACEMENTS } from './accessoires.js';
 
 const CONFIG = {
   // Niamh seule (maillage, squelette, textures), sans aucune animation.
@@ -185,11 +185,20 @@ const ANIMATIONS_EN_PLUS = [
 //             saison a vraiment besoin d'une autre forme. Il doit garder le
 //             squelette mixamorig de Niamh.
 const SAISONS = {
-  printemps: {},
-  ete: {},
-  automne: {},
+  printemps: {
+    texture: '../Assets/saisons/printemps.jpg', // feuilles vert tendre, ceinture rose
+    accessoires: ['fleur'],
+  },
+  ete: {
+    texture: '../Assets/saisons/ete.jpg', // feuilles vert vif, ceinture jaune soleil
+    accessoires: ['lunettes', 'cocktail'],
+  },
+  automne: {
+    texture: '../Assets/saisons/automne.jpg', // feuilles rousses, ceinture cuir
+    accessoires: ['parapluie'],
+  },
   hiver: {
-    texture: '../Assets/saisons/hiver.jpg', // haut peint en pull en laine
+    texture: '../Assets/saisons/hiver.jpg', // feuilles givrées, haut en pull
     accessoires: ['bonnet', 'echarpe'],
   },
 };
@@ -250,6 +259,7 @@ function playAnimation(name) {
   actions[name].reset().fadeIn(0.3).play();
   currentAction = actions[name];
   currentName = name;
+  montrerAccessoires(name);
   console.info('[character] animation :', name);
 }
 
@@ -455,6 +465,27 @@ let accessoiresPortes = [];
 let texturesDeBase = new Map();
 const texturesSaison = new Map();
 
+// Rotation de chaque os au début d'une animation (pour placer un objet
+// tenu en main d'après cette pose).
+function poseDebut(nomAnimation) {
+  const pose = new Map(reposNiamh);
+  const clip = actions[nomAnimation]?.getClip();
+  for (const piste of clip?.tracks || []) {
+    const [os, propriete] = piste.name.split('.');
+    if (propriete === 'quaternion') {
+      pose.set(os, new THREE.Quaternion().fromArray(piste.values, 0));
+    }
+  }
+  return pose;
+}
+
+function montrerAccessoires(animation) {
+  for (const accessoire of accessoiresPortes) {
+    const pendant = accessoire.userData.pendant;
+    accessoire.visible = !pendant || pendant.includes(animation);
+  }
+}
+
 function memoriserMateriaux() {
   if (materiaux.length || !personnage) return;
   personnage.traverse(objet => {
@@ -520,10 +551,20 @@ async function appliquerSaison(nom) {
   for (const accessoire of accessoiresPortes) accessoire.removeFromParent();
   accessoiresPortes = [];
   for (const type of tenue.accessoires || []) {
-    const accessoire = accrocher(type, personnage, reposNiamh);
+    // Un objet tenu en main se place d'après la pose de son animation.
+    const pendant = EMPLACEMENTS[type]?.pendant;
+    let pose = reposNiamh;
+    if (pendant) {
+      await catalogueCharge;
+      await chargerClip(pendant[0]);
+      if (saisonActuelle !== nom) return;
+      pose = poseDebut(pendant[0]);
+    }
+    const accessoire = accrocher(type, personnage, reposNiamh, {}, pose);
     if (accessoire) accessoiresPortes.push(accessoire);
     else console.warn('[character] accessoire inconnu :', type);
   }
+  montrerAccessoires(currentName);
   console.info('[character] tenue :', nom);
   document.dispatchEvent(new CustomEvent('b88:saison', { detail: { saison: nom } }));
 }

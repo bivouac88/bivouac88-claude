@@ -78,13 +78,112 @@ export const FABRIQUES = {
     groupe.add(pan);
     return groupe;
   },
+  // Fleur dans les cheveux : cinq pétales et un cœur.
+  fleur({ petale = '#f4a6c1', coeur = '#f7d148' } = {}) {
+    const groupe = new THREE.Group();
+    for (let i = 0; i < 5; i++) {
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), matiere(petale));
+      const angle = (i / 5) * Math.PI * 2;
+      p.position.set(Math.cos(angle) * 0.1, Math.sin(angle) * 0.1, 0);
+      p.scale.set(1, 0.65, 0.35);
+      p.rotation.z = angle;
+      groupe.add(p);
+    }
+    const c = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), matiere(coeur));
+    c.position.z = 0.02;
+    groupe.add(c);
+    return groupe;
+  },
+
+  // Lunettes de soleil : deux verres ronds, un pont, deux branches.
+  lunettes({ monture = '#1d1d1f', verre = '#3a2a5e' } = {}) {
+    const groupe = new THREE.Group();
+    const mVerre = matiere(verre, { roughness: 0.15, metalness: 0.3 });
+    const mMonture = matiere(monture, { roughness: 0.4 });
+    for (const cote of [-1, 1]) {
+      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.02, 24), mVerre);
+      v.rotation.x = Math.PI / 2;
+      v.position.x = cote * 0.16;
+      groupe.add(v);
+      const cerclage = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 8, 24), mMonture);
+      cerclage.position.x = cote * 0.16;
+      groupe.add(cerclage);
+      const branche = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 0.5), mMonture);
+      branche.position.set(cote * 0.29, 0.02, -0.25);
+      groupe.add(branche);
+    }
+    const pont = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 0.02), mMonture);
+    pont.position.y = 0.04;
+    groupe.add(pont);
+    return groupe;
+  },
+
+  // Cocktail : verre à pied, boisson, rondelle d'agrume et paille.
+  cocktail({ boisson = '#ff7a3d' } = {}) {
+    const groupe = new THREE.Group();
+    const mVerre = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, roughness: 0.1 });
+    const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 8), mVerre);
+    pied.position.y = 0.15;
+    groupe.add(pied);
+    const socle = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 16), mVerre);
+    groupe.add(socle);
+    const coupe = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.03, 0.3, 20, 1, true), mVerre);
+    coupe.position.y = 0.45;
+    groupe.add(coupe);
+    const jus = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.03, 0.25, 20), matiere(boisson, { roughness: 0.3 }));
+    jus.position.y = 0.42;
+    groupe.add(jus);
+    const agrume = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.02, 16), matiere('#f2d43a'));
+    agrume.position.set(0.17, 0.58, 0);
+    agrume.rotation.z = Math.PI / 2;
+    groupe.add(agrume);
+    const paille = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), matiere('#e8434d'));
+    paille.position.set(-0.06, 0.65, 0);
+    paille.rotation.z = 0.35;
+    groupe.add(paille);
+    return groupe;
+  },
+
+  // Parapluie ouvert : manche courbé dans la main, toile au-dessus de la tête.
+  parapluie({ toile = '#c9562c', bande = '#f0c95a', manche = '#5a3a22' } = {}) {
+    const groupe = new THREE.Group();
+    const mManche = matiere(manche);
+    const tige = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.7, 8), mManche);
+    tige.position.y = 1.85;
+    groupe.add(tige);
+    const crosse = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.03, 8, 16, Math.PI), mManche);
+    crosse.rotation.z = Math.PI;
+    crosse.position.set(0.12, 0, 0);
+    groupe.add(crosse);
+    // Toile à huit pans, couleurs alternées
+    const pans = 8;
+    for (let i = 0; i < pans; i++) {
+      const pan = new THREE.Mesh(
+        new THREE.ConeGeometry(1.25, 0.5, 1, 1, true, (i / pans) * Math.PI * 2, Math.PI * 2 / pans),
+        matiere(i % 2 ? bande : toile, { side: THREE.DoubleSide })
+      );
+      pan.position.y = 3.7;
+      groupe.add(pan);
+    }
+    const pointe = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.2, 8), mManche);
+    pointe.position.y = 4.05;
+    groupe.add(pointe);
+    return groupe;
+  },
 };
 
 // Où se met chaque accessoire : l'os, et la place dans le repère de l'os
 // (unités : hauteur de la tête).
+// Les objets tenus en main (pendant) ne se montrent que pendant ces
+// animations : leur place est réglée sur la pose de la première, et dans
+// une autre (coucou, roue…) ils flotteraient n'importe où.
 export const EMPLACEMENTS = {
   bonnet: { os: 'mixamorigHead', position: [0, 0.42, -0.05], rotation: [-0.25, 0, 0], echelle: 1.05 },
   echarpe: { os: 'mixamorigNeck', position: [0, 0.05, 0.03], echelle: 1.1 },
+  fleur: { os: 'mixamorigHead', position: [0.34, 0.74, 0.2], rotation: [0, 0.6, 0.3], echelle: 1.7 },
+  lunettes: { os: 'mixamorigHead', position: [0, 0.34, 0.56] },
+  cocktail: { os: 'mixamorigRightHand', position: [0.02, -0.05, 0.2], echelle: 1.4, pendant: ['Standing'] },
+  parapluie: { os: 'mixamorigRightHand', position: [0, -0.05, 0.12], rotation: [0, 0, -0.12], pendant: ['Standing'] },
 };
 
 // Rotation et échelle d'un os par rapport au personnage entier, dans sa
@@ -101,14 +200,16 @@ function cadreAuRepos(os, racine, reposLocaux) {
 
 // Fabrique l'accessoire `type` et l'accroche à son os. Renvoie l'objet
 // accroché (à retirer avec .removeFromParent()), ou null.
-export function accrocher(type, racine, reposLocaux, reglages = {}) {
+// poseLocale : rotations des os dans la pose de référence (par défaut le
+// repos) ; pour un objet tenu en main, celles de sa première animation.
+export function accrocher(type, racine, reposLocaux, reglages = {}, poseLocale = reposLocaux) {
   const fabrique = FABRIQUES[type];
   const place = { ...EMPLACEMENTS[type], ...reglages };
   const os = place.os && racine.getObjectByName(place.os);
   const sommet = racine.getObjectByName('mixamorigHeadTop_End');
   if (!fabrique || !os || !sommet) return null;
 
-  const cadreOs = cadreAuRepos(os, racine, reposLocaux);
+  const cadreOs = cadreAuRepos(os, racine, poseLocale);
   const cadreTete = cadreAuRepos(sommet.parent, racine, reposLocaux);
   const hauteurTete = sommet.position.length() * cadreTete.echelle;
 
@@ -123,6 +224,7 @@ export function accrocher(type, racine, reposLocaux, reglages = {}) {
   if (place.rotation) objet.rotation.set(...place.rotation);
   if (place.echelle) objet.scale.setScalar(place.echelle);
   repere.add(objet);
+  repere.userData.pendant = place.pendant || null;
   os.add(repere);
   return repere;
 }
