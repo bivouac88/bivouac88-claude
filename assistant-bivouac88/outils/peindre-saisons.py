@@ -82,6 +82,10 @@ SAISONS = {
                 'pierres': teinter('#f0a020', 0.5)},
     'hiver': {'feuilles': teinter('#cfe3ee'), 'ceinture': ceinture('#7a1e2c'),
               'pierres': teinter('#8fd3ff', 0.5), 'haut': tricot('#962334', '#ebe1cd')},
+    # Nouvel An, tenue de soirée : haut bleu nuit satiné, col et ceinture
+    # dorés, pierres claires comme des diamants (va avec la robe 'soiree').
+    'soiree': {'feuilles': teinter('#d4a53a'), 'ceinture': ceinture('#c99a3c'),
+               'pierres': teinter('#eef2ff', 0.4), 'haut': teinter('#26336e', 0.8)},
 }
 
 for nom, zones in SAISONS.items():
