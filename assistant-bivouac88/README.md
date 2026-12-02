@@ -62,7 +62,7 @@ abonnement. Trois briques indépendantes :
   texture `soiree.jpg` et un diadème). Pour les robes qui partent de la
   taille, `sansJupeCourte: true` cache la jupe d'origine avec
   `Assets/saisons/masque-sans-jupe.png` (tiré par `outils/lire-maillage.mjs`
-  puis `outils/masque-jupe.py`). Sous la robe de soirée, `sansJambes: true` cache aussi les jambes (pieds gardés, `masque-sans-jambes.png`, option `--jambes`) : elles ne passent plus à travers la robe ; le bas de la robe suit les tibias. Printemps et été gardent la jupe courte.
+  puis `outils/masque-jupe.py`). Sous la robe de soirée, `sansJambes: true` cache aussi les cuisses et le haut des mollets (bas des jambes et pieds gardés, `masque-sans-jambes.png`, option `--jambes`) : elles ne passent plus à travers la robe ; le bas de la robe suit les tibias. Printemps et été gardent la jupe courte.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 
