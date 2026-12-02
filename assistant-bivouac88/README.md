@@ -37,18 +37,20 @@ abonnement. Trois briques indépendantes :
   Certaines animations du GLB ont été exportées à 60 images/s et
   paraissent au ralenti : la table `VITESSE` de `js/character.js` les
   rejoue deux fois plus vite.
-  **Animations en plus** : une animation Mixamo (FBX, « Without Skin »)
-  se dépose dans `Assets/animations/` et s'ajoute à `ANIMATIONS_EN_PLUS`
-  dans `js/character.js`. Chargée au besoin comme les autres, son
-  mouvement est reporté sur le squelette de Niamh.
+  **Animations en plus** : les FBX Mixamo (« Without Skin », 30 i/s)
+  sont cuits en GLB au format de Niamh par `outils/cuire-mixamo.cjs`
+  (mouvement reporté sur son squelette, doublons signalés), allégés par
+  `outils/alleger-animations.mjs`, puis ajoutés à `animations.json`. Ils se
+  jouent ensuite comme les autres. `ANIMATIONS_EN_PLUS` dans
+  `js/character.js` permet encore de charger un FBX brut pour un essai.
   **Tenues de saison** : table `SAISONS` de `js/character.js`. Chaque
   saison = une texture recolorée (`Assets/saisons/`, peintes par
   `outils/peindre-saisons.py` : feuilles, ceinture, pierres, haut en pull
   l'hiver) + des accessoires 3D fabriqués dans `js/accessoires.js` et
-  accrochés à un os (fleur au printemps ; lunettes et cocktail l'été ;
-  parapluie l'automne ; bonnet et écharpe l'hiver). Les objets tenus en
+  accrochés à un os (couronne et fleur au printemps ; chapeau de paille
+  l'été ; parapluie l'automne ; bonnet et écharpe l'hiver). Les objets tenus en
   main ne s'affichent que pendant `Standing`. La saison suit la date
-  (`DEBUT_SAISONS`), se force avec `?saison=hiver` dans l'adresse, ou
+  (`DEBUT_SAISONS` de `js/saison.js`), se force avec `?saison=hiver` dans l'adresse, ou
   `characterSetSaison('hiver')` dans la console.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.

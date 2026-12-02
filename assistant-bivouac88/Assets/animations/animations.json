@@ -268,5 +268,115 @@
     "nom": "Wall_Crash",
     "fichier": "Wall-Crash.glb",
     "duree": 2.5
+  },
+  {
+    "nom": "Bartending",
+    "fichier": "Bartending.glb",
+    "duree": 13.567
+  },
+  {
+    "nom": "Breakdance Ending 1",
+    "fichier": "Breakdance-Ending-1.glb",
+    "duree": 6.5
+  },
+  {
+    "nom": "Breakdance Freeze Var 3",
+    "fichier": "Breakdance-Freeze-Var-3.glb",
+    "duree": 6.167
+  },
+  {
+    "nom": "Breakdance Ready",
+    "fichier": "Breakdance-Ready.glb",
+    "duree": 2.1
+  },
+  {
+    "nom": "Climbing To Top",
+    "fichier": "Climbing-To-Top.glb",
+    "duree": 4
+  },
+  {
+    "nom": "Cross Jumps",
+    "fichier": "Cross-Jumps.glb",
+    "duree": 2.033
+  },
+  {
+    "nom": "Dancing",
+    "fichier": "Dancing.glb",
+    "duree": 8.1
+  },
+  {
+    "nom": "Dig And Plant Seeds",
+    "fichier": "Dig-And-Plant-Seeds.glb",
+    "duree": 5.5
+  },
+  {
+    "nom": "Female Dance Pose",
+    "fichier": "Female-Dance-Pose.glb",
+    "duree": 0.033
+  },
+  {
+    "nom": "Hanging Idle",
+    "fichier": "Hanging-Idle.glb",
+    "duree": 4.7
+  },
+  {
+    "nom": "Hip Hop Dancing 2",
+    "fichier": "Hip-Hop-Dancing-2.glb",
+    "duree": 13.767
+  },
+  {
+    "nom": "Kip Up",
+    "fichier": "Kip-Up.glb",
+    "duree": 2.033
+  },
+  {
+    "nom": "Look Around",
+    "fichier": "Look-Around.glb",
+    "duree": 13.333
+  },
+  {
+    "nom": "Northern Soul Spin",
+    "fichier": "Northern-Soul-Spin.glb",
+    "duree": 4.033
+  },
+  {
+    "nom": "Rejected",
+    "fichier": "Rejected.glb",
+    "duree": 4.8
+  },
+  {
+    "nom": "Salsa Dancing 2",
+    "fichier": "Salsa-Dancing-2.glb",
+    "duree": 11.967
+  },
+  {
+    "nom": "Salsa Dancing",
+    "fichier": "Salsa-Dancing.glb",
+    "duree": 28.1
+  },
+  {
+    "nom": "Samba Dancing",
+    "fichier": "Samba-Dancing.glb",
+    "duree": 19.8
+  },
+  {
+    "nom": "Sitting And Pointing",
+    "fichier": "Sitting-And-Pointing.glb",
+    "duree": 3
+  },
+  {
+    "nom": "Situps",
+    "fichier": "Situps.glb",
+    "duree": 2.233
+  },
+  {
+    "nom": "Talking On Phone",
+    "fichier": "Talking-On-Phone.glb",
+    "duree": 38.833
+  },
+  {
+    "nom": "Wave Hip Hop Dance",
+    "fichier": "Wave-Hip-Hop-Dance.glb",
+    "duree": 1.167
   }
 ]
