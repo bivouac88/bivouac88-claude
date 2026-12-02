@@ -191,7 +191,6 @@ const SAISONS = {
   },
   ete: {
     texture: '../Assets/saisons/ete.jpg', // feuilles vert vif, ceinture jaune soleil
-    accessoires: ['lunettes', 'cocktail'],
   },
   automne: {
     texture: '../Assets/saisons/automne.jpg', // feuilles rousses, ceinture cuir

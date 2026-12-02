@@ -144,29 +144,66 @@ export const FABRIQUES = {
     return groupe;
   },
 
-  // Parapluie ouvert : manche courbé dans la main, toile au-dessus de la tête.
-  parapluie({ toile = '#c9562c', bande = '#f0c95a', manche = '#5a3a22' } = {}) {
+  // Parapluie de pluie : toile bombée à huit pans, baleines aux pointes,
+  // manche droit et poignée en crosse sous la main.
+  parapluie({ toile = '#6e2233', baleine = '#2b1a14', manche = '#5a3a22' } = {}) {
     const groupe = new THREE.Group();
-    const mManche = matiere(manche);
-    const tige = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.7, 8), mManche);
-    tige.position.y = 1.85;
+    const mManche = matiere(manche, { roughness: 0.6 });
+    const mBaleine = matiere(baleine, { roughness: 0.5 });
+    const sommet = 4.35;
+    const rayon = 1.45;
+    const ouverture = 1.05; // angle de la toile : plus grand = plus bombé
+
+    const tige = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, sommet, 8), mManche);
+    tige.position.y = sommet / 2;
     groupe.add(tige);
-    const crosse = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.03, 8, 16, Math.PI), mManche);
+
+    // Poignée en crosse (J) qui dépasse sous le poing
+    const crosse = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.045, 10, 20, Math.PI), mManche);
     crosse.rotation.z = Math.PI;
-    crosse.position.set(0.12, 0, 0);
+    crosse.position.set(0.14, -0.35, 0);
     groupe.add(crosse);
-    // Toile à huit pans, couleurs alternées
+    const bas = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.35, 8), mManche);
+    bas.position.y = -0.17;
+    groupe.add(bas);
+
+    // Toile : une calotte de sphère, pans légèrement creusés entre les baleines
+    const centre = sommet - rayon;
     const pans = 8;
+    const mToile = matiere(toile, { side: THREE.DoubleSide, roughness: 0.55 });
     for (let i = 0; i < pans; i++) {
-      const pan = new THREE.Mesh(
-        new THREE.ConeGeometry(1.25, 0.5, 1, 1, true, (i / pans) * Math.PI * 2, Math.PI * 2 / pans),
-        matiere(i % 2 ? bande : toile, { side: THREE.DoubleSide })
-      );
-      pan.position.y = 3.7;
+      const geo = new THREE.SphereGeometry(rayon, 6, 10, (i / pans) * Math.PI * 2, Math.PI * 2 / pans, 0, ouverture);
+      // Creuse le milieu de chaque pan, pour que les baleines ressortent
+      const pos = geo.attributes.position;
+      const v = new THREE.Vector3();
+      for (let k = 0; k < pos.count; k++) {
+        v.fromBufferAttribute(pos, k);
+        const angle = Math.atan2(v.x, v.z) - (i + 0.5) * (Math.PI * 2 / pans);
+        const creux = Math.cos(angle * pans / 2) ** 2; // 1 au milieu du pan, 0 sur les baleines
+        const hauteur = 1 - v.y / rayon;
+        v.multiplyScalar(1 - 0.06 * creux * Math.min(1, hauteur * 4));
+        pos.setXYZ(k, v.x, v.y, v.z);
+      }
+      geo.computeVertexNormals();
+      const pan = new THREE.Mesh(geo, mToile);
+      pan.position.y = centre;
       groupe.add(pan);
+
+      // Baleine : un fil le long de l'arête, et une petite pointe au bout
+      const phi = (i / pans) * Math.PI * 2;
+      const bord = new THREE.Vector3(
+        Math.sin(ouverture) * Math.sin(phi) * rayon,
+        centre + Math.cos(ouverture) * rayon,
+        Math.sin(ouverture) * Math.cos(phi) * rayon
+      );
+      const embout = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mBaleine);
+      embout.position.copy(bord);
+      groupe.add(embout);
     }
-    const pointe = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.2, 8), mManche);
-    pointe.position.y = 4.05;
+
+    // Petit bouton au sommet
+    const pointe = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.05, 0.22, 8), mBaleine);
+    pointe.position.y = sommet + 0.1;
     groupe.add(pointe);
     return groupe;
   },
