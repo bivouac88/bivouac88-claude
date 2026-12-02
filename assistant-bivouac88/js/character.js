@@ -235,8 +235,8 @@ const SAISONS = {
 
 // Blanc = visible, noir = caché (outils/masque-jupe.py).
 const MASQUE_SANS_JUPE = '../Assets/saisons/masque-sans-jupe.png';
-// Sous une robe longue : cache aussi les jambes jusqu’au-dessus des chevilles
-// (chevilles et pieds gardés), pour
+// Sous une robe longue : cache aussi les cuisses (jusqu’au genou)
+// (tibias et pieds gardés), pour
 // qu'elles ne passent jamais à travers la robe quand elle bouge.
 const MASQUE_SANS_JAMBES = '../Assets/saisons/masque-sans-jambes.png';
 
