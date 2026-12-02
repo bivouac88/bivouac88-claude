@@ -56,7 +56,7 @@ abonnement. Trois briques indépendantes :
   **Jupes et robes** : la jupe courte de feuilles fait partie du modèle, on
   ne peut pas l'allonger en repeignant. Les robes sont fabriquées en code
   (`JUPES` et `poserJupe` dans `js/accessoires.js`) et liées au squelette :
-  automne = robe longue de feuilles mortes par-dessus la jupe courte ;
+  automne = robe longue de feuilles mortes ;
   hiver et fin d'année = robe blanche en pointes de givre ; Samhain = robe
   courte en lambeaux violets ; Nouvel An = robe de soirée bleu nuit (avec la
   texture `soiree.jpg` et un diadème). Pour les robes qui partent de la

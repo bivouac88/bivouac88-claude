@@ -537,7 +537,7 @@ export function accrocher(type, racine, reposLocaux, reglages = {}, poseLocale =
 // mi-cuisse) : on ne peut pas l'allonger en repeignant la texture. Les jupes
 // et robes de saison sont donc fabriquées ici et liées au même squelette :
 // elles suivent le bassin et les cuisses à chaque animation. La jupe courte
-// peut rester dessous (automne) ou être cachée (character.js, sansJupeCourte).
+// est cachée (character.js, sansJupeCourte, ou sansJambes qui cache aussi les cuisses).
 // Repère : celui du maillage de Niamh (elle mesure 1,7 ; y vers le haut,
 // z vers l'avant, centre du bassin vers z = 0,055).
 
@@ -726,9 +726,13 @@ export function poserJupe(personnage, reglages = {}) {
       const premier = positions.length / 3;
       for (let i = 0; i <= lignes; i++) {
         const v = i / lignes;
-        const y = y0 + (y1 - y0) * v;
+        const y = y0 + (y1 - y0) * v * (plis ? 1 : 0.92 + 0.12 * (((k * 53 + r * 7) % 10) / 10));
         const [rx, rz] = silhouette(profil, y);
-        const bombe = 1 + 0.03 * r + (plis ? 0 : 0.05 * Math.sin(v * Math.PI));
+        // Chaque pièce s'écarte un peu de la robe vers son bout, d'une
+        // quantité différente : des feuilles détachées, pas un bloc collé.
+        const hasard = ((k * 37 + r * 11) % 10) / 10; // 0 … 0,9, fixe
+        const decolle = plis ? 0 : (0.06 + 0.12 * hasard) * v * v;
+        const bombe = 1 + 0.03 * r + (plis ? 0 : 0.05 * Math.sin(v * Math.PI)) + decolle;
         for (let j = 0; j <= colonnes; j++) {
           const u = j / colonnes;
           const angle = milieu + (u - 0.5) * ouverture;
@@ -794,7 +798,6 @@ export function retirerJupe(jupe) {
 // Taille de Niamh : sous la ceinture vers y = 0,97 ; hanches 0,8 ; genou
 // 0,45 ; mollet 0,3 ; cheville 0,1.
 const TAILLE = [0.97, 0.175, 0.125];
-const HANCHES = [0.8, 0.215, 0.15];
 const HANCHES_LARGES = [0.8, 0.245, 0.18]; // couvre aussi le haut des cuisses
 export const JUPES = {
   // Automne : longue robe de feuilles mortes sous la jupe courte, jusqu'au mollet.
@@ -802,7 +805,9 @@ export const JUPES = {
     forme: 'feuille',
     couleurs: ['#d9752b', '#b8501f', '#e4a33a', '#9c5a2a', '#c9662a'],
     nervure: '#6e3415',
-    profil: [HANCHES, [0.3, 0.345, 0.25]],
+    profil: [TAILLE, HANCHES_LARGES, [0.3, 0.36, 0.27]],
+    rangs: 3,
+    parRang: 11,
   },
   // Hiver : robe blanche de longues pointes de givre, de la taille à la cheville.
   givre: {

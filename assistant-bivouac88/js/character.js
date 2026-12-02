@@ -205,12 +205,13 @@ const SAISONS = {
     texture: '../Assets/saisons/automne.jpg', // feuilles rousses, ceinture cuir
     accessoires: ['parapluie'],
     jupe: 'feuilles_automne', // robe longue de feuilles mortes
+    sansJambes: true,
   },
   hiver: {
     texture: '../Assets/saisons/hiver.jpg', // feuilles givrées, haut en pull
     accessoires: ['bonnet', 'echarpe'],
     jupe: 'givre', // robe blanche de pointes de givre
-    sansJupeCourte: true,
+    sansJambes: true,
   },
   // Jours spéciaux (js/saison.js, FETES) : une tenue de saison retouchée.
   samhain: {
@@ -223,7 +224,7 @@ const SAISONS = {
     texture: '../Assets/saisons/hiver.jpg',
     accessoires: ['bonnet_fetes', 'echarpe'],
     jupe: 'givre',
-    sansJupeCourte: true,
+    sansJambes: true,
   },
   nouvel_an: {
     texture: '../Assets/saisons/soiree.jpg', // haut bleu nuit, col et ceinture dorés
