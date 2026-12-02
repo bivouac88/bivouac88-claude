@@ -5,9 +5,14 @@ découpage que la texture de couleur (512 x 512).
 La jupe courte = les triangles verts (couleur des feuilles dans la texture
 d'origine) entre les hauteurs 0,5 et 1,1 (Niamh mesure 1,7).
 
+Avec --jambes : cache aussi les jambes (triangles portés par les os des
+cuisses et des tibias, au-dessus de la cheville), pour les robes longues
+(Nouvel An) : les jambes ne passent plus à travers la robe.
+
 Usage, depuis assistant-bivouac88 :
     node outils/lire-maillage.mjs Assets/Niamh.glb > maillage.json
     python3 outils/masque-jupe.py maillage.json <Ch34_1001_Diffuse.jpg> Assets/saisons/masque-sans-jupe.png
+    python3 outils/masque-jupe.py maillage.json <Ch34_1001_Diffuse.jpg> Assets/saisons/masque-sans-jambes.png --jambes
 """
 import json
 import sys
@@ -33,5 +38,15 @@ for t in T:
         dessin.polygon([(UV[i, 0] * 512, UV[i, 1] * 512) for i in t], fill=0)
 # Un peu plus large, pour ne pas laisser de liseré sur les bords.
 masque = masque.filter(ImageFilter.MinFilter(5))
+if '--jambes' in sys.argv:
+    J = np.array(m['JOINTS_0']).reshape(-1, 4)
+    W = np.array(m['WEIGHTS_0']).reshape(-1, 4)
+    jambes = {m['os'].index(n) for n in m['os'] if n.endswith(('UpLeg', 'Leg')) and 'mixamorig' in n}
+    sur_jambe = np.array([J[i, np.argmax(W[i])] in jambes for i in range(len(P))])
+    dessin = ImageDraw.Draw(masque)
+    for t in T:
+        if sur_jambe[t].all() and P[t, 1].min() > 0.1:
+            dessin.polygon([(UV[i, 0] * 512, UV[i, 1] * 512) for i in t], fill=0)
+    masque = masque.filter(ImageFilter.MinFilter(3))
 masque.save(sortie)
 print('masque :', sortie)

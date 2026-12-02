@@ -705,7 +705,9 @@ export function poserJupe(personnage, reglages = {}) {
   const iBassin = indice('mixamorigHips');
   const iGauche = indice('mixamorigLeftUpLeg');
   const iDroite = indice('mixamorigRightUpLeg');
-  if (iBassin < 0 || iGauche < 0 || iDroite < 0) return null;
+  const iTibiaG = indice('mixamorigLeftLeg');
+  const iTibiaD = indice('mixamorigRightLeg');
+  if (iBassin < 0 || iGauche < 0 || iDroite < 0 || iTibiaG < 0 || iTibiaD < 0) return null;
 
   const haut = profil[0][0], bas = profil[profil.length - 1][0];
   const centreZ = 0.055;
@@ -740,8 +742,13 @@ export function poserJupe(personnage, reglages = {}) {
           const cote = Math.sin(angle);
           const wGauche = descente * Math.min(1, Math.max(0, 0.5 + cote * 0.9));
           const wDroite = descente * Math.min(1, Math.max(0, 0.5 - cote * 0.9));
-          os.push(iBassin, iGauche, iDroite, 0);
-          poids.push(1 - wGauche - wDroite, wGauche, wDroite, 0);
+          // Sous le genou, le bas suit aussi le tibia du côté le plus proche
+          // (robe longue : elle retombe sur les jambes quand elle s'assoit).
+          const genou = Math.min(1, Math.max(0, (0.55 - y) / 0.3)) * 0.7;
+          const gauche = wGauche >= wDroite;
+          const wTibia = (gauche ? wGauche : wDroite) * genou;
+          os.push(iBassin, iGauche, iDroite, gauche ? iTibiaG : iTibiaD);
+          poids.push(1 - wGauche - wDroite, gauche ? wGauche - wTibia : wGauche, gauche ? wDroite : wDroite - wTibia, wTibia);
         }
       }
       for (let i = 0; i < lignes; i++) {
