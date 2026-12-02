@@ -73,10 +73,11 @@ def ceinture(couleur):
 
 
 SAISONS = {
-    'printemps': {'feuilles': teinter('#9fd86b'), 'ceinture': ceinture('#d9728f'),
+    # Printemps pastel et clair, été profond et chaud : bien distincts.
+    'printemps': {'feuilles': teinter('#bfe88f'), 'ceinture': ceinture('#e58fa8'),
                   'pierres': teinter('#f48fb1', 0.5)},
-    'ete': {'feuilles': teinter('#3fae49'), 'ceinture': ceinture('#f2b632'),
-            'pierres': teinter('#2ec4c4', 0.5)},
+    # Été : pierres rouges d'origine gardées, ceinture rouge assortie.
+    'ete': {'feuilles': teinter('#2c7d34'), 'ceinture': ceinture('#b3262b')},
     'automne': {'feuilles': teinter('#d9752b'), 'ceinture': ceinture('#6b3e1f'),
                 'pierres': teinter('#f0a020', 0.5)},
     'hiver': {'feuilles': teinter('#cfe3ee'), 'ceinture': ceinture('#7a1e2c'),

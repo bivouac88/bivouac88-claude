@@ -179,56 +179,86 @@ export const FABRIQUES = {
     return groupe;
   },
 
-  // Chapeau de paille à large bord et ruban.
-  chapeau({ paille = '#e3c27a', ruban = '#f2b632' } = {}) {
+  // Chapeau de paille d'aventurier : calotte ronde, bord plat un peu
+  // effiloché, large bande rouge, l'air d'avoir déjà beaucoup voyagé.
+  chapeau({ paille = '#d6a23f', bande = '#c0262d' } = {}) {
     const groupe = new THREE.Group();
-    // Tressage de paille : bandes croisées claires et sombres
+    // Paille tressée, patinée : brins irréguliers et taches plus sombres
     const toile = document.createElement('canvas');
-    toile.width = toile.height = 64;
+    toile.width = toile.height = 128;
     const ctx = toile.getContext('2d');
     ctx.fillStyle = paille;
-    ctx.fillRect(0, 0, 64, 64);
-    ctx.fillStyle = 'rgba(120,80,20,0.25)';
-    for (let i = 0; i < 64; i += 8) { ctx.fillRect(i, 0, 3, 64); ctx.fillRect(0, i + 4, 64, 2); }
+    ctx.fillRect(0, 0, 128, 128);
+    let graine = 7;
+    const hasard = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 260; i++) {
+      ctx.fillStyle = hasard() < 0.5 ? 'rgba(255,230,160,0.35)' : 'rgba(110,70,20,0.3)';
+      ctx.fillRect(hasard() * 128, hasard() * 128, 2 + hasard() * 14, 1 + hasard() * 1.5);
+    }
+    ctx.fillStyle = 'rgba(90,60,20,0.25)';
+    for (let i = 0; i < 128; i += 6) ctx.fillRect(0, i, 128, 1);
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = 'rgba(80,50,15,0.18)';
+      ctx.beginPath();
+      ctx.arc(hasard() * 128, hasard() * 128, 6 + hasard() * 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
     const tresse = new THREE.CanvasTexture(toile);
     tresse.wrapS = tresse.wrapT = THREE.RepeatWrapping;
     tresse.colorSpace = THREE.SRGBColorSpace;
-    tresse.repeat.set(8, 2);
-    const mPaille = matiere(0xffffff, { map: tresse, side: THREE.DoubleSide });
-    // Le dessous du bord reçoit peu de lumière : un peu de lueur propre
-    // pour qu'il reste couleur paille et ne vire pas au brun.
-    const mBord = matiere(0xffffff, { map: tresse, side: THREE.DoubleSide, emissive: '#6b5326', emissiveIntensity: 0.9 });
+    tresse.repeat.set(4, 1);
+    const mPaille = matiere(0xffffff, { map: tresse, side: THREE.DoubleSide, emissive: '#5a4012', emissiveIntensity: 0.6 });
 
-    // Bord : un disque légèrement relevé sur les côtés
-    const bordGeo = new THREE.RingGeometry(0.5, 1.02, 48, 3);
+    // Bord : plat, ondulé, avec un contour effiloché
+    const segments = 96;
+    const bordGeo = new THREE.RingGeometry(0.5, 1.08, segments, 4);
     const pos = bordGeo.attributes.position;
     for (let k = 0; k < pos.count; k++) {
       const x = pos.getX(k), y = pos.getY(k);
       const r = Math.hypot(x, y);
-      const relevé = Math.max(0, r - 0.6) ** 2 * 0.15 * (0.5 + 0.5 * Math.abs(x / r));
-      pos.setZ(k, relevé);
+      const angle = Math.atan2(y, x);
+      const exterieur = (r - 0.5) / 0.58; // 0 au bord intérieur, 1 au bord extérieur
+      // effilochage : petites dents irrégulières sur le pourtour
+      const dents = 0.035 * Math.sin(angle * 37) * Math.sin(angle * 11 + 1.3) + 0.02 * Math.sin(angle * 83);
+      const r2 = r + dents * exterieur;
+      pos.setXY(k, Math.cos(angle) * r2, Math.sin(angle) * r2);
+      // légère ondulation, un côté un peu tombant
+      pos.setZ(k, exterieur * (0.04 * Math.sin(angle * 3) - 0.05 * Math.max(0, Math.cos(angle - 0.6))));
     }
     bordGeo.computeVertexNormals();
-    const bord = new THREE.Mesh(bordGeo, mBord);
+    const bord = new THREE.Mesh(bordGeo, mPaille);
     bord.rotation.x = -Math.PI / 2;
     groupe.add(bord);
 
-    // Calotte arrondie
-    const calotte = new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), mPaille);
-    calotte.scale.set(1.02, 0.95, 1.12);
+    // Calotte ronde, un peu cabossée
+    const calotteGeo = new THREE.SphereGeometry(0.54, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+    const cp = calotteGeo.attributes.position;
+    for (let k = 0; k < cp.count; k++) {
+      const x = cp.getX(k), y = cp.getY(k), z = cp.getZ(k);
+      const bosse = 1 - 0.05 * Math.max(0, Math.sin(x * 5 + 1) * Math.cos(z * 4)) * (y / 0.54);
+      cp.setXYZ(k, x * bosse, y * bosse, z * bosse);
+    }
+    calotteGeo.computeVertexNormals();
+    const calotte = new THREE.Mesh(calotteGeo, mPaille);
+    calotte.scale.set(1.02, 0.98, 1.1);
     groupe.add(calotte);
 
-    // Ruban et petit nœud
-    const mRuban = matiere(ruban, { roughness: 0.5 });
-    const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.555, 0.56, 0.13, 32, 1, true), mRuban);
-    bande.scale.set(1, 1, 1.08);
-    bande.position.y = 0.1;
-    groupe.add(bande);
-    for (const sens of [-1, 1]) {
-      const boucle = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), mRuban);
-      boucle.scale.set(1.5, 0.8, 0.5);
-      boucle.position.set(0.42 + sens * 0.09, 0.11, 0.36);
-      groupe.add(boucle);
+    // Large bande rouge à la base de la calotte
+    const mBande = matiere(bande, { roughness: 0.75 });
+    const ruban = new THREE.Mesh(new THREE.CylinderGeometry(0.545, 0.555, 0.17, 40, 1, true), mBande);
+    ruban.scale.set(1.02, 1, 1.1);
+    ruban.position.y = 0.09;
+    groupe.add(ruban);
+
+    // Quelques brins de paille qui dépassent du bord
+    const mBrin = matiere('#e8bf62');
+    for (let i = 0; i < 9; i++) {
+      const angle = hasard() * Math.PI * 2;
+      const longueur = 0.08 + hasard() * 0.1;
+      const brin = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, longueur, 4), mBrin);
+      brin.position.set(Math.cos(angle) * (1.08 + longueur / 2), 0, -Math.sin(angle) * (1.08 + longueur / 2));
+      brin.rotation.set(0, angle, Math.PI / 2 + (hasard() - 0.5) * 0.6);
+      groupe.add(brin);
     }
     return groupe;
   },
