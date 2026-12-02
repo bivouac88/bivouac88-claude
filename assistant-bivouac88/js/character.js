@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/+esm';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm';
 import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js/+esm';
 import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js/+esm';
+import { accrocher } from './accessoires.js';
 
 const CONFIG = {
   // Niamh seule (maillage, squelette, textures), sans aucune animation.
@@ -178,6 +179,8 @@ const ANIMATIONS_EN_PLUS = [
 //             l'originale, exportée sans la retourner)
 //   teinte  : couleur multipliée sur toute la texture, ex. '#ffd8b0'
 //             (plus rapide qu'une texture, mais touche aussi la peau)
+//   accessoires : objets 3D accrochés à son squelette (fabriqués dans
+//             js/accessoires.js), ex. ['bonnet', 'echarpe']
 //   modele  : un autre fichier .glb complet, seulement si un jour une
 //             saison a vraiment besoin d'une autre forme. Il doit garder le
 //             squelette mixamorig de Niamh.
@@ -185,7 +188,10 @@ const SAISONS = {
   printemps: {},
   ete: {},
   automne: {},
-  hiver: {},
+  hiver: {
+    texture: '../Assets/saisons/hiver.jpg', // haut peint en pull en laine
+    accessoires: ['bonnet', 'echarpe'],
+  },
 };
 
 // Premier jour de chaque saison (mois, jour). Pour changer de calendrier,
@@ -445,6 +451,7 @@ function chargerClip(nom) {
 
 // --- Application d'une tenue de saison ---
 let materiaux = [];
+let accessoiresPortes = [];
 let texturesDeBase = new Map();
 const texturesSaison = new Map();
 
@@ -508,6 +515,14 @@ async function appliquerSaison(nom) {
     materiau.color.copy(base.color);
     if (tenue.teinte) materiau.color.multiply(new THREE.Color(tenue.teinte));
     materiau.needsUpdate = true;
+  }
+
+  for (const accessoire of accessoiresPortes) accessoire.removeFromParent();
+  accessoiresPortes = [];
+  for (const type of tenue.accessoires || []) {
+    const accessoire = accrocher(type, personnage, reposNiamh);
+    if (accessoire) accessoiresPortes.push(accessoire);
+    else console.warn('[character] accessoire inconnu :', type);
   }
   console.info('[character] tenue :', nom);
   document.dispatchEvent(new CustomEvent('b88:saison', { detail: { saison: nom } }));
