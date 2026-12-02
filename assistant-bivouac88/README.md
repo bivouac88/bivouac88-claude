@@ -56,13 +56,14 @@ abonnement. Trois briques indépendantes :
   **Jupes et robes** : la jupe courte de feuilles fait partie du modèle, on
   ne peut pas l'allonger en repeignant. Les robes sont fabriquées en code
   (`JUPES` et `poserJupe` dans `js/accessoires.js`) et liées au squelette :
-  automne = robe longue de feuilles mortes ;
-  hiver et fin d'année = robe blanche en pointes de givre ; Samhain = robe
-  courte en lambeaux violets ; Nouvel An = robe de soirée bleu nuit (avec la
-  texture `soiree.jpg` et un diadème). Pour les robes qui partent de la
-  taille, `sansJupeCourte: true` cache la jupe d'origine avec
-  `Assets/saisons/masque-sans-jupe.png` (tiré par `outils/lire-maillage.mjs`
-  puis `outils/masque-jupe.py`). Sous la robe de soirée, `sansJambes: true` cache aussi les cuisses, des hanches jusqu’au genou (tibias et pieds gardés, `masque-sans-jambes.png`, option `--jambes`) : elles ne passent plus à travers la robe ; le bas de la robe suit les tibias. Printemps et été gardent la jupe courte.
+  hiver et fin d'année = robe blanche lisse + surjupe de givre ; Samhain =
+  robe courte en lambeaux violets ; Nouvel An = robe de soirée bleu nuit
+  (avec la texture `soiree.jpg` et un diadème). `masque` cache une partie du
+  corps sous la robe pour que les jambes ne la traversent pas
+  (`Assets/saisons/masque-<nom>.png`, tirés par `outils/lire-maillage.mjs`
+  puis `outils/masque-jupe.py`) : `sans-jambes` (cuisses jusqu'au genou,
+  robes longues), `sans-cuisses` (haut des cuisses, robe courte),
+  `sans-jupe`. Printemps, été et automne gardent la jupe courte d'origine.
 - **Les scènes** (`js/scene-reader.js`, `js/scenes-v2.json`) : la mise en
   scène muette de l'avatar, pilotée par des déclencheurs.
 

@@ -185,10 +185,14 @@ const ANIMATIONS_EN_PLUS = [
 //   accessoires : objets 3D accrochés à son squelette (fabriqués dans
 //             js/accessoires.js), ex. ['bonnet', 'echarpe']
 //   jupe    : jupe ou robe fabriquée en code et liée à son squelette
-//             (js/accessoires.js, JUPES), ex. 'givre'. Sans : la jupe courte
-//             d'origine seule.
-//   sansJupeCourte : true pour cacher la jupe courte d'origine (robes qui
-//             partent de la taille) ; elle reste dessous sinon.
+//             (js/accessoires.js, JUPES), ex. 'soiree', ou plusieurs
+//             superposées, ex. ['voile_hiver', 'givre']. Sans : la jupe
+//             courte d'origine seule.
+//   masque  : ce qu'on cache du corps de Niamh sous la robe
+//             (Assets/saisons/masque-<nom>.png, outils/masque-jupe.py) :
+//             'sans-jupe' (jupe courte d'origine), 'sans-cuisses' (+ haut
+//             des cuisses, robe courte), 'sans-jambes' (+ cuisses jusqu'au
+//             genou, robe longue). Les jambes ne traversent plus la robe.
 //   modele  : un autre fichier .glb complet, seulement si un jour une
 //             saison a vraiment besoin d'une autre forme. Il doit garder le
 //             squelette mixamorig de Niamh.
@@ -204,42 +208,34 @@ const SAISONS = {
   automne: {
     texture: '../Assets/saisons/automne.jpg', // feuilles rousses, ceinture cuir
     accessoires: ['parapluie'],
-    jupe: 'feuilles_automne', // robe longue de feuilles mortes
-    sansJambes: true,
   },
   hiver: {
     texture: '../Assets/saisons/hiver.jpg', // feuilles givrées, haut en pull
     accessoires: ['bonnet', 'echarpe'],
-    jupe: 'givre', // robe blanche de pointes de givre
-    sansJambes: true,
+    jupe: ['voile_hiver', 'givre'], // robe blanche lisse, surjupe de givre
+    masque: 'sans-jambes',
   },
   // Jours spéciaux (js/saison.js, FETES) : une tenue de saison retouchée.
   samhain: {
     texture: '../Assets/saisons/automne.jpg',
     accessoires: ['chapeau_pointu', 'lanterne'],
     jupe: 'lambeaux', // robe courte en lambeaux
-    sansJupeCourte: true,
+    masque: 'sans-cuisses',
   },
   fin_annee: {
     texture: '../Assets/saisons/hiver.jpg',
     accessoires: ['bonnet_fetes', 'echarpe'],
-    jupe: 'givre',
-    sansJambes: true,
+    jupe: ['voile_hiver', 'givre'],
+    masque: 'sans-jambes',
   },
   nouvel_an: {
     texture: '../Assets/saisons/soiree.jpg', // haut bleu nuit, col et ceinture dorés
     accessoires: ['diademe'],
     jupe: 'soiree', // robe de soirée longue
-    sansJambes: true,
+    masque: 'sans-jambes',
   },
 };
 
-// Blanc = visible, noir = caché (outils/masque-jupe.py).
-const MASQUE_SANS_JUPE = '../Assets/saisons/masque-sans-jupe.png';
-// Sous une robe longue : cache aussi les cuisses (jusqu’au genou)
-// (tibias et pieds gardés), pour
-// qu'elles ne passent jamais à travers la robe quand elle bouge.
-const MASQUE_SANS_JAMBES = '../Assets/saisons/masque-sans-jambes.png';
 
 // La saison suit la date (js/saison.js), forçable avec ?saison=hiver.
 let saisonActuelle = tenueDemandee();
@@ -476,7 +472,7 @@ function chargerClip(nom) {
 // --- Application d'une tenue de saison ---
 let materiaux = [];
 let accessoiresPortes = [];
-let jupePortee = null;
+let jupesPortees = [];
 let texturesDeBase = new Map();
 const texturesSaison = new Map();
 
@@ -548,9 +544,10 @@ async function appliquerSaison(nom) {
   }
   // Masque qui cache la jupe courte d'origine (robes qui partent de la taille).
   let masque = null;
-  if (tenue.sansJupeCourte || tenue.sansJambes) {
+  if (tenue.masque) {
     try {
-      masque = await chargerTexture(tenue.sansJambes ? MASQUE_SANS_JAMBES : MASQUE_SANS_JUPE);
+      // Blanc = visible, noir = caché.
+      masque = await chargerTexture(`../Assets/saisons/masque-${tenue.masque}.png`);
     } catch (erreur) {
       console.warn('[character] masque de jupe introuvable :', erreur);
     }
@@ -576,9 +573,13 @@ async function appliquerSaison(nom) {
     materiau.needsUpdate = true;
   }
 
-  retirerJupe(jupePortee);
-  jupePortee = tenue.jupe ? poserJupe(personnage, JUPES[tenue.jupe]) : null;
-  if (tenue.jupe && !jupePortee) console.warn('[character] jupe inconnue :', tenue.jupe);
+  jupesPortees.forEach(retirerJupe);
+  jupesPortees = [];
+  for (const nomJupe of [].concat(tenue.jupe || [])) {
+    const jupe = poserJupe(personnage, JUPES[nomJupe]);
+    if (jupe) jupesPortees.push(jupe);
+    else console.warn('[character] jupe inconnue :', nomJupe);
+  }
 
   for (const accessoire of accessoiresPortes) accessoire.removeFromParent();
   accessoiresPortes = [];
