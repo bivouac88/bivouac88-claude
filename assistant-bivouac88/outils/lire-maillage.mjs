@@ -12,5 +12,8 @@ const p = doc.getRoot().listMeshes()[0].listPrimitives()[0];
 process.stdout.write(JSON.stringify({
   POSITION: Array.from(p.getAttribute('POSITION').getArray()),
   TEXCOORD_0: Array.from(p.getAttribute('TEXCOORD_0').getArray()),
+  JOINTS_0: Array.from(p.getAttribute('JOINTS_0').getArray()),
+  WEIGHTS_0: Array.from(p.getAttribute('WEIGHTS_0').getArray()),
+  os: doc.getRoot().listSkins()[0].listJoints().map(n => n.getName()),
   indices: Array.from(p.getIndices().getArray()),
 }));

@@ -229,12 +229,15 @@ const SAISONS = {
     texture: '../Assets/saisons/soiree.jpg', // haut bleu nuit, col et ceinture dorés
     accessoires: ['diademe'],
     jupe: 'soiree', // robe de soirée longue
-    sansJupeCourte: true,
+    sansJambes: true,
   },
 };
 
 // Blanc = visible, noir = caché (outils/masque-jupe.py).
 const MASQUE_SANS_JUPE = '../Assets/saisons/masque-sans-jupe.png';
+// Sous une robe longue : cache aussi les jambes (pieds gardés), pour
+// qu'elles ne passent jamais à travers la robe quand elle bouge.
+const MASQUE_SANS_JAMBES = '../Assets/saisons/masque-sans-jambes.png';
 
 // La saison suit la date (js/saison.js), forçable avec ?saison=hiver.
 let saisonActuelle = tenueDemandee();
@@ -543,9 +546,9 @@ async function appliquerSaison(nom) {
   }
   // Masque qui cache la jupe courte d'origine (robes qui partent de la taille).
   let masque = null;
-  if (tenue.sansJupeCourte) {
+  if (tenue.sansJupeCourte || tenue.sansJambes) {
     try {
-      masque = await chargerTexture(MASQUE_SANS_JUPE);
+      masque = await chargerTexture(tenue.sansJambes ? MASQUE_SANS_JAMBES : MASQUE_SANS_JUPE);
     } catch (erreur) {
       console.warn('[character] masque de jupe introuvable :', erreur);
     }
