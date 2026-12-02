@@ -144,6 +144,95 @@ export const FABRIQUES = {
     return groupe;
   },
 
+  // Couronne de printemps : un anneau de feuilles et de petites fleurs.
+  couronne({ feuille = '#5f9e3a', fleurs = ['#f7f3ea', '#f4a6c1', '#f7d148'] } = {}) {
+    const groupe = new THREE.Group();
+    const rayon = 0.6;
+    const tige = new THREE.Mesh(new THREE.TorusGeometry(rayon, 0.035, 8, 40), matiere('#6b5a2e'));
+    tige.rotation.x = Math.PI / 2;
+    groupe.add(tige);
+    const mFeuille = matiere(feuille);
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const angle = (i / n) * Math.PI * 2;
+      const x = Math.sin(angle) * rayon;
+      const z = Math.cos(angle) * rayon;
+      // deux feuilles de part et d'autre de la tige
+      for (const sens of [-1, 1]) {
+        const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6), mFeuille);
+        f.scale.set(1, 0.35, 1.9);
+        f.position.set(x, 0.015 * sens, z);
+        f.rotation.y = angle + Math.PI / 2 + sens * 0.5;
+        groupe.add(f);
+      }
+      // une fleur sur deux
+      if (i % 2 === 0) {
+        const couleur = fleurs[(i / 2) % fleurs.length];
+        const fleur = FABRIQUES.fleur({ petale: couleur, coeur: couleur === '#f7d148' ? '#e0832b' : '#f7d148' });
+        fleur.scale.setScalar(0.55);
+        fleur.position.set(x * 1.04, 0.04, z * 1.04);
+        fleur.rotation.y = angle;
+        fleur.rotation.x = -0.5;
+        groupe.add(fleur);
+      }
+    }
+    return groupe;
+  },
+
+  // Chapeau de paille à large bord et ruban.
+  chapeau({ paille = '#e3c27a', ruban = '#f2b632' } = {}) {
+    const groupe = new THREE.Group();
+    // Tressage de paille : bandes croisées claires et sombres
+    const toile = document.createElement('canvas');
+    toile.width = toile.height = 64;
+    const ctx = toile.getContext('2d');
+    ctx.fillStyle = paille;
+    ctx.fillRect(0, 0, 64, 64);
+    ctx.fillStyle = 'rgba(120,80,20,0.25)';
+    for (let i = 0; i < 64; i += 8) { ctx.fillRect(i, 0, 3, 64); ctx.fillRect(0, i + 4, 64, 2); }
+    const tresse = new THREE.CanvasTexture(toile);
+    tresse.wrapS = tresse.wrapT = THREE.RepeatWrapping;
+    tresse.colorSpace = THREE.SRGBColorSpace;
+    tresse.repeat.set(8, 2);
+    const mPaille = matiere(0xffffff, { map: tresse, side: THREE.DoubleSide });
+    // Le dessous du bord reçoit peu de lumière : un peu de lueur propre
+    // pour qu'il reste couleur paille et ne vire pas au brun.
+    const mBord = matiere(0xffffff, { map: tresse, side: THREE.DoubleSide, emissive: '#6b5326', emissiveIntensity: 0.9 });
+
+    // Bord : un disque légèrement relevé sur les côtés
+    const bordGeo = new THREE.RingGeometry(0.5, 1.02, 48, 3);
+    const pos = bordGeo.attributes.position;
+    for (let k = 0; k < pos.count; k++) {
+      const x = pos.getX(k), y = pos.getY(k);
+      const r = Math.hypot(x, y);
+      const relevé = Math.max(0, r - 0.6) ** 2 * 0.15 * (0.5 + 0.5 * Math.abs(x / r));
+      pos.setZ(k, relevé);
+    }
+    bordGeo.computeVertexNormals();
+    const bord = new THREE.Mesh(bordGeo, mBord);
+    bord.rotation.x = -Math.PI / 2;
+    groupe.add(bord);
+
+    // Calotte arrondie
+    const calotte = new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), mPaille);
+    calotte.scale.set(1.02, 0.95, 1.12);
+    groupe.add(calotte);
+
+    // Ruban et petit nœud
+    const mRuban = matiere(ruban, { roughness: 0.5 });
+    const bande = new THREE.Mesh(new THREE.CylinderGeometry(0.555, 0.56, 0.13, 32, 1, true), mRuban);
+    bande.scale.set(1, 1, 1.08);
+    bande.position.y = 0.1;
+    groupe.add(bande);
+    for (const sens of [-1, 1]) {
+      const boucle = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), mRuban);
+      boucle.scale.set(1.5, 0.8, 0.5);
+      boucle.position.set(0.42 + sens * 0.09, 0.11, 0.36);
+      groupe.add(boucle);
+    }
+    return groupe;
+  },
+
   // Parapluie de pluie : toile bombée à huit pans, baleines aux pointes,
   // manche droit et poignée en crosse sous la main.
   parapluie({ toile = '#6e2233', baleine = '#2b1a14', manche = '#5a3a22' } = {}) {
@@ -219,6 +308,8 @@ export const EMPLACEMENTS = {
   echarpe: { os: 'mixamorigNeck', position: [0, 0.05, 0.03], echelle: 1.1 },
   fleur: { os: 'mixamorigHead', position: [0.34, 0.74, 0.2], rotation: [0, 0.6, 0.3], echelle: 1.7 },
   lunettes: { os: 'mixamorigHead', position: [0, 0.34, 0.56] },
+  couronne: { os: 'mixamorigHead', position: [0, 0.64, -0.03], rotation: [-0.3, 0, 0], echelle: 0.98 },
+  chapeau: { os: 'mixamorigHead', position: [0, 0.55, -0.03], rotation: [0.08, 0, 0], echelle: 1.0 },
   cocktail: { os: 'mixamorigRightHand', position: [0.02, -0.05, 0.2], echelle: 1.4, pendant: ['Standing'] },
   parapluie: { os: 'mixamorigRightHand', position: [0, -0.05, 0.12], rotation: [0, 0, -0.12], pendant: ['Standing'] },
 };

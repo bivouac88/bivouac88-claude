@@ -187,10 +187,11 @@ const ANIMATIONS_EN_PLUS = [
 const SAISONS = {
   printemps: {
     texture: '../Assets/saisons/printemps.jpg', // feuilles vert tendre, ceinture rose
-    accessoires: ['fleur'],
+    accessoires: ['couronne', 'fleur'],
   },
   ete: {
     texture: '../Assets/saisons/ete.jpg', // feuilles vert vif, ceinture jaune soleil
+    accessoires: ['chapeau'],
   },
   automne: {
     texture: '../Assets/saisons/automne.jpg', // feuilles rousses, ceinture cuir
