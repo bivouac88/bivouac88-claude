@@ -5,7 +5,7 @@ points d'intérêt, météo/pêche. Pages statiques (HTML/CSS/JS, sans framework
 données servies par une API Google Apps Script.
 
 **Développement puis production.** Toute modification se fait d'abord sur le
-dépôt de développement, puis passe en production sur `bivouac88.github.io`
+dépôt de développement, puis passe en production sur `lostbutfree.github.io`
 par une demande de fusion, jamais en écrivant directement là-bas.
 
 ## Règle de sécurité — à respecter sur toute nouvelle page
@@ -32,16 +32,17 @@ un helper `visible(e)`/`premierAVenir` (stats.html) ou `estSecrete`
 
 | Page | Rôle |
 |---|---|
-| `index.html` | Accueil public |
-| `resume.html` | Tableau de bord du voyage (carte, stats clés, journal résumé) |
-| `etapes.html` | Journal complet, étape par étape |
-| `stats.html` | Statistiques et records du parcours |
-| `carte-poi.html` | Carte des points d'intérêt (POI) |
-| `peche/meteo.html` | Météo + indice pêche |
-| `trace.html` | Visualiseur GPX minimal, embarquable (pas de menu/pied de page) |
-| `journal.html` | Journal narratif, présenté comme un carnet qui se feuillette |
+| `index.html` | Hub Lost but Free (racine du site) |
+| `bivouac88/index.html` | Renvoie vers `bivouac88/resume.html` (adresse courte du projet) |
+| `bivouac88/resume.html` | Tableau de bord du voyage (carte, stats clés, journal résumé) |
+| `bivouac88/etapes.html` | Journal complet, étape par étape |
+| `bivouac88/stats.html` | Statistiques et records du parcours |
+| `bivouac88/carte-poi.html` | Carte des points d'intérêt (POI) |
+| `bivouac88/peche/meteo.html` | Météo + indice pêche |
+| `bivouac88/trace.html` | Visualiseur GPX minimal, embarquable (pas de menu/pied de page) |
+| `bivouac88/journal.html` | Journal narratif, présenté comme un carnet qui se feuillette |
 
-Toutes les pages sauf `trace.html` chargent `commun.js` et `style.css`.
+Les pages du projet Bivouac88 vivent dans `bivouac88/` (avec leurs données `poi/`, `peche/` et `journal/`) ; les fichiers communs (`style.css`, `commun.js`, `images/`, `lib/`, Niamh) restent à la racine. Toutes les pages sauf `trace.html` chargent `commun.js` et `style.css`.
 
 ## Infrastructure partagée
 
