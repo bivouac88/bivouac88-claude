@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Studio photo de Niamh</title>
+<style>
+  :root {
+    --fond: #12100e; --carte: #1b1612; --trait: #342a22; --papier: #f2ebd9;
+    --doux: #ded2bd; --discret: #9c907b; --accent: #e58e26;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fond); color: var(--papier);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+  /* Le cadre Instagram (4:5) : c'est la zone à capturer. */
+  #scene { position: fixed; top: 50%; transform: translateY(-50%); left: 24px;
+    height: min(94vh, calc((100vw - 380px) * 1.25)); aspect-ratio: 4 / 5;
+    overflow: hidden; border-radius: 4px; background: #222; cursor: grab; touch-action: none; }
+  #scene.glisse { cursor: grabbing; }
+  #fond { position: absolute; inset: 0; }
+  #fond svg, #fond img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  #ombre { position: absolute; width: 30%; height: 3.5%; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); pointer-events: none; transform: translate(-50%, -50%); }
+  #grille { position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(to right, transparent calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
+      linear-gradient(to bottom, transparent calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
+  #legende-cadre { position: fixed; left: 24px; bottom: 4px; font-size: 11px; color: var(--discret); }
+
+  /* Panneau de réglages, au-dessus de Niamh. */
+  #panneau { position: fixed; top: 0; right: 0; bottom: 0; width: 340px; z-index: 10001;
+    background: var(--carte); border-left: 1px solid var(--trait); overflow-y: auto; padding: 16px 16px 40px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 20px 0 8px; }
+  p.aide { color: var(--discret); font-size: 12px; margin: 0 0 8px; }
+  label { display: block; font-size: 12px; color: var(--doux); margin: 10px 0 4px; }
+  select, input[type=range], button, input[type=color] { width: 100%; }
+  select, button { background: #241d17; color: var(--papier); border: 1px solid var(--trait); border-radius: 6px; padding: 7px 8px; font: inherit; }
+  button { cursor: pointer; }
+  button.principal { background: var(--accent); color: #1b1209; border-color: var(--accent); font-weight: 600; }
+  .ligne { display: flex; gap: 6px; }
+  .ligne > * { flex: 1; }
+  .valeur { float: right; color: var(--discret); }
+  .fonds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .fonds button { padding: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; border: 2px solid transparent; position: relative; }
+  .fonds button.actif { border-color: var(--accent); }
+  .fonds button svg, .fonds button img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .fonds button span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; background: rgba(0,0,0,.55); padding: 2px; line-height: 1.2; }
+  .saison-titre { grid-column: 1 / -1; font-size: 11px; color: var(--discret); margin-top: 6px; }
+  .poses { display: flex; flex-wrap: wrap; gap: 4px; }
+  .poses button { width: auto; flex: 0 0 auto; font-size: 11px; padding: 4px 7px; }
+  .poses button.actif { border-color: var(--accent); color: var(--accent); }
+
+  /* Mode capture : seul le cadre reste. */
+  body.capture #panneau, body.capture #grille, body.capture #legende-cadre { display: none; }
+  #sortie { display: none; position: fixed; top: 8px; right: 8px; z-index: 10002; font-size: 11px; color: var(--discret); }
+  body.capture #sortie { display: block; }
+  #chargement { position: fixed; left: 24px; top: 12px; z-index: 10002; color: var(--discret); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="fond"></div>
+  <div id="ombre"></div>
+  <div id="grille"></div>
+</div>
+<div id="legende-cadre">Cadre Instagram 4:5 : capture uniquement ce rectangle.</div>
+<div id="chargement">Niamh arrive…</div>
+<div id="sortie">Échap pour revenir aux réglages</div>
+
+<aside id="panneau">
+  <h1>Studio photo de Niamh</h1>
+  <p class="aide">Glisse Niamh avec la souris, molette pour la taille. Choisis un fond, une pose, fige l'image, puis passe en mode capture.</p>
+
+  <h2>Fond</h2>
+  <div class="fonds" id="liste-fonds"></div>
+  <div class="ligne" style="margin-top:8px">
+    <button id="btn-photo">Ma photo…</button>
+    <input type="color" id="couleur" value="#e6dccb" title="Fond uni" style="height:34px;padding:2px">
+  </div>
+  <input type="file" id="fichier" accept="image/*" hidden>
+
+  <h2>Tenue</h2>
+  <select id="tenue"></select>
+  <p class="aide">Changer de tenue recharge la page (la pose et le fond sont gardés).</p>
+
+  <h2>Pose ou animation</h2>
+  <label>Poses fixes</label>
+  <div class="poses" id="poses"></div>
+  <label>Toutes les animations</label>
+  <select id="animation"></select>
+  <div class="ligne" style="margin-top:8px">
+    <button id="btn-pause" class="principal">Figer</button>
+    <button id="btn-rejouer">Rejouer</button>
+  </div>
+  <label>Image précise <span class="valeur" id="v-temps">0,00 s</span></label>
+  <input type="range" id="temps" min="0" max="1" step="0.01" value="0">
+
+  <h2>Cadrage</h2>
+  <label>Taille <span class="valeur" id="v-taille"></span></label>
+  <input type="range" id="taille" min="0.5" max="6" step="0.05" value="2.8">
+  <label>Rotation <span class="valeur" id="v-rotation">0°</span></label>
+  <input type="range" id="rotation" min="-180" max="180" step="1" value="0">
+  <label><input type="checkbox" id="ombre-ok" checked style="width:auto"> Ombre au sol</label>
+  <div class="ligne" style="margin-top:8px">
+    <button id="btn-centrer">Centrer</button>
+    <button id="btn-grille">Grille</button>
+  </div>
+
+  <h2>Capture</h2>
+  <button id="btn-capture" class="principal">Mode capture</button>
+  <p class="aide">Cache tout sauf le cadre. Fais ta capture d'écran du rectangle, puis Échap.</p>
+</aside>
+
+<script type="module">
+// ---------- Fonds de saison (dessinés ici, sans fichier) ----------
+function hasard(graine) { let s = graine; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+function collines(y, amplitude, periode, phase, couleur) {
+  let d = `M0 1350 L0 ${y}`;
+  for (let x = 0; x <= 1080; x += 20) d += ` L${x} ${(y + Math.sin(x / periode + phase) * amplitude + Math.sin(x / (periode * .37) + phase * 2) * amplitude * .3).toFixed(1)}`;
+  return `<path d="${d} L1080 1350 Z" fill="${couleur}"/>`;
+}
+function montagnes(base, haut, couleur, graine, neige) {
+  const r = hasard(graine); let d = `M0 ${base}`; const sommets = [];
+  for (let x = -60; x <= 1140; x += 120 + r() * 120) { const y = base - haut * (.45 + r() * .55); d += ` L${x} ${y} L${x + 70 + r() * 60} ${base - haut * r() * .35}`; sommets.push([x, y]); }
+  let s = `<path d="${d} L1080 ${base} L1080 1350 L0 1350 Z" fill="${couleur}"/>`;
+  if (neige) for (const [x, y] of sommets) s += `<path d="M${x} ${y} L${x - 34} ${y + 50} L${x - 12} ${y + 40} L${x} ${y + 56} L${x + 14} ${y + 40} L${x + 34} ${y + 50} Z" fill="${neige}"/>`;
+  return s;
+}
+function sapins(base, n, taille, couleur, graine, neige) {
+  const r = hasard(graine); let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * 1140 - 30, h = taille * (.6 + r() * .6), w = h * .42, y = base + r() * 40;
+    s += `<path d="M${x} ${y - h} L${x - w * .55} ${y - h * .45} L${x - w * .3} ${y - h * .45} L${x - w} ${y} L${x + w} ${y} L${x + w * .3} ${y - h * .45} L${x + w * .55} ${y - h * .45} Z" fill="${couleur}"/>`;
+    if (neige) s += `<path d="M${x} ${y - h} L${x - w * .3} ${y - h * .7} L${x + w * .3} ${y - h * .7} Z" fill="${neige}"/>`;
+  }
+  return s;
+}
+function arbres(base, n, taille, tronc, feuillages, graine) {
+  const r = hasard(graine); let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * 1140 - 30, h = taille * (.6 + r() * .6), y = base + r() * 40, c = feuillages[Math.floor(r() * feuillages.length)];
+    s += `<rect x="${x - h * .04}" y="${y - h * .5}" width="${h * .08}" height="${h * .5}" fill="${tronc}"/>`;
+    s += `<circle cx="${x}" cy="${y - h * .62}" r="${h * .3}" fill="${c}"/><circle cx="${x - h * .18}" cy="${y - h * .5}" r="${h * .22}" fill="${c}"/><circle cx="${x + h * .19}" cy="${y - h * .52}" r="${h * .21}" fill="${c}"/>`;
+  }
+  return s;
+}
+function arbresNus(base, n, taille, couleur, graine) {
+  const r = hasard(graine); let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * 1140 - 30, h = taille * (.6 + r() * .6), y = base + r() * 30;
+    s += `<path d="M${x} ${y} L${x} ${y - h} M${x} ${y - h * .55} L${x - h * .3} ${y - h * .85} M${x} ${y - h * .7} L${x + h * .28} ${y - h} M${x} ${y - h * .4} L${x + h * .22} ${y - h * .6}" stroke="${couleur}" stroke-width="${h * .03}" stroke-linecap="round" fill="none"/>`;
+  }
+  return s;
+}
+function particules(type, n, graine, zone = [0, 1350]) {
+  const r = hasard(graine); let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * 1080, y = zone[0] + r() * (zone[1] - zone[0]), t = r();
+    if (type === 'neige') s += `<circle cx="${x}" cy="${y}" r="${2 + t * 5}" fill="#fff" opacity="${.5 + t * .5}"/>`;
+    if (type === 'etoiles') s += `<circle cx="${x}" cy="${y}" r="${.8 + t * 2.2}" fill="#fff" opacity="${.4 + t * .6}"/>`;
+    if (type === 'petales') s += `<ellipse cx="${x}" cy="${y}" rx="${6 + t * 6}" ry="${3 + t * 3}" fill="${t > .5 ? '#f7c6d4' : '#fbe1e8'}" transform="rotate(${t * 360} ${x} ${y})"/>`;
+    if (type === 'feuilles') s += `<ellipse cx="${x}" cy="${y}" rx="${9 + t * 8}" ry="${4 + t * 3}" fill="${['#c85a1c', '#e58e26', '#a63d1a', '#d9a03a'][Math.floor(t * 4)]}" transform="rotate(${t * 360} ${x} ${y})"/>`;
+    if (type === 'lucioles') s += `<circle cx="${x}" cy="${y}" r="${10 + t * 8}" fill="url(#halo-luciole)"/><circle cx="${x}" cy="${y}" r="2.5" fill="#fff6b0"/>`;
+    if (type === 'fleurs') s += `<circle cx="${x}" cy="${y}" r="${4 + t * 4}" fill="${['#f4d35e', '#f7f7f2', '#e87ea1', '#b48ee0'][Math.floor(t * 4)]}"/>`;
+  }
+  return s;
+}
+function astre(x, y, rayon, couleur, halo) {
+  return `<circle cx="${x}" cy="${y}" r="${rayon * 3.2}" fill="${halo}" opacity=".35"/><circle cx="${x}" cy="${y}" r="${rayon * 1.8}" fill="${halo}" opacity=".35"/><circle cx="${x}" cy="${y}" r="${rayon}" fill="${couleur}"/>`;
+}
+function brume(y, couleur, opacite) {
+  return `<rect x="0" y="${y}" width="1080" height="${1350 - y}" fill="url(#brume)" opacity="${opacite}" style="color:${couleur}"/>`;
+}
+function svg(ciel, contenu) {
+  return `<svg viewBox="0 0 1080 1350" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">${ciel.map((c, i) => `<stop offset="${i / (ciel.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>
+  <radialGradient id="halo-luciole"><stop offset="0" stop-color="#fff3a0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="brume" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset=".4" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor" stop-opacity="1"/></linearGradient></defs>
+  <rect width="1080" height="1350" fill="url(#ciel)"/>${contenu}</svg>`;
+}
+const tente = (x, y, c1, c2) => `<path d="M${x - 120} ${y} L${x} ${y - 130} L${x + 120} ${y} Z" fill="${c1}"/><path d="M${x - 20} ${y} L${x} ${y - 60} L${x + 20} ${y} Z" fill="${c2}"/>`;
+const feu = (x, y) => `<circle cx="${x}" cy="${y - 20}" r="90" fill="#ff9a3c" opacity=".18"/><circle cx="${x}" cy="${y - 20}" r="45" fill="#ffb347" opacity=".3"/><path d="M${x - 18} ${y} Q${x - 22} ${y - 30} ${x} ${y - 55} Q${x + 22} ${y - 30} ${x + 18} ${y} Z" fill="#ff8c1a"/><path d="M${x - 8} ${y} Q${x - 10} ${y - 18} ${x} ${y - 32} Q${x + 10} ${y - 18} ${x + 8} ${y} Z" fill="#ffe08a"/><rect x="${x - 30}" y="${y - 4}" width="60" height="8" rx="4" fill="#4a2e1c"/>`;
+const citrouilles = (pos) => pos.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="40" fill="#ffae3c" opacity=".25"/><ellipse cx="${x}" cy="${y}" rx="24" ry="19" fill="#e2701c"/><path d="M${x - 9} ${y - 4} l5 -6 l5 6 Z M${x + 1} ${y - 4} l5 -6 l5 6 Z M${x - 10} ${y + 6} q10 7 20 0" fill="#ffd27a"/><rect x="${x - 2}" y="${y - 24}" width="4" height="7" fill="#4b6b2a"/>`).join('');
+
+const FONDS = [
+  { saison: 'Hiver', nom: 'Forêt enneigée', svg: () => svg(['#a9c7de', '#e7eef4'], montagnes(820, 260, '#c9d6e2', 3, '#f4f8fb') + collines(930, 25, 160, 1, '#eef3f7') + sapins(900, 16, 230, '#2f4a3c', 7, '#f7fafc') + collines(1040, 18, 140, 2, '#f8fbfd') + particules('neige', 140, 11)) },
+  { saison: 'Hiver', nom: "Nuit d'hiver", svg: () => svg(['#0b1530', '#23365e'], particules('etoiles', 160, 4, [0, 750]) + astre(800, 230, 55, '#f2f0e6', '#9fb6e6') + montagnes(860, 280, '#1c2c4c', 5, '#c9d5ea') + sapins(960, 18, 240, '#0f1a2c', 9, '#dfe7f4') + collines(1060, 20, 150, 3, '#d6e0ef') + particules('neige', 120, 13)) },
+  { saison: 'Hiver', nom: 'Lac gelé', svg: () => svg(['#e9c6d6', '#f6e6df', '#dfe9f2'], astre(300, 640, 60, '#fff5e8', '#ffd9c9') + montagnes(760, 330, '#b6a9c9', 21, '#f5f1f7') + `<rect y="900" width="1080" height="450" fill="#cfe2ef"/><rect y="900" width="1080" height="40" fill="#e9f2f8"/>` + sapins(905, 10, 150, '#5d6c7e', 23, '#f2f4f8') + collines(1150, 15, 170, 1, '#eef4f9')) },
+  { saison: 'Hiver', nom: 'Montagne à l’aube', svg: () => svg(['#f6b26b', '#f3d9b0', '#bcd3e6'], astre(540, 760, 70, '#fff1cc', '#ffcf8a') + montagnes(880, 520, '#6f7f9c', 31, '#f6f2ee') + montagnes(980, 260, '#93a2bb', 33, '#ffffff') + collines(1070, 20, 150, 4, '#f4f6f9')) },
+  { saison: 'Hiver', nom: 'Brume blanche', svg: () => svg(['#d9dde2', '#eef0f2'], sapins(780, 14, 260, '#b9c2c8', 41) + brume(560, '#eef0f2', .8) + sapins(930, 12, 300, '#7f8c93', 43, '#f4f6f7') + brume(820, '#f2f4f5', .7) + collines(1080, 15, 170, 5, '#f7f8f9') + particules('neige', 70, 45)) },
+  { saison: 'Printemps', nom: 'Prairie fleurie', svg: () => svg(['#8fc6ea', '#d8eef8'], astre(860, 220, 55, '#fff8d9', '#fff2b3') + collines(820, 40, 200, 1, '#9fcf7a') + arbres(830, 6, 220, '#6b4a2f', ['#6fae4f', '#86c35c'], 51) + collines(960, 30, 170, 2, '#7dbb55') + collines(1100, 20, 150, 3, '#69a945') + particules('fleurs', 170, 53, [980, 1350])) },
+  { saison: 'Printemps', nom: 'Pétales au vent', svg: () => svg(['#f7d9e3', '#fdf1ec'], collines(860, 35, 190, 2, '#b8d99b') + arbres(880, 8, 300, '#5d3f2c', ['#f3b6c8', '#f7cad7', '#eaa1b8'], 61) + collines(1080, 20, 160, 4, '#a5cf85') + particules('petales', 120, 63)) },
+  { saison: 'Printemps', nom: 'Sous-bois tendre', svg: () => svg(['#cfe8c2', '#eef6e6'], arbres(700, 10, 380, '#4d3a29', ['#a3d48a', '#8cc472'], 71) + brume(500, '#eaf5e2', .5) + arbres(900, 8, 460, '#3f2f22', ['#6fae4f', '#5f9e42'], 73) + collines(1080, 25, 150, 1, '#78b257') + particules('fleurs', 80, 75, [1100, 1350])) },
+  { saison: 'Printemps', nom: 'Après la pluie', svg: () => svg(['#8ea9bf', '#dbe6ee'], `<g fill="none" stroke-width="22" opacity=".55">${['#e15b5b', '#f39b4a', '#f2d35b', '#6dbb6d', '#5a9bd8', '#8d6cc9'].map((c, i) => `<circle cx="540" cy="1100" r="${700 - i * 22}" stroke="${c}"/>`).join('')}</g>` + collines(880, 40, 210, 3, '#8fc275') + collines(1000, 30, 170, 1, '#78b05b') + collines(1130, 20, 150, 2, '#659d48')) },
+  { saison: 'Printemps', nom: 'Aube de printemps', svg: () => svg(['#f8c9a3', '#fbe7cf', '#d7ecf2'], astre(250, 780, 65, '#fff3d6', '#ffd7a3') + collines(850, 45, 230, 2, '#b6d68f') + sapins(870, 6, 200, '#5f8a52', 81) + collines(990, 30, 180, 4, '#97c46f') + collines(1120, 20, 140, 1, '#7fb35a') + particules('fleurs', 90, 83, [1120, 1350])) },
+  { saison: 'Été', nom: 'Champs dorés', svg: () => svg(['#f08a4b', '#f7c873', '#fbe3a6'], astre(540, 760, 90, '#fff4d1', '#ffd27f') + collines(860, 30, 220, 1, '#d9a441') + arbres(870, 4, 200, '#5a3b20', ['#7a8f3a'], 91) + collines(980, 25, 180, 2, '#e8b84f') + collines(1120, 18, 150, 3, '#f1c862')) },
+  { saison: 'Été', nom: 'Bivouac étoilé', svg: () => svg(['#060b1d', '#17254a', '#2f3e66'], particules('etoiles', 260, 101, [0, 900]) + `<path d="M-50 500 Q540 260 1130 420" stroke="#c9d3ff" stroke-width="120" opacity=".06" fill="none"/>` + montagnes(900, 240, '#141c33', 103) + sapins(980, 10, 220, '#0b1122', 105) + collines(1080, 20, 160, 2, '#121a2e') + tente(820, 1120, '#e58e26', '#4a2a10') + feu(600, 1150)) },
+  { saison: 'Été', nom: 'Lavande', svg: () => svg(['#9ec9ef', '#e5f1fa'], astre(820, 260, 55, '#fffbe6', '#fff0a8') + collines(820, 30, 220, 2, '#b7c98a') + arbres(830, 3, 220, '#5a3b20', ['#6f8c3c'], 111) + Array.from({ length: 9 }, (_, i) => `<path d="M${540 + (i - 4) * 40} 900 L${540 + (i - 4) * 260} 1350" stroke="#8a6cc4" stroke-width="${30 + i * 2}" stroke-linecap="round"/>`).join('') + `<rect y="880" width="1080" height="30" fill="#9b80d0" opacity=".6"/>`) },
+  { saison: 'Été', nom: 'Bord de mer', svg: () => svg(['#5fb0e8', '#bfe3f7'], astre(250, 230, 60, '#fffbe6', '#fff2b0') + `<rect y="820" width="1080" height="200" fill="#2f86c4"/><rect y="820" width="1080" height="14" fill="#7cc2ea"/>` + Array.from({ length: 6 }, (_, i) => `<path d="M0 ${860 + i * 26} Q270 ${850 + i * 26} 540 ${860 + i * 26} T1080 ${860 + i * 26}" stroke="#a7dcf5" stroke-width="3" fill="none" opacity=".5"/>`).join('') + collines(1010, 18, 160, 1, '#f1dcaa') + collines(1120, 12, 140, 3, '#ead196')) },
+  { saison: 'Été', nom: 'Lucioles', svg: () => svg(['#1d2b4d', '#3d4f74', '#6c6f8f'], particules('etoiles', 60, 121, [0, 500]) + arbres(800, 9, 380, '#141a26', ['#1c2638', '#202b3f'], 123) + collines(980, 30, 180, 2, '#1a2234') + collines(1100, 20, 150, 1, '#151c2b') + particules('lucioles', 45, 125, [600, 1300])) },
+  { saison: 'Automne', nom: 'Forêt rousse', svg: () => svg(['#f3c58c', '#f8e3c3'], arbres(760, 10, 340, '#4d3322', ['#d9822b', '#c4561e', '#e9a63c'], 131) + collines(930, 25, 180, 2, '#c98b45') + arbres(960, 6, 420, '#3e281a', ['#b8461a', '#d46f22', '#e09a33'], 133) + collines(1090, 18, 150, 1, '#a9692f') + particules('feuilles', 50, 135)) },
+  { saison: 'Automne', nom: 'Feuilles qui tombent', svg: () => svg(['#e9dcc4', '#f5ecdc'], arbresNus(860, 6, 360, '#6b5442', 141) + collines(950, 25, 190, 3, '#d8b585') + collines(1100, 18, 150, 2, '#c99c63') + particules('feuilles', 140, 143)) },
+  { saison: 'Automne', nom: "Brume d'automne", svg: () => svg(['#c9b8a2', '#e6dccd'], sapins(760, 14, 280, '#8c7f72', 151) + brume(560, '#e6dccd', .75) + arbres(950, 7, 380, '#3e2c20', ['#a8522a', '#c27234'], 153) + brume(900, '#e9dfd0', .5) + collines(1100, 18, 160, 2, '#a77b4c') + particules('feuilles', 30, 155, [900, 1350])) },
+  { saison: 'Automne', nom: 'Coucher de soleil', svg: () => svg(['#5b1f3a', '#c2452d', '#f29b45'], astre(540, 820, 110, '#ffd27a', '#ff9e57') + montagnes(900, 260, '#5a2234', 161) + arbresNus(960, 5, 300, '#2b1018', 163) + collines(1020, 30, 190, 1, '#3a1420') + collines(1130, 18, 150, 2, '#2a0e18')) },
+  { saison: 'Automne', nom: 'Nuit de Samhain', svg: () => svg(['#1d1133', '#432260', '#6a3a6e'], particules('etoiles', 100, 171, [0, 700]) + astre(760, 330, 110, '#f7a442', '#f08a2a') + arbresNus(940, 6, 420, '#140b20', 173) + collines(1040, 25, 180, 2, '#1a0f28') + citrouilles([[180, 1170], [880, 1200], [360, 1260]])) },
+];
+
+// ---------- Interface ----------
+const $ = (id) => document.getElementById(id);
+const scene = $('scene');
+const params = new URLSearchParams(location.search);
+let etat = {};
+try { etat = JSON.parse(sessionStorage.getItem('studio-niamh') || '{}'); } catch (e) { etat = {}; }
+const garder = () => { try { sessionStorage.setItem('studio-niamh', JSON.stringify(etat)); } catch (e) {} };
+
+let photoPerso = null;
+function poserFond(i) {
+  etat.fond = i; garder();
+  document.querySelectorAll('.fonds button').forEach((b) => b.classList.toggle('actif', Number(b.dataset.i) === i));
+  if (i === 'photo' && photoPerso) $('fond').innerHTML = `<img src="${photoPerso}" alt="">`;
+  else if (i === 'uni') $('fond').innerHTML = `<div style="width:100%;height:100%;background:${etat.couleur || '#e6dccb'}"></div>`;
+  else if (i === 'site') $('fond').innerHTML = `<img src="../images/accueil-foret.webp" alt="">`;
+  else $('fond').innerHTML = FONDS[i].svg();
+}
+let saisonEnCours = '';
+FONDS.forEach((f, i) => {
+  if (f.saison !== saisonEnCours) { saisonEnCours = f.saison; $('liste-fonds').insertAdjacentHTML('beforeend', `<div class="saison-titre">${f.saison}</div>`); }
+  const b = document.createElement('button'); b.dataset.i = i; b.title = f.nom;
+  b.innerHTML = f.svg() + `<span>${f.nom}</span>`; b.onclick = () => poserFond(i);
+  $('liste-fonds').appendChild(b);
+});
+$('liste-fonds').insertAdjacentHTML('beforeend', '<div class="saison-titre">Bonus</div>');
+const bSite = document.createElement('button'); bSite.dataset.i = 'site';
+bSite.innerHTML = '<img src="../images/accueil-foret.webp" alt=""><span>Forêt du site</span>'; bSite.onclick = () => poserFond('site');
+$('liste-fonds').appendChild(bSite);
+$('btn-photo').onclick = () => $('fichier').click();
+$('fichier').onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const lecteur = new FileReader();
+  lecteur.onload = () => { photoPerso = lecteur.result; poserFond('photo'); };
+  lecteur.readAsDataURL(f);
+};
+$('couleur').oninput = (e) => { etat.couleur = e.target.value; poserFond('uni'); };
+poserFond(Number.isInteger(etat.fond) ? etat.fond : (etat.fond === 'site' || etat.fond === 'uni' ? etat.fond : 0));
+
+// Mode capture et grille
+$('btn-capture').onclick = () => document.body.classList.add('capture');
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('capture'); });
+$('btn-grille').onclick = () => { $('grille').hidden = !$('grille').hidden; };
+
+// ---------- Niamh ----------
+// Taille 1 = environ 270 px de haut à l'écran.
+const HAUTEUR_BASE = 270;
+// Les pieds de Niamh tombent un peu au-dessus de son point d'ancrage.
+const DECALAGE_PIEDS = 22;
+let cadre = scene.getBoundingClientRect();
+etat.taille ??= 0.7 * cadre.height / HAUTEUR_BASE;
+etat.rel ??= { x: 0.5, y: 0.08 }; // position des pieds dans le cadre (0..1, y depuis le bas)
+etat.rotation ??= 0;
+
+function placer() {
+  cadre = scene.getBoundingClientRect();
+  const x = cadre.left + etat.rel.x * cadre.width;
+  const yBas = innerHeight - cadre.bottom + etat.rel.y * cadre.height;
+  window.characterMoveTo?.(x, yBas);
+  const ombre = $('ombre');
+  ombre.style.left = etat.rel.x * 100 + '%';
+  ombre.style.top = ((1 - etat.rel.y) * cadre.height - DECALAGE_PIEDS * etat.taille) + 'px';
+  ombre.style.width = (0.45 * etat.taille * HAUTEUR_BASE / cadre.width * 100) + '%';
+  ombre.hidden = !$('ombre-ok').checked;
+}
+addEventListener('resize', placer);
+$('ombre-ok').onchange = placer;
+
+function appliquerTaille() {
+  window.characterSetSize?.(etat.taille);
+  $('taille').value = etat.taille; $('v-taille').textContent = '×' + Number(etat.taille).toFixed(2);
+  placer(); garder();
+}
+$('taille').oninput = (e) => { etat.taille = Number(e.target.value); appliquerTaille(); };
+scene.addEventListener('wheel', (e) => { e.preventDefault(); etat.taille = Math.min(6, Math.max(.5, etat.taille * (e.deltaY < 0 ? 1.05 : 1 / 1.05))); appliquerTaille(); }, { passive: false });
+$('rotation').oninput = (e) => { etat.rotation = Number(e.target.value); window.characterRotate?.(0, etat.rotation, 0); $('v-rotation').textContent = etat.rotation + '°'; garder(); };
+$('btn-centrer').onclick = () => { etat.rel = { x: .5, y: .08 }; placer(); garder(); };
+
+// Glisser Niamh n'importe où dans le cadre.
+let glisse = null;
+scene.addEventListener('pointerdown', (e) => { glisse = { x: e.clientX, y: e.clientY, rel: { ...etat.rel } }; scene.classList.add('glisse'); scene.setPointerCapture(e.pointerId); });
+scene.addEventListener('pointermove', (e) => {
+  if (!glisse) return;
+  etat.rel = { x: glisse.rel.x + (e.clientX - glisse.x) / cadre.width, y: glisse.rel.y - (e.clientY - glisse.y) / cadre.height };
+  placer();
+});
+scene.addEventListener('pointerup', () => { glisse = null; scene.classList.remove('glisse'); garder(); });
+
+// Tenues : la page se recharge avec ?saison=…
+const TENUES = { printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver', samhain: 'Samhain', fin_annee: "Fin d'année", nouvel_an: 'Nouvel An' };
+
+// Animations
+let enPause = false, nomEnCours = '';
+function jouer(nom) {
+  nomEnCours = nom; etat.animation = nom; garder();
+  enPause = false; window.characterPause(false); $('btn-pause').textContent = 'Figer';
+  window.characterPlay(nom);
+  $('animation').value = nom;
+  document.querySelectorAll('.poses button').forEach((b) => b.classList.toggle('actif', b.textContent === nom));
+  const duree = window.characterAnimationDuration(nom) || 1;
+  $('temps').max = Math.max(.01, duree).toFixed(2); $('temps').value = 0; $('v-temps').textContent = '0,00 s';
+}
+$('animation').onchange = (e) => jouer(e.target.value);
+$('btn-rejouer').onclick = () => { const n = nomEnCours; window.characterPlay('Standing'); setTimeout(() => jouer(n), 50); };
+$('btn-pause').onclick = () => {
+  enPause = !enPause; window.characterPause(enPause);
+  $('btn-pause').textContent = enPause ? 'Reprendre' : 'Figer';
+};
+$('temps').oninput = (e) => {
+  const t = Number(e.target.value);
+  enPause = true; window.characterPause(true); $('btn-pause').textContent = 'Reprendre';
+  window.characterSetTime(t); $('v-temps').textContent = t.toFixed(2).replace('.', ',') + ' s';
+};
+
+// Charger Niamh (adresse versionnée pour ne pas reprendre une vieille copie en cache).
+await import('./js/character.js?studio=1');
+
+async function pret(noms) {
+  $('chargement').remove();
+  let catalogue = [];
+  try { catalogue = await (await fetch('Assets/animations/animations.json')).json(); } catch (err) {}
+  const poses = catalogue.filter((a) => a.duree < 0.1).map((a) => a.nom);
+  $('animation').innerHTML = noms.map((n) => `<option>${n}</option>`).join('');
+  $('poses').innerHTML = '';
+  for (const n of poses) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => jouer(n); $('poses').appendChild(b); }
+
+  const actuelle = window.characterSaison();
+  $('tenue').innerHTML = window.characterSaisons().map((s) => `<option value="${s}" ${s === actuelle ? 'selected' : ''}>${TENUES[s] || s}</option>`).join('');
+  $('tenue').onchange = (ev) => { const u = new URL(location.href); u.searchParams.set('saison', ev.target.value); location.href = u.href; };
+
+  appliquerTaille();
+  window.characterRotate(0, etat.rotation, 0); $('rotation').value = etat.rotation; $('v-rotation').textContent = etat.rotation + '°';
+  jouer(etat.animation && noms.includes(etat.animation) ? etat.animation : (poses.includes('Debout jambes croise') ? 'Debout jambes croise' : 'Standing'));
+}
+if (window.characterAnimations?.length) pret(window.characterAnimations);
+else document.addEventListener('b88:animations-ready', (e) => pret(e.detail.animations), { once: true });
+</script>
+</body>
+</html>
