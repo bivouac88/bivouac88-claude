@@ -725,6 +725,17 @@ window.characterSetSize = (facteur) => {
   if (runner && facteur > 0) runner.scale.setScalar(facteur);
 };
 window.characterPause = (oui) => { enPause = !!oui; };
+// Image de Niamh en haute définition (fond transparent), pour l'export du studio.
+window.characterSnapshot = (ratio = 3) => {
+  const ancien = renderer.getPixelRatio();
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(width, height, false);
+  renderer.render(scene, camera);
+  const image = renderer.domElement.toDataURL('image/png');
+  renderer.setPixelRatio(ancien);
+  renderer.setSize(width, height, false);
+  return image;
+};
 window.characterSetTime = (secondes) => {
   if (!currentAction || !mixer) return;
   currentAction.time = Math.max(0, secondes);
