@@ -110,8 +110,10 @@
   </div>
 
   <h2>Capture</h2>
-  <button id="btn-capture" class="principal">Mode capture</button>
-  <p class="aide">Cache tout sauf le cadre. Fais ta capture d'écran du rectangle, puis Échap.</p>
+  <button id="btn-export" class="principal">Télécharger en 1080×1350</button>
+  <p class="aide">L'image est prête pour Instagram, à la bonne taille, sans capture d'écran.</p>
+  <button id="btn-capture">Mode capture</button>
+  <p class="aide">Ou : cache tout sauf le cadre pour une capture d'écran, puis Échap.</p>
 </aside>
 
 <script type="module">
@@ -164,7 +166,7 @@ function particules(type, n, graine, zone = [0, 1350]) {
     if (type === 'etoiles') s += `<circle cx="${x}" cy="${y}" r="${.8 + t * 2.2}" fill="#fff" opacity="${.4 + t * .6}"/>`;
     if (type === 'petales') s += `<ellipse cx="${x}" cy="${y}" rx="${6 + t * 6}" ry="${3 + t * 3}" fill="${t > .5 ? '#f7c6d4' : '#fbe1e8'}" transform="rotate(${t * 360} ${x} ${y})"/>`;
     if (type === 'feuilles') s += `<ellipse cx="${x}" cy="${y}" rx="${9 + t * 8}" ry="${4 + t * 3}" fill="${['#c85a1c', '#e58e26', '#a63d1a', '#d9a03a'][Math.floor(t * 4)]}" transform="rotate(${t * 360} ${x} ${y})"/>`;
-    if (type === 'lucioles') s += `<circle cx="${x}" cy="${y}" r="${10 + t * 8}" fill="url(#halo-luciole)"/><circle cx="${x}" cy="${y}" r="2.5" fill="#fff6b0"/>`;
+    if (type === 'lucioles') s += `<circle cx="${x}" cy="${y}" r="${10 + t * 8}" fill="url(#halo-luciole§)"/><circle cx="${x}" cy="${y}" r="2.5" fill="#fff6b0"/>`;
     if (type === 'fleurs') s += `<circle cx="${x}" cy="${y}" r="${4 + t * 4}" fill="${['#f4d35e', '#f7f7f2', '#e87ea1', '#b48ee0'][Math.floor(t * 4)]}"/>`;
   }
   return s;
@@ -173,14 +175,17 @@ function astre(x, y, rayon, couleur, halo) {
   return `<circle cx="${x}" cy="${y}" r="${rayon * 3.2}" fill="${halo}" opacity=".35"/><circle cx="${x}" cy="${y}" r="${rayon * 1.8}" fill="${halo}" opacity=".35"/><circle cx="${x}" cy="${y}" r="${rayon}" fill="${couleur}"/>`;
 }
 function brume(y, couleur, opacite) {
-  return `<rect x="0" y="${y}" width="1080" height="${1350 - y}" fill="url(#brume)" opacity="${opacite}" style="color:${couleur}"/>`;
+  const id = 'brume' + Math.random().toString(36).slice(2, 8) + '§';
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${couleur}" stop-opacity="0"/><stop offset=".4" stop-color="${couleur}"/><stop offset="1" stop-color="${couleur}"/></linearGradient></defs><rect x="0" y="${y}" width="1080" height="${1350 - y}" fill="url(#${id})" opacity="${opacite}"/>`;
 }
+let numeroSvg = 0;
 function svg(ciel, contenu) {
-  return `<svg viewBox="0 0 1080 1350" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">${ciel.map((c, i) => `<stop offset="${i / (ciel.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>
-  <radialGradient id="halo-luciole"><stop offset="0" stop-color="#fff3a0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></radialGradient>
-  <linearGradient id="brume" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset=".4" stop-color="currentColor" stop-opacity="1"/><stop offset="1" stop-color="currentColor" stop-opacity="1"/></linearGradient></defs>
-  <rect width="1080" height="1350" fill="url(#ciel)"/>${contenu}</svg>`;
+  const n = '-' + (++numeroSvg);
+  return (`<svg viewBox="0 0 1080 1350" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="ciel§" x1="0" y1="0" x2="0" y2="1">${ciel.map((c, i) => `<stop offset="${i / (ciel.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>
+  <radialGradient id="halo-luciole§"><stop offset="0" stop-color="#fff3a0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></radialGradient>
+</defs>
+  <rect width="1080" height="1350" fill="url(#ciel§)"/>${contenu}</svg>`).replaceAll('§', n);
 }
 const tente = (x, y, c1, c2) => `<path d="M${x - 120} ${y} L${x} ${y - 130} L${x + 120} ${y} Z" fill="${c1}"/><path d="M${x - 20} ${y} L${x} ${y - 60} L${x + 20} ${y} Z" fill="${c2}"/>`;
 const feu = (x, y) => `<circle cx="${x}" cy="${y - 20}" r="90" fill="#ff9a3c" opacity=".18"/><circle cx="${x}" cy="${y - 20}" r="45" fill="#ffb347" opacity=".3"/><path d="M${x - 18} ${y} Q${x - 22} ${y - 30} ${x} ${y - 55} Q${x + 22} ${y - 30} ${x + 18} ${y} Z" fill="#ff8c1a"/><path d="M${x - 8} ${y} Q${x - 10} ${y - 18} ${x} ${y - 32} Q${x + 10} ${y - 18} ${x + 8} ${y} Z" fill="#ffe08a"/><rect x="${x - 30}" y="${y - 4}" width="60" height="8" rx="4" fill="#4a2e1c"/>`;
@@ -246,6 +251,47 @@ $('fichier').onchange = (e) => {
 };
 $('couleur').oninput = (e) => { etat.couleur = e.target.value; poserFond('uni'); };
 poserFond(Number.isInteger(etat.fond) ? etat.fond : (etat.fond === 'site' || etat.fond === 'uni' ? etat.fond : 0));
+
+// Export en 1080×1350 : fond + ombre + Niamh en haute définition.
+const chargerImage = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+function couvrir(g, img, W, H) {
+  const r = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+  const w = img.naturalWidth * r, h = img.naturalHeight * r;
+  g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+}
+async function exporter() {
+  const W = 1080, H = 1350;
+  const toile = document.createElement('canvas'); toile.width = W; toile.height = H;
+  const g = toile.getContext('2d');
+  const fond = $('fond').firstElementChild;
+  if (fond.tagName.toLowerCase() === 'svg') {
+    const url = URL.createObjectURL(new Blob([fond.outerHTML], { type: 'image/svg+xml' }));
+    g.drawImage(await chargerImage(url), 0, 0, W, H); URL.revokeObjectURL(url);
+  } else if (fond.tagName === 'IMG') {
+    couvrir(g, await chargerImage(fond.src), W, H);
+  } else {
+    g.fillStyle = etat.couleur || '#e6dccb'; g.fillRect(0, 0, W, H);
+  }
+  cadre = scene.getBoundingClientRect();
+  const k = W / cadre.width;
+  const ombre = $('ombre');
+  if (!ombre.hidden) {
+    const o = ombre.getBoundingClientRect();
+    const cx = (o.left + o.width / 2 - cadre.left) * k, cy = (o.top + o.height / 2 - cadre.top) * k;
+    g.save(); g.translate(cx, cy); g.scale(o.width * k / 2, o.height * k / 2);
+    const d = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    d.addColorStop(0, 'rgba(0,0,0,.45)'); d.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = d; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  const ratio = Math.min(4, Math.max(2, k * 1.1));
+  const niamh = await chargerImage(window.characterSnapshot(ratio));
+  const rx = niamh.naturalWidth / innerWidth, ry = niamh.naturalHeight / innerHeight;
+  g.drawImage(niamh, cadre.left * rx, cadre.top * ry, cadre.width * rx, cadre.height * ry, 0, 0, W, H);
+  const lien = document.createElement('a');
+  lien.download = 'niamh-' + new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-') + '.png';
+  lien.href = toile.toDataURL('image/png'); lien.click();
+}
+$('btn-export').onclick = () => exporter().catch((e) => alert('Export impossible : ' + e.message));
 
 // Mode capture et grille
 $('btn-capture').onclick = () => document.body.classList.add('capture');
@@ -323,7 +369,7 @@ $('temps').oninput = (e) => {
 };
 
 // Charger Niamh (adresse versionnée pour ne pas reprendre une vieille copie en cache).
-await import('./js/character.js?studio=1');
+await import('./js/character.js?studio=2');
 
 async function pret(noms) {
   $('chargement').remove();
