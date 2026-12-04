@@ -443,6 +443,7 @@ async function initDialogue(character) {
 
   function remarqueAttente() {
     const visiteEnCours = window.B88TourState && window.B88TourState.active;
+    if (window.B88_ATELIER) return; // aperçu de l'Atelier : pas de remarque
     if (opened || !engine || visiteEnCours || document.hidden || attenteDejaFaite()) {
       relancerAttente();
       return;

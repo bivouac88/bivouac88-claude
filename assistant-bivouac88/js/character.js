@@ -678,7 +678,24 @@ tick();
 
 // --- API publique ---
 window.characterPlay = (name) => {
+  enPause = false; // une nouvelle animation repart toujours
   playAnimation(name);
+};
+
+// Pose figée : l'animation est chargée, lancée puis arrêtée sur l'image
+// demandée (en secondes). Sert aux poses de l'Atelier de Niamh.
+window.characterPlayAt = async (name, secondes = 0) => {
+  if (!catalogue.has(name) && !actions[name]) {
+    console.warn('[character] animation introuvable :', name);
+    return;
+  }
+  currentName = name;
+  await chargerClip(name);
+  if (currentName !== name) return; // une autre animation a été demandée entre-temps
+  enPause = false;
+  playAnimation(name);
+  enPause = true;
+  window.characterSetTime(secondes);
 };
 
 // Nom de l'animation en cours (dialogue.js : retour au repos sans écraser
@@ -725,6 +742,7 @@ window.characterSetSize = (facteur) => {
   if (runner && facteur > 0) runner.scale.setScalar(facteur);
 };
 window.characterPause = (oui) => { enPause = !!oui; };
+window.characterGetSize = () => (runner ? runner.scale.x : 1);
 // Image de Niamh en haute définition (fond transparent), pour l'export du studio.
 window.characterSnapshot = (ratio = 3) => {
   const ancien = renderer.getPixelRatio();
