@@ -239,8 +239,14 @@ enregistre `sw.js` (à la racine) sur toutes les pages qui le chargent.
 - Le `canonical` de chaque page pointe vers l'URL de **production**. C'est
   ce qui évite que la copie de développement, publique elle aussi, soit
   indexée en double.
-- `site.webmanifest` utilise des chemins relatifs (`"start_url": "."`),
-  donc il est valable aux deux adresses.
+- Deux manifestes, donc deux applis installables : `site.webmanifest`
+  (racine, hub, appli « Lost but Free ») et `bivouac88/site.webmanifest`
+  (pages du projet, appli « Bivouac88 » qui s'ouvre sur `resume.html`).
+  Chemins relatifs, valables aux deux adresses.
+- Icônes d'appli : `images/icon-*.png` (Bivouac88) et `images/lbf-icon-*.png`
+  (Lost but Free), en 192 et 512. Les versions `-maskable-` gardent le logo
+  dans le cercle central de 80 % : Android découpe l'icône en rond ou en
+  carré arrondi, un logo qui touche les bords serait coupé.
 - `404.html` est autonome : GitHub Pages la sert à n'importe quelle
   profondeur d'URL, elle n'a donc ni CSS ni script externes, et elle
   recale ses liens quand elle est servie depuis le sous-dossier de dev.
