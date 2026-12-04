@@ -179,6 +179,18 @@ ou **téléphone** (390 × 844), dans la tenue choisie ; en bas la frise des
   et une taille par défaut, enregistrée dans `scenes-v2.json` (`poses`) et
   réutilisable dans n'importe quelle étape (`step.pose`). Retoucher une pose
   met à jour toutes les étapes qui l'utilisent.
+- **Bulles** (`css/bulles.css`) : 7 formes (classique, feuille, nuage, cri,
+  murmure, nuit, parchemin), côté par rapport à Niamh (`step.bulle.cote`),
+  queue en pointe / pensée / éclair / aucune, place de la queue et décalage.
+  La forme de la bulle du **dialogue** se choisit dans l'onglet Répliques
+  (`avatar.bulle.forme`, variables CSS lues par `dialogue.css`).
+- **Décor** (`js/objets.js`) : 16 objets dessinés en SVG (arbre, sapin,
+  buisson, rocher, champignon, fleurs, chaise, table, souche, tente, feu de
+  camp, lanterne, canne à pêche, vélo, sac à dos, panneau). Rangés dans
+  `scene.objets` : place (même format qu'un point, avec `mobile`), taille,
+  devant/derrière Niamh, retourné, visible de l'étape `de` à l'étape `a`.
+  Ils se glissent sur la page comme Niamh. Pour en ajouter un : une entrée
+  dans `OBJETS`.
 - Raccourcis : Espace (jouer), ← → (étape), Suppr, Ctrl+D (dupliquer),
   Ctrl+Z / Ctrl+Maj+Z (annuler / refaire), Ctrl+S (exporter).
 - Le travail est gardé dans le navigateur jusqu'à l'export ; « Exporter »

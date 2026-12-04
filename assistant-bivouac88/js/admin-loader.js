@@ -84,6 +84,21 @@ import { authenticateAdmin, showAdminError } from './admin-auth.js';
     cssCharacter.href = racine + 'assistant-bivouac88/css/character.css';
     document.head.appendChild(cssCharacter);
 
+    const cssBulles = document.createElement('link');
+    cssBulles.rel = 'stylesheet';
+    cssBulles.href = racine + 'assistant-bivouac88/css/bulles.css';
+    document.head.appendChild(cssBulles);
+
+    // Forme de la bulle du dialogue choisie dans l'Atelier.
+    window.B88_BULLE = data.avatar?.bulle || null;
+
+    // Décor des scènes (arbres, chaises…), dessiné sans fichier.
+    try {
+      window.B88_OBJETS = await import('./objets.js');
+    } catch (erreur) {
+      console.warn('[Bivouaciste] Objets de décor indisponibles :', erreur);
+    }
+
     // Charger les modules du Bivouaciste.
     await import('./character.js');
     await import('./dialogue.js');
