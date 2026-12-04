@@ -17,6 +17,7 @@
 // l'export.
 
 import { authenticateAdmin } from './admin-auth.js';
+import { OBJETS, GROUPES_OBJETS, svgObjet } from './objets.js';
 
 // ---------------------------------------------------------------
 // Constantes
@@ -57,7 +58,14 @@ const SIGNAUX_VISITE = [
   ...Array.from({ length: 9 }, (_, i) => [`b88:${i + 1}sur9`, `Visite du résumé, étape ${i + 1}/9`]),
   ['b88:visite-fin', 'Fin de la visite du résumé'],
 ];
-const IGNORES = '#b88-character, .b88-dialogue, .b88-scene-bulle, #atelier-fond';
+const IGNORES = '#b88-character, .b88-dialogue, .b88-scene-bulle, .b88-objets, #atelier-fond';
+const FORMES = [
+  ['classique', 'Classique'], ['feuille', 'Feuille'], ['nuage', 'Nuage'], ['cri', 'Cri'],
+  ['murmure', 'Murmure'], ['nuit', 'Nuit'], ['parchemin', 'Parchemin'],
+];
+const COTES = [['haut', '↑ au-dessus'], ['gauche', '← à gauche'], ['droite', 'à droite →'], ['bas', '↓ en dessous']];
+const QUEUES = [['pointe', 'Pointe'], ['pensee', 'Pensée (petites bulles)'], ['eclair', 'Éclair'], ['aucune', 'Sans queue']];
+const QUEUE_DU_COTE = { haut: 'bas', bas: 'haut', gauche: 'droite', droite: 'gauche' };
 const CLE_BROUILLON = 'b88-atelier-brouillon-v1';
 const CLE_PREFS = 'b88-atelier-prefs-v1';
 
@@ -152,6 +160,7 @@ const etat = {
   etape: 0,
   onglet: 'etape',
   poseId: null,
+  objetId: null,
   zones: prefs.zones !== false,
   joue: false,
 };
@@ -416,9 +425,44 @@ function capturerPoint(x, yBas) {
 }
 
 let glisse = null;
+// L'objet de décor sous le pointeur (ceux de devant d'abord).
+function objetSous(p) {
+  const d = docApercu(); if (!d) return null;
+  const els = [...d.querySelectorAll('#b88-objets-devant .b88-objet'), ...d.querySelectorAll('#b88-objets-derriere .b88-objet')].reverse();
+  const el = els.find((e) => { const r = e.getBoundingClientRect(); return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom; });
+  if (!el) return null;
+  return (sceneCourante()?.objets || []).find((o) => String(o.id) === el.dataset.id) || null;
+}
+function placerObjetIci(o, x, yBas) {
+  const placement = capturerPoint(x, yBas);
+  if (etat.appareil === 'mobile') {
+    const { mode, ...reste } = placement;
+    o.at = { ...(o.at || placement), mobile: reste };
+  } else {
+    const mobile = o.at?.mobile;
+    o.at = placement;
+    if (mobile) o.at.mobile = mobile;
+  }
+}
+
 calque.addEventListener('pointerdown', (ev) => {
   const w = win(); if (!w) return;
   const p = versApercu(ev);
+  if (etat.vue === 'scenes' && etapeCourante()) {
+    const o = objetSous(p);
+    const bN = cadreNiamh(w);
+    const surN = bN && p.x >= bN.left && p.x <= bN.right && p.y >= bN.top && p.y <= bN.bottom;
+    // Niamh passe devant les objets de derrière ; un objet de devant passe devant elle.
+    if (o && (o.devant || !surN)) {
+      arreter(false);
+      const pos = w.b88ResolvePoint(clone(o.at));
+      glisse = { objet: o, dx: pos.x - p.x, dy: pos.y - (w.innerHeight - p.y) };
+      etat.objetId = o.id;
+      calque.setPointerCapture(ev.pointerId);
+      calque.classList.add('glisse');
+      return;
+    }
+  }
   const b = cadreNiamh(w);
   const pos = w.characterGetPosition?.() || { x: p.x, y: w.innerHeight - p.y };
   const surNiamh = b && p.x >= b.left - 12 && p.x <= b.right + 12 && p.y >= b.top - 12 && p.y <= b.bottom + 12;
@@ -437,6 +481,7 @@ calque.addEventListener('pointerdown', (ev) => {
 calque.addEventListener('pointermove', (ev) => {
   if (!glisse) return;
   const w = win(); const p = versApercu(ev);
+  if (glisse.objet) { placerObjetIci(glisse.objet, p.x + glisse.dx, w.innerHeight - p.y + glisse.dy); return; }
   w.characterMoveTo(p.x + glisse.dx, w.innerHeight - p.y + glisse.dy);
 });
 calque.addEventListener('pointerup', () => {
@@ -444,6 +489,7 @@ calque.addEventListener('pointerup', () => {
   const g = glisse; glisse = null;
   calque.classList.remove('glisse');
   if (g.seul) return;
+  if (g.objet) { changer(); rendreFrise(); rendreInspecteur(); return; }
   const w = win(); const pos = w.characterGetPosition();
   const s = sceneCourante();
   const placement = capturerPoint(pos.x, pos.y);
@@ -484,8 +530,15 @@ function appliquerSelection() {
   const w = win(); if (!w) return;
   fondStudio(etat.vue === 'poses');
   w.b88CacherBulle?.();
+  if (etat.vue !== 'scenes') w.b88CacherObjets?.();
   if (etat.vue === 'poses') return appliquerPose();
+  if (etat.vue === 'repliques') {
+    w.characterSetSize?.(1); w.characterRotate?.(0, 0, 0); w.characterPlay('Standing');
+    w.characterMoveTo(w.innerWidth - 80, 6);
+    return;
+  }
   const s = sceneCourante(); const st = etapeCourante();
+  if (s && st) w.b88AfficherObjets?.(s, etat.etape); else w.b88CacherObjets?.();
   if (!s || !st) {
     w.characterSetSize?.(1); w.characterRotate?.(0, 0, 0); w.characterPlay('Standing');
     w.characterMoveTo(w.innerWidth - 80, 6);
@@ -500,7 +553,7 @@ function appliquerSelection() {
   const rot = st.rotation || {};
   w.characterRotate(Number(rot.x) || 0, Number(rot.y) || 0, Number(rot.z) || 0);
   w.characterSetSize(Number(st.size) > 0 ? Number(st.size) : 1);
-  if (st.say?.trim()) w.b88DireBulle(st.say.trim(), 60);
+  if (st.say?.trim()) w.b88DireBulle(st.say.trim(), 60, st.bulle);
 }
 
 // ---------------------------------------------------------------
@@ -657,7 +710,8 @@ function rendreFrise() {
       h('span', {}, '⏱ ' + secondes(st.duration)),
       Number(st.pause) > 0 ? h('span', {}, '⏸ ' + secondes(st.pause)) : null,
       h('span', {}, pt?.zone ? '📍 ' + pt.zone.replace(/-/g, ' ') : pt?.selector ? '📍 bloc' : '📍 écran'),
-      h('span', {}, telephone)),
+      h('span', {}, telephone),
+      objetsVisibles(s, i).length ? h('span', { title: objetsVisibles(s, i).map((o) => OBJETS[o.type]?.nom).join(', ') }, '🌲 ' + objetsVisibles(s, i).length) : null),
     st.say?.trim() ? h('div', { class: 'dit', title: st.say }, '💬 ' + st.say) : null);
     ol.append(li);
   });
@@ -752,14 +806,15 @@ function choixAnimation({ actuelle, poseActuelle, avecPoses = true, onchoix }) {
   recherche.addEventListener('input', remplir);
   remplir();
   boite.append(recherche, ul);
-  setTimeout(() => ul.querySelector('li.actif')?.scrollIntoView({ block: 'center' }), 0);
+  // Montrer l'animation choisie dans la liste, sans faire défiler le panneau.
+  setTimeout(() => { const li = ul.querySelector('li.actif'); if (li) ul.scrollTop = li.offsetTop - ul.clientHeight / 2; }, 0);
   return boite;
 }
 
 function rendreInspecteur() {
   const ins = $('inspecteur'); ins.replaceChildren();
   if (etat.vue === 'poses') return rendreInspecteurPose(ins);
-  if (etat.vue === 'repliques') return;
+  if (etat.vue === 'repliques') return rendreInspecteurRepliques(ins);
   const s = sceneCourante();
   if (!s) {
     ins.append(h('div', { class: 'bloc' }, h('h3', {}, 'Atelier'), h('p', { class: 'aide' }, 'Choisis une scène à gauche ou crée-en une. Une scène, c’est une suite d’étapes : une pose ou une animation, un endroit de la page, une durée, et si tu veux une petite réplique.'),
@@ -875,8 +930,12 @@ function rendreReglagesEtape(ins, s, st) {
     zone,
     h('div', { class: 'ligne' },
       h('div', { class: 'pousse' }, champ('Affichée (s, vide = auto)', nombre(st.sayFor ?? '', { min: 1, step: 0.5 }, (v) => { if (v) st.sayFor = v; else delete st.sayFor; maj(false); }))),
-      h('button', { style: 'align-self:end', onclick: () => { if (st.say?.trim()) win()?.b88DireBulle(st.say.trim(), st.sayFor); } }, '💬 Essayer')),
+      h('button', { style: 'align-self:end', onclick: () => { if (st.say?.trim()) win()?.b88DireBulle(st.say.trim(), st.sayFor, st.bulle); } }, '💬 Essayer')),
     h('p', { class: 'aide' }, 'Garde le ton de Niamh : tutoiement, espiègle, « on » pour le voyage.')));
+  ins.append(blocStyleBulle(s, st, maj));
+
+  // --- Décor
+  ins.append(blocDecor(s, st, maj));
 
   // --- Actions
   ins.append(h('div', { class: 'bloc' }, h('div', { class: 'ligne' },
@@ -1001,6 +1060,126 @@ function rendreReglagesScene(ins, s) {
 }
 
 // ---------------------------------------------------------------
+// Bulles : forme, côté, queue
+// ---------------------------------------------------------------
+// Petite bulle de démonstration (mêmes classes que sur le site).
+function miniBulle(style, texte = 'Coucou !') {
+  const forme = style?.forme || 'classique';
+  const cote = style?.cote || 'haut';
+  const queue = style?.queue || 'pointe';
+  const b = h('div', { class: `b88-bulle forme-${forme} queue-${queue} queue-${QUEUE_DU_COTE[cote] || 'bas'}` }, texte);
+  b.style.setProperty('--queue-pos', (style?.queuePos ?? 50) + '%');
+  return b;
+}
+function blocStyleBulle(s, st, maj) {
+  const style = st.bulle || {};
+  const regler = (cle, v, rendre = true) => {
+    st.bulle = { ...(st.bulle || {}), [cle]: v };
+    changer(); if (rendre) rendreInspecteur();
+    if (st.say?.trim()) win()?.b88DireBulle(st.say.trim(), 60, st.bulle);
+  };
+  const bloc = h('div', { class: 'bloc' }, h('h3', {}, 'Bulle', h('small', {}, st.say?.trim() ? 'forme et queue' : 'écris une réplique pour la voir')));
+  bloc.append(h('div', { class: 'formes' }, FORMES.map(([id, nom]) => h('button', {
+    class: 'forme' + ((style.forme || 'classique') === id ? ' actif' : ''), title: nom, onclick: () => regler('forme', id),
+  }, miniBulle({ ...style, forme: id }, nom)))));
+  bloc.append(champ('Où par rapport à Niamh', h('div', { class: 'rotations' }, COTES.map(([id, nom]) => h('button', {
+    class: (style.cote || 'haut') === id ? 'actif' : '', onclick: () => regler('cote', id),
+  }, nom)))));
+  bloc.append(champ('Queue', selectEl(QUEUES, style.queue || 'pointe', (v) => regler('queue', v))));
+  const cq = curseur({ min: 5, max: 95, step: 1, valeur: Number(style.queuePos ?? 50), format: (v) => v + ' %', oninput: (v) => regler('queuePos', v, false) });
+  const cx = curseur({ min: -150, max: 150, step: 1, valeur: Number(style.dx) || 0, format: (v) => v + ' px', oninput: (v) => regler('dx', v, false) });
+  const cy = curseur({ min: -150, max: 150, step: 1, valeur: Number(style.dy) || 0, format: (v) => v + ' px', oninput: (v) => regler('dy', v, false) });
+  bloc.append(h('div', { class: 'champ' }, h('label', {}, 'Place de la queue ', cq.v), cq.i),
+    h('details', { class: 'avance' }, h('summary', {}, 'Décaler la bulle'), h('div', {},
+      h('div', { class: 'champ' }, h('label', {}, 'Horizontal ', cx.v), cx.i),
+      h('div', { class: 'champ' }, h('label', {}, 'Vertical ', cy.v), cy.i))),
+    h('button', { onclick: () => {
+      s.steps.forEach((x) => { x.bulle = clone(st.bulle || {}); }); changer(); toast('Style appliqué à toutes les étapes de la scène');
+    } }, 'Même bulle pour toute la scène'));
+  return bloc;
+}
+
+// Bulle du dialogue (quand le visiteur parle à Niamh) : la forme vaut
+// pour tout le site ; la pointe suit Niamh comme avant.
+function rendreInspecteurRepliques(ins) {
+  const actuelle = data.avatar.bulle?.forme || 'classique';
+  ins.append(h('div', { class: 'bloc' }, h('h3', {}, 'Bulle du dialogue'),
+    h('p', { class: 'aide' }, 'La bulle qui s’ouvre quand un visiteur clique sur Niamh pour lui parler. La forme choisie vaut pour tout le site.'),
+    h('div', { class: 'formes' }, FORMES.map(([id, nom]) => h('button', {
+      class: 'forme' + (actuelle === id ? ' actif' : ''), title: nom,
+      onclick: () => {
+        data.avatar.bulle = { ...(data.avatar.bulle || {}), forme: id };
+        changer(); rendreInspecteur();
+        try { docApercu()?.dispatchEvent(new CustomEvent('b88:bulle-style', { detail: data.avatar.bulle })); } catch { /* aperçu pas prêt */ }
+      },
+    }, miniBulle({ forme: id, queue: 'pointe', cote: 'haut' }, nom)))),
+    h('p', { class: 'aide' }, 'Pour la voir en vrai : clique sur Niamh sur le site de test une fois exporté. Les petites bulles des scènes se règlent étape par étape (onglet Scènes).')));
+}
+
+// ---------------------------------------------------------------
+// Décor : objets posés autour de Niamh
+// ---------------------------------------------------------------
+function objetsVisibles(s, i) {
+  return (s.objets || []).filter((o) => (Number(o.de) || 0) <= i && (o.a === null || o.a === undefined || i <= Number(o.a)));
+}
+function ajouterObjet(s, type) {
+  const w = win();
+  s.objets ||= [];
+  const o = { id: 'o' + Date.now().toString(36), type, taille: 1, devant: false, miroir: false, de: etat.etape, a: null };
+  if (w) {
+    const pos = w.characterGetPosition();
+    // Un objet de plus = un peu plus loin, en alternant droite et gauche.
+    const deja = objetsVisibles(s, etat.etape).length;
+    const sens = deja % 2 === 0 ? 1 : -1;
+    const ecart = (90 + 70 * Math.floor(deja / 2) + (OBJETS[type].hauteur * OBJETS[type].vb[0] / OBJETS[type].vb[1]) / 2) * (Number(w.characterScale) || 1);
+    let x = pos.x + sens * ecart;
+    if (x < 20 || x > w.innerWidth - 20) x = pos.x - sens * ecart;
+    placerObjetIci(o, x, pos.y);
+  }
+  s.objets.push(o);
+  etat.objetId = o.id;
+  changer(); rendreFrise(); rendreInspecteur(); appliquerSelection();
+  toast(`${OBJETS[type].nom} ajouté : glisse-le sur la page pour le placer`);
+}
+function blocDecor(s, st, maj) {
+  const bloc = h('div', { class: 'bloc' }, h('h3', {}, 'Décor', h('small', {}, 'arbres, chaises, feu…')));
+  const palette = h('div', { class: 'palette' });
+  for (const g of GROUPES_OBJETS) {
+    palette.append(h('div', { class: 'palette-titre' }, g));
+    for (const [type, o] of Object.entries(OBJETS).filter(([, o]) => o.groupe === g)) {
+      palette.append(h('button', { class: 'vignette', title: 'Ajouter : ' + o.nom, onclick: () => ajouterObjet(s, type), html: svgObjet(type) }));
+    }
+  }
+  const ouvrir = h('details', { class: 'avance', open: etat.paletteOuverte !== false }, h('summary', {}, '+ Ajouter un objet'), h('div', {}, palette));
+  ouvrir.addEventListener('toggle', () => { etat.paletteOuverte = ouvrir.open; });
+  bloc.append(ouvrir);
+  const ici = objetsVisibles(s, etat.etape);
+  const ailleurs = (s.objets || []).length - ici.length;
+  if (!ici.length) bloc.append(h('p', { class: 'aide' }, 'Aucun objet à cette étape.' + (ailleurs ? ` (${ailleurs} ailleurs dans la scène)` : '')));
+  const etapes = s.steps.map((_, i) => [i, 'étape ' + (i + 1)]);
+  for (const o of ici) {
+    const def = OBJETS[o.type];
+    const ct = curseur({ min: 0.2, max: 3, step: 0.05, valeur: Number(o.taille) || 1, format: (v) => '×' + v.toFixed(2), oninput: (v) => { o.taille = v; changer(); } });
+    const devant = h('input', { type: 'checkbox', checked: !!o.devant });
+    devant.onchange = () => { o.devant = devant.checked; changer(); appliquerSelection(); };
+    const miroir = h('input', { type: 'checkbox', checked: !!o.miroir });
+    miroir.onchange = () => { o.miroir = miroir.checked; changer(); appliquerSelection(); };
+    bloc.append(h('div', { class: 'objet-ligne' + (String(o.id) === String(etat.objetId) ? ' actif' : ''), onclick: () => { etat.objetId = o.id; } },
+      h('div', { class: 'objet-tete' }, h('span', { class: 'objet-icone', html: svgObjet(o.type) }), h('b', {}, def?.nom || o.type),
+        h('button', { class: 'icone', title: 'Dupliquer', onclick: () => { const c = { ...clone(o), id: 'o' + Date.now().toString(36) }; s.objets.push(c); changer(); rendreInspecteur(); appliquerSelection(); } }, '⧉'),
+        h('button', { class: 'icone danger', title: 'Retirer', onclick: () => { s.objets = s.objets.filter((x) => x !== o); changer(); rendreFrise(); rendreInspecteur(); appliquerSelection(); } }, '✕')),
+      h('div', { class: 'champ' }, h('label', {}, 'Taille ', ct.v), ct.i),
+      h('div', { class: 'ligne' }, h('label', { class: 'ligne' }, devant, 'devant Niamh'), h('label', { class: 'ligne' }, miroir, 'retourné')),
+      h('div', { class: 'ligne' }, 'De',
+        selectEl(etapes, Number(o.de) || 0, (v) => { o.de = Number(v); if (o.a !== null && o.a < o.de) o.a = o.de; maj(); appliquerSelection(); }),
+        'à', selectEl([['', 'la fin'], ...etapes], o.a ?? '', (v) => { o.a = v === '' ? null : Math.max(Number(v), Number(o.de) || 0); maj(); appliquerSelection(); })),
+      o.at?.mobile ? h('p', { class: 'aide' }, '📱 place propre au téléphone') : null));
+  }
+  if (ici.length) bloc.append(h('p', { class: 'aide' }, 'Glisse un objet sur la page pour le déplacer. Un objet « devant » passe devant Niamh.'));
+  return bloc;
+}
+
+// ---------------------------------------------------------------
 // Poses
 // ---------------------------------------------------------------
 function enregistrerCommePose(st) {
@@ -1117,6 +1296,10 @@ function verifier() {
       if (!anim) ici('pas d’animation', i);
       else if (noms.size && !noms.has(anim)) ici(`animation inconnue « ${anim} »`, i);
       if (!s.points[st.at]) ici('pas d’endroit (pose-la sur la page)', i);
+    });
+    (s.objets || []).forEach((o) => {
+      if (!OBJETS[o.type]) ici(`objet inconnu « ${o.type} »`);
+      else if (!o.at) ici(`objet « ${OBJETS[o.type].nom} » sans place`);
     });
   }
   return pb;

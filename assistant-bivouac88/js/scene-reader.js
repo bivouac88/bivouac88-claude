@@ -292,6 +292,7 @@ const triggerCleanups = [];
 
   function cancelCurrentScene() {
     cacherBulle();
+    cacherObjets();
     if (!runningScene) return;
 
     runningScene.cancel();
@@ -308,37 +309,50 @@ const triggerCleanups = [];
   let bulleSuivi = 0;
   let bulleMinuteur = 0;
 
-  function direBulle(texte, secondes) {
+  // Style d'une bulle (Atelier) : forme, côté où elle se place par
+  // rapport à Niamh, type et position de la queue, petit décalage.
+  const COTE_QUEUE = { haut: 'bas', bas: 'haut', gauche: 'droite', droite: 'gauche' };
+
+  function direBulle(texte, secondes, style) {
+    const st = style && typeof style === 'object' ? style : {};
+    const forme = st.forme || 'classique';
+    const cote = COTE_QUEUE[st.cote] ? st.cote : 'haut';
+    const queue = ['pointe', 'pensee', 'eclair', 'aucune'].includes(st.queue) ? st.queue : 'pointe';
+    const queuePos = Math.max(5, Math.min(95, Number(st.queuePos ?? 50))) / 100;
+    const dx = Number(st.dx) || 0;
+    const dy = Number(st.dy) || 0;
+
     if (!bulle) {
       bulle = document.createElement('div');
-      bulle.className = 'b88-scene-bulle';
       bulle.setAttribute('role', 'status');
-      bulle.style.cssText = [
-        'position:fixed', 'z-index:10000', 'max-width:240px',
-        'padding:8px 12px', 'border-radius:14px',
-        'background:#fffaf0', 'color:#2a1f14',
-        'font:500 14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif',
-        'box-shadow:0 4px 14px rgba(0,0,0,.25)', 'pointer-events:none',
-        'transition:opacity .2s', 'left:0', 'top:0'
-      ].join(';');
+      // L'essentiel en ligne, le reste dans css/bulles.css.
+      bulle.style.cssText = 'position:fixed;z-index:10002;pointer-events:none;left:0;top:0';
       document.body.appendChild(bulle);
     }
 
+    bulle.className = `b88-bulle b88-scene-bulle forme-${forme} queue-${queue} queue-${COTE_QUEUE[cote]}`;
+    bulle.style.setProperty('--queue-pos', queuePos * 100 + '%');
     bulle.textContent = texte;
     bulle.hidden = false;
-    bulle.style.opacity = '1';
 
     const suivre = () => {
       if (!bulle || bulle.hidden) return;
-      // Au-dessus de sa tête : ~275 px de haut à taille 1 sur PC.
+      // Niamh mesure ~275 px de haut à taille 1 sur PC.
       const pos = window.characterGetPosition?.();
       if (pos) {
         const taille = (Number(window.characterScale) || 1) * (Number(window.characterGetSize?.()) || 1);
-        const tete = window.innerHeight - pos.y - 275 * taille;
+        const haut = 275 * taille;
+        const tete = window.innerHeight - pos.y - haut;
+        const demiCorps = haut * 0.22;
         const w = bulle.offsetWidth;
         const h = bulle.offsetHeight;
-        const x = Math.max(8, Math.min(pos.x - w / 2, window.innerWidth - w - 8));
-        const y = Math.max(8, tete - h + 10);
+        let x, y;
+        if (cote === 'gauche') { x = pos.x - demiCorps - w - 14; y = tete + haut * 0.2 - h * queuePos; }
+        else if (cote === 'droite') { x = pos.x + demiCorps + 14; y = tete + haut * 0.2 - h * queuePos; }
+        else if (cote === 'bas') { x = pos.x - w * queuePos; y = window.innerHeight - pos.y + 16; }
+        else { x = pos.x - w * queuePos; y = tete - h - 6; }
+        x = Math.max(8, Math.min(x + dx, window.innerWidth - w - 8));
+        y = Math.max(8, Math.min(y + dy, window.innerHeight - h - 8));
         bulle.style.left = x + 'px';
         bulle.style.top = y + 'px';
       }
@@ -353,6 +367,100 @@ const triggerCleanups = [];
       ? Number(secondes)
       : Math.max(2.5, String(texte).length * 0.06);
     bulleMinuteur = setTimeout(cacherBulle, duree * 1000);
+  }
+
+  // ---------------------------------------------------------------
+  // OBJETS DE DÉCOR (arbre, chaise, feu de camp… : js/objets.js)
+  // ---------------------------------------------------------------
+  // scene.objets = [{ id, type, at: point, taille, devant, miroir, de, a }]
+  // Un objet est visible de l'étape « de » à l'étape « a » (vide = jusqu'à
+  // la fin de la scène, et il reste si la scène garde sa dernière pose).
+
+  const objetsAffiches = new Map();
+  let calquesObjets = null;
+  let suiviObjets = 0;
+
+  function lesCalques() {
+    if (!calquesObjets) {
+      const creer = (id) => {
+        const c = document.createElement('div');
+        c.id = id;
+        c.className = 'b88-objets';
+        c.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:' +
+          (id === 'b88-objets-devant' ? 10001 : 9990);
+        document.body.appendChild(c);
+        return c;
+      };
+      calquesObjets = { derriere: creer('b88-objets-derriere'), devant: creer('b88-objets-devant') };
+    }
+    return calquesObjets;
+  }
+
+  function placerObjets() {
+    const lib = window.B88_OBJETS;
+    if (!lib) return;
+    const echelle = Number(window.characterScale) || 1;
+    for (const { el, obj } of objetsAffiches.values()) {
+      if (!obj.at) continue;
+      const p = resolvePoint(obj.at);
+      const t = lib.tailleObjet(obj.type, obj.taille, echelle);
+      el.style.width = t.l + 'px';
+      el.style.height = t.h + 'px';
+      el.style.left = (p.x - t.l / 2) + 'px';
+      el.style.top = (window.innerHeight - p.y - t.h) + 'px';
+    }
+  }
+
+  function suivreObjets() {
+    cancelAnimationFrame(suiviObjets);
+    if (!objetsAffiches.size) return;
+    const boucle = () => {
+      placerObjets();
+      if (objetsAffiches.size) suiviObjets = requestAnimationFrame(boucle);
+    };
+    boucle();
+  }
+
+  function afficherObjets(scene, index) {
+    const lib = window.B88_OBJETS;
+    if (!lib) return;
+    const voulus = (Array.isArray(scene?.objets) ? scene.objets : []).filter(o => (
+      o && lib.OBJETS[o.type] &&
+      (Number(o.de) || 0) <= index &&
+      (o.a === null || o.a === undefined || o.a === '' || index <= Number(o.a))
+    ));
+    const ids = new Set(voulus.map(o => String(o.id)));
+
+    for (const [id, e] of objetsAffiches) {
+      if (!ids.has(id)) { e.el.remove(); objetsAffiches.delete(id); }
+    }
+
+    const calques = lesCalques();
+    for (const o of voulus) {
+      const id = String(o.id);
+      let e = objetsAffiches.get(id);
+      if (!e || e.type !== o.type) {
+        e?.el.remove();
+        const el = document.createElement('div');
+        el.className = 'b88-objet';
+        el.dataset.id = id;
+        el.style.position = 'absolute';
+        el.innerHTML = lib.svgObjet(o.type);
+        e = { el, type: o.type };
+        objetsAffiches.set(id, e);
+      }
+      e.obj = o;
+      e.el.classList.toggle('miroir', !!o.miroir);
+      const calque = o.devant ? calques.devant : calques.derriere;
+      if (e.el.parentNode !== calque) calque.appendChild(e.el);
+    }
+    suivreObjets();
+  }
+
+  function cacherObjets() {
+    cancelAnimationFrame(suiviObjets);
+    for (const e of objetsAffiches.values()) e.el.remove();
+    objetsAffiches.clear();
   }
 
   function cacherBulle() {
@@ -541,6 +649,9 @@ if (!preview && !reprise && !canRun(scene)) return;
 
     if (!preview && !reprise) markRan(scene);
 
+    // Le décor d'une scène précédente (gardé avec sa dernière pose) s'en va.
+    cacherObjets();
+
     clearPositionUpdater();
 
     const cancelRef = {
@@ -611,6 +722,9 @@ if (!preview && !reprise && !canRun(scene)) return;
           // qu'elle marche vers le nouvel endroit.
           clearPositionUpdater();
 
+          // Décor de cette étape
+          afficherObjets(scene, i);
+
           const target = resolvePoint(point);
           const move = step.move || {};
 
@@ -653,7 +767,7 @@ if (!preview && !reprise && !canRun(scene)) return;
 
           // Petite réplique facultative
           if (step.say && String(step.say).trim()) {
-            direBulle(String(step.say).trim(), step.sayFor);
+            direBulle(String(step.say).trim(), step.sayFor, step.bulle);
           } else {
             cacherBulle();
           }
@@ -1365,6 +1479,8 @@ const attachAll = () => {
   window.b88ResolvePoint = resolvePoint;
   window.b88DireBulle = direBulle;
   window.b88CacherBulle = cacherBulle;
+  window.b88AfficherObjets = afficherObjets;
+  window.b88CacherObjets = cacherObjets;
 
   // Atelier : poses à jour sans recharger la page.
   window.b88SetPoses = function (liste) {
