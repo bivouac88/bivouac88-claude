@@ -64,6 +64,11 @@
       return point.calc();
     }
 
+    // Placement propre au téléphone, réglé dans l'Atelier de Niamh.
+    if (currentDevice() === 'mobile' && point.mobile && typeof point.mobile === 'object') {
+      point = { ...point, ...point.mobile, mobile: null };
+    }
+
     if (point.dock === true) {
       return {
         x: Math.max(DOCK_DROITE_PX, window.innerWidth - DOCK_DROITE_PX),
@@ -286,9 +291,83 @@ const triggerCleanups = [];
   }
 
   function cancelCurrentScene() {
+    cacherBulle();
     if (!runningScene) return;
 
     runningScene.cancel();
+  }
+
+  // ---------------------------------------------------------------
+  // BULLE DE SCÈNE (petite réplique facultative d'une étape)
+  // ---------------------------------------------------------------
+  // Distincte du dialogue : pas de champ de saisie, elle suit Niamh et
+  // disparaît seule. Décision de Tito (2026-12-04) : une étape PEUT
+  // porter une courte réplique ; sans texte, la scène reste muette.
+
+  let bulle = null;
+  let bulleSuivi = 0;
+  let bulleMinuteur = 0;
+
+  function direBulle(texte, secondes) {
+    if (!bulle) {
+      bulle = document.createElement('div');
+      bulle.className = 'b88-scene-bulle';
+      bulle.setAttribute('role', 'status');
+      bulle.style.cssText = [
+        'position:fixed', 'z-index:10000', 'max-width:240px',
+        'padding:8px 12px', 'border-radius:14px',
+        'background:#fffaf0', 'color:#2a1f14',
+        'font:500 14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif',
+        'box-shadow:0 4px 14px rgba(0,0,0,.25)', 'pointer-events:none',
+        'transition:opacity .2s', 'left:0', 'top:0'
+      ].join(';');
+      document.body.appendChild(bulle);
+    }
+
+    bulle.textContent = texte;
+    bulle.hidden = false;
+    bulle.style.opacity = '1';
+
+    const suivre = () => {
+      if (!bulle || bulle.hidden) return;
+      // Au-dessus de sa tête : ~275 px de haut à taille 1 sur PC.
+      const pos = window.characterGetPosition?.();
+      if (pos) {
+        const taille = (Number(window.characterScale) || 1) * (Number(window.characterGetSize?.()) || 1);
+        const tete = window.innerHeight - pos.y - 275 * taille;
+        const w = bulle.offsetWidth;
+        const h = bulle.offsetHeight;
+        const x = Math.max(8, Math.min(pos.x - w / 2, window.innerWidth - w - 8));
+        const y = Math.max(8, tete - h + 10);
+        bulle.style.left = x + 'px';
+        bulle.style.top = y + 'px';
+      }
+      bulleSuivi = requestAnimationFrame(suivre);
+    };
+
+    cancelAnimationFrame(bulleSuivi);
+    suivre();
+
+    clearTimeout(bulleMinuteur);
+    const duree = Number(secondes) > 0
+      ? Number(secondes)
+      : Math.max(2.5, String(texte).length * 0.06);
+    bulleMinuteur = setTimeout(cacherBulle, duree * 1000);
+  }
+
+  function cacherBulle() {
+    clearTimeout(bulleMinuteur);
+    cancelAnimationFrame(bulleSuivi);
+    if (bulle) bulle.hidden = true;
+  }
+
+  // Poses enregistrées dans l'Atelier (scenes-v2.json, « poses ») :
+  // une animation figée sur une image précise.
+  let poses = [];
+
+  function poseDe(id) {
+    if (id === null || id === undefined || id === '') return null;
+    return poses.find(pose => String(pose.id) === String(id)) || null;
   }
 
   // ---------------------------------------------------------------
@@ -506,6 +585,10 @@ if (!preview && !reprise && !canRun(scene)) return;
 
           if (runningScene?.id === scene.id) runningScene.stepIndex = i;
 
+          document.dispatchEvent(new CustomEvent('b88:scene-etape', {
+            detail: { id: scene.id, index: i }
+          }));
+
           const pause = Math.max(0, Number(step.pause) || 0);
 
           if (pause > 0) {
@@ -522,6 +605,11 @@ if (!preview && !reprise && !canRun(scene)) return;
             );
             continue;
           }
+
+          // L'étape précédente pouvait suivre un bloc (mode « follow ») :
+          // ce suivi s'arrête, sinon il ramènerait Niamh en arrière pendant
+          // qu'elle marche vers le nouvel endroit.
+          clearPositionUpdater();
 
           const target = resolvePoint(point);
           const move = step.move || {};
@@ -545,12 +633,29 @@ if (!preview && !reprise && !canRun(scene)) return;
 
           if (cancelRef.cancelled) break;
 
-          // Animation
-          if (
-            step.animation &&
-            typeof window.characterPlay === 'function'
-          ) {
-            window.characterPlay(step.animation);
+          // Animation, ou pose figée (animation arrêtée sur une image)
+          const pose = poseDe(step.pose);
+          const animation = pose?.animation || step.animation;
+          const image = pose ? pose.temps : step.frame;
+
+          if (animation && image !== null && image !== undefined &&
+              typeof window.characterPlayAt === 'function') {
+            window.characterPlayAt(animation, Number(image) || 0);
+          } else if (animation && typeof window.characterPlay === 'function') {
+            window.characterPlay(animation);
+          }
+
+          // Taille (1 = taille normale)
+          if (typeof window.characterSetSize === 'function') {
+            const taille = Number(step.size);
+            window.characterSetSize(taille > 0 ? taille : 1);
+          }
+
+          // Petite réplique facultative
+          if (step.say && String(step.say).trim()) {
+            direBulle(String(step.say).trim(), step.sayFor);
+          } else {
+            cacherBulle();
           }
 
           // Orientation
@@ -607,7 +712,9 @@ if (!preview && !reprise && !canRun(scene)) return;
       if (endAction === 'chain' && nextId !== null && nextId !== undefined) {
         const nextScene = scenes.find(
           item => String(item.id) === String(nextId)
-        );
+        ) || (preview ? (window.B88_ATELIER_SCENES || []).find(
+          item => String(item.id) === String(nextId)
+        ) : null);
 
         if (nextScene) {
           runScene(nextScene, { preview });
@@ -905,6 +1012,7 @@ function tryRun(scene) {
       return;
     }
     pageHitbox = data.avatar?.hitbox || hitboxDefaults;
+    poses = Array.isArray(data.poses) ? data.poses : [];
     
     // Nettoyage d'une éventuelle initialisation précédente.
     triggerCleanups.forEach(cleanup => cleanup());
@@ -1146,6 +1254,8 @@ const attachAll = () => {
   }
 
   function installerNiamhAuto() {
+    // Dans l'Atelier, c'est l'éditeur qui place Niamh.
+    if (window.B88_ATELIER) return;
     // Au chargement (et à chaque init) : le coin de repos, si la page
     // n'a pas sa propre scène de chargement.
     const auChargement = () => setTimeout(niamhAuRepos, 0);
@@ -1247,8 +1357,18 @@ const attachAll = () => {
   window.b88InitScenes = init;
 
   // L'aperçu admin ne consomme pas les conditions de fréquence.
-  window.b88PlayScene = function (scene) {
-    runScene(scene, { preview: true });
+  window.b88PlayScene = function (scene, options = {}) {
+    return runScene(scene, { preview: true, fromStep: options.fromStep || 0 });
+  };
+
+  // Atelier : mêmes calculs que pendant une vraie scène.
+  window.b88ResolvePoint = resolvePoint;
+  window.b88DireBulle = direBulle;
+  window.b88CacherBulle = cacherBulle;
+
+  // Atelier : poses à jour sans recharger la page.
+  window.b88SetPoses = function (liste) {
+    poses = Array.isArray(liste) ? liste : [];
   };
 
   // Arrêt d'une relecture en cours (bouton « ■ Arrêter » de l'éditeur).
