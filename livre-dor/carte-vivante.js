@@ -1,5 +1,5 @@
 /* =====================================================================
-   Carte vivante du livre d'or — maquette V0.2
+   Carte vivante du livre d'or — maquette V0.3
    Page de test isolée : messages fictifs, rien n'est envoyé ni lu ailleurs.
 
    - Fond : pays du monde (Natural Earth 1:50m simplifié, pays.json),
@@ -43,27 +43,6 @@
     }
   };
 
-  /* ---------- Décor : chaînes de montagnes et forêts (lon, lat) ---------- */
-  var MONTAGNES = [
-    [[5.8,44.6],[6.6,45.4],[7.2,45.9],[8.2,46.3],[9.2,46.4],[10.3,46.5],[11.4,46.9],[12.5,47.1],[13.6,47.2],[14.8,47.4]], // Alpes
-    [[-1.4,43.0],[-0.4,42.8],[0.6,42.7],[1.6,42.6],[2.5,42.5]],                     // Pyrénées
-    [[9.8,44.3],[11.3,43.9],[12.6,43.2],[13.6,42.4],[14.8,41.4],[15.8,40.4],[16.2,39.2]], // Apennins
-    [[19.2,49.4],[21.0,49.3],[22.8,48.8],[24.2,48.0],[25.4,47.0],[25.6,45.8],[24.0,45.4],[22.6,45.3]], // Carpates
-    [[6.8,59.8],[8.4,61.0],[10.0,62.4],[12.6,63.8],[14.8,65.8],[16.8,67.6],[18.8,68.8],[21.0,69.4]], // Alpes scandinaves
-    [[15.8,44.6],[17.6,43.8],[19.2,42.9],[20.6,42.2],[22.6,42.4],[24.6,42.7]],     // Balkans
-    [[-7.8,31.2],[-6.2,31.9],[-4.6,32.7],[-3.0,33.5],[-1.2,34.2],[1.5,35.2]],      // Atlas
-    [[-5.6,40.4],[-4.2,40.7],[-3.3,37.1],[-2.6,37.2]],                             // Espagne centrale
-    [[-5.2,56.9],[-4.4,57.3],[-3.6,57.0]],                                         // Highlands
-    [[2.8,45.3],[3.1,44.8]],                                                       // Massif central
-    [[41.0,43.2],[43.0,42.9],[45.0,42.4],[47.0,41.8]],                             // Caucase
-    [[-120,52],[-116,49],[-113,46],[-110,43],[-107,39],[-106,35]],                 // Rocheuses
-    [[74,35],[78,33],[82,30],[86,28],[90,28],[94,28]],                             // Himalaya
-    [[-77,-2],[-76,-10],[-71,-17],[-69,-24],[-70,-32],[-71,-40]]                   // Andes
-  ];
-  var FORETS = [
-    [5.6,50.1],[5.2,49.9],[8.2,48.2],[7.0,48.1],[-0.8,44.2],[-0.6,44.5],[13.4,49.0],[23.8,52.7],[-2.2,48.0],
-    [25,62],[27,64],[28,61.5],[15,60.3],[18,61.5],[14,58.5],[26.5,66],[11,51],[10.5,50.6],[31,56],[36,58],[-74,47],[-71,46]
-  ];
   /* Saisons : mêmes dates que Niamh (assistant-bivouac88/js/saison.js), ?saison=hiver pour tester. */
   var SAISONS = {
     printemps: { nom: 'Printemps', teinte: '#4f6a36', force: 0.22, arbres: ['#3f6a2e', '#4b7a34'], arbreClair: '#7aa64e', fleur: '#f2b8c6', neige: 0.32, colline: '#7d9a52' },
@@ -79,23 +58,6 @@
     if (j < 922) return 'ete';
     return 'automne';
   }
-
-  // Grands fleuves (tracés simplifiés à la main).
-  var FLEUVES = [
-    [[5.6,48.1],[5.4,48.7],[5.2,49.2],[4.9,49.7],[4.85,50.1],[4.87,50.47],[5.6,50.65],[5.7,51.0],[5.9,51.5],[5.4,51.75],[4.5,51.8]], // Meuse
-    [[9.3,47.6],[8.6,47.6],[7.6,47.6],[7.6,48.3],[8.1,49.0],[8.4,49.5],[8.3,50.0],[7.6,50.35],[7.0,50.9],[6.8,51.4],[6.3,51.85],[5.5,51.95],[4.4,51.9]], // Rhin
-    [[8.5,48.0],[10,48.4],[12.1,49.0],[13.5,48.6],[16.4,48.2],[17.2,48.1],[18.9,47.8],[19.0,47.5],[18.9,45.8],[20.5,44.8],[22.5,44.6],[23.5,43.8],[26,43.9],[28,44.4],[28.2,45.3],[29.6,45.2]], // Danube
-    [[4.3,44.9],[4.1,45.8],[3.2,46.8],[2.9,47.3],[1.9,47.9],[1.3,47.4],[0.7,47.4],[-0.5,47.4],[-1.5,47.2],[-2.2,47.3]], // Loire
-    [[4.6,47.6],[4.2,48.3],[3.4,48.4],[2.4,48.8],[2.0,49.0],[1.2,49.3],[0.2,49.45]], // Seine
-    [[8.0,46.4],[6.9,46.3],[6.1,46.2],[5.4,45.9],[4.85,45.75],[4.8,44.9],[4.7,44.0],[4.6,43.5]], // Rhône
-    [[15.5,50.0],[14.4,50.5],[13.7,51.05],[12.0,51.9],[11.6,52.3],[10.8,53.2],[10.0,53.55],[8.8,53.9]], // Elbe
-    [[19.0,49.7],[19.9,50.05],[21.0,50.4],[21.0,52.2],[19.5,52.6],[18.6,53.2],[18.8,54.2]], // Vistule
-    [[7.6,45.1],[8.8,45.0],[10.0,45.1],[11.5,45.0],[12.3,44.95]], // Pô
-    [[-4.0,43.0],[-2.4,42.5],[-1.0,41.7],[0.5,41.0],[0.85,40.7]], // Èbre
-    [[-1.9,40.3],[-3.5,40.0],[-4.8,39.9],[-6.5,39.6],[-8.0,39.4],[-9.1,38.7]], // Tage
-    [[0.7,42.8],[1.4,43.6],[0.6,44.1],[-0.5,44.8],[-0.8,45.3]] // Garonne
-  ];
-  var COLLINES = []; // calculées au chargement (points tirés au hasard, gardés s'ils sont sur terre)
 
   var MERS = [
     { nom: 'Océan Atlantique', lon: -22, lat: 46, taille: 1.3 },
@@ -347,83 +309,65 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1; ctx.filter = 'none';
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
 
-    // Mer
+    // Fond (au-delà du globe)
     var gm = ctx.createLinearGradient(0, 0, 0, hauteur);
     gm.addColorStop(0, T.merHaut); gm.addColorStop(1, T.merBas);
-    ctx.fillStyle = gm; ctx.fillRect(0, 0, largeur, hauteur);
+    ctx.fillStyle = k < 700 ? '#07090b' : gm; ctx.fillRect(0, 0, largeur, hauteur);
     var sphere = cheminDe({ type: 'Sphere' });
-    if (k < 700) { // vue du monde : le bord du disque devient un halo
-      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, 0, largeur, hauteur);
-      ctx.fillStyle = gm; ctx.fill(sphere); ctx.restore();
-    }
     ctx.save(); ctx.clip(sphere);
-    ctx.save(); ctx.fillStyle = ctx.createPattern(motifTeinte(T.vague), 'repeat'); ctx.fillRect(0, 0, largeur, hauteur); ctx.restore();
+    ctx.fillStyle = gm; ctx.fillRect(0, 0, largeur, hauteur);
+
+    // Relief réel (altitudes et fonds marins), reprojeté pixel par pixel
+    var relief = calculerRelief(complet ? 0.5 : 0.14);
+    if (relief) ctx.drawImage(relief.mer, 0, 0, largeur, hauteur);
+    ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = ctx.createPattern(motifTeinte(T.vague), 'repeat'); ctx.fillRect(0, 0, largeur, hauteur); ctx.restore();
 
     var terre = cheminDe(terres);
 
-    // Hauts-fonds : liserés d'eau claire autour des côtes
+    // Liseré d'eau claire le long des côtes
     if (complet) {
-      ctx.save(); ctx.filter = 'blur(' + Math.round(10 * e) + 'px)';
-      ctx.strokeStyle = T.hautFond; ctx.lineWidth = 34 * e; ctx.stroke(terre);
-      ctx.filter = 'blur(' + Math.round(3 * e) + 'px)';
-      ctx.strokeStyle = T.hautFondFin; ctx.lineWidth = 9 * e; ctx.stroke(terre);
+      ctx.save(); ctx.filter = 'blur(' + Math.max(2, Math.round(4 * e)) + 'px)';
+      ctx.strokeStyle = T.hautFondFin; ctx.globalAlpha = 0.55; ctx.lineWidth = 6 * e; ctx.stroke(terre);
       ctx.restore();
-      // Ligne de côte pointillée au large, façon carte dessinée
-      ctx.save(); ctx.setLineDash([1, 5 * e + 2]); ctx.lineCap = 'round';
-      ctx.strokeStyle = T.hautFondFin; ctx.globalAlpha = 0.35; ctx.lineWidth = 22 * e; ctx.stroke(terre);
-      ctx.restore();
-    } else {
-      ctx.strokeStyle = T.hautFond; ctx.lineWidth = 14 * e; ctx.stroke(terre);
     }
 
     // Épaisseur des terres (falaise), vue légèrement de face grâce à l'inclinaison
-    var ep = Math.max(2, Math.round(7 * e));
+    var ep = Math.max(2, Math.round(6 * e));
     for (var i = ep; i >= 1; i--) {
       ctx.save(); ctx.translate(0, i);
       ctx.fillStyle = melange(T.falaise, T.falaiseClaire, 1 - i / ep);
       ctx.fill(terre); ctx.restore();
     }
 
-    // Dessus des terres : chaque pays dans une teinte proche
+    // Dessus des terres : le relief réel, coloré selon l'altitude et la saison
     ctx.save(); ctx.clip(terre);
-    var tA = teinteSaison(T.terreA), tB = teinteSaison(T.terreB);
-    ctx.fillStyle = tA; ctx.fill(terre);
-    if (complet) {
-      pays.features.forEach(function (f) {
-        var t = (hachage(f.id || f.properties.name || '') % 100) / 100;
-        ctx.fillStyle = melange(tA, tB, t);
-        ctx.fill(cheminDe(f));
-      });
-    }
-    // Lumière venue du nord-ouest
+    if (relief) ctx.drawImage(relief.terre, 0, 0, largeur, hauteur);
+    else { ctx.fillStyle = T.terreA; ctx.fill(terre); }
+    // Lumière douce venue du nord-ouest
     var gl = ctx.createLinearGradient(0, 0, largeur, hauteur);
-    gl.addColorStop(0, T.lumiere); gl.addColorStop(0.6, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,0.18)');
+    gl.addColorStop(0, T.lumiere); gl.addColorStop(0.6, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,0.15)');
     ctx.fillStyle = gl; ctx.fillRect(0, 0, largeur, hauteur);
     // Biseau : ombre intérieure le long des côtes
     if (complet) {
-      ctx.filter = 'blur(' + Math.round(5 * e) + 'px)';
-      ctx.strokeStyle = T.ombreCote; ctx.lineWidth = 12 * e;
+      ctx.filter = 'blur(' + Math.round(4 * e) + 'px)';
+      ctx.strokeStyle = T.ombreCote; ctx.lineWidth = 9 * e;
       ctx.save(); ctx.translate(-2 * e, -3 * e); ctx.stroke(terre); ctx.restore();
       ctx.filter = 'none';
     }
     ctx.restore();
-    // Reflet clair sur l'arête des côtes
     ctx.strokeStyle = T.reflet; ctx.lineWidth = 1; ctx.stroke(terre);
+
+    if (complet && details) dessinerEaux(T, e);
 
     // Frontières
     ctx.save(); ctx.setLineDash([4 * e + 1, 3 * e + 1]);
-    ctx.strokeStyle = T.frontiere; ctx.lineWidth = Math.max(0.6, 1.1 * e);
+    ctx.strokeStyle = T.frontiere; ctx.lineWidth = Math.max(0.6, 1 * e);
     ctx.stroke(cheminDe(frontieres)); ctx.restore();
 
     if (complet) {
-      if (saison === 'hiver') dessinerNeige(terre, e);
-      dessinerFleuves(T, e);
-      dessinerCollines(T, e);
-      dessinerForets(T, e);
-      dessinerMontagnes(T, e);
-      dessinerMers(T, e);
-      // Grain
+      dessinerEtiquettes(T, e);
       ctx.save(); ctx.globalAlpha = T.grain; ctx.globalCompositeOperation = 'overlay';
       ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.fillRect(0, 0, largeur, hauteur);
       ctx.restore();
@@ -431,6 +375,188 @@
     ctx.restore(); // clip sphère
 
     placerPings();
+  }
+
+  /* ---------- Relief réel ----------
+     Deux images préparées à partir de vraies altitudes (tuiles Terrarium, SRTM/ETOPO) :
+     R = ombrage (lumière du nord-ouest), G = altitude codée (128-255 terre, 0-127 profondeur).
+     relief-europe : 0,04° de -26 à 46° E et de 27 à 72° N ; relief-monde : 0,25°, de -60 à 84° N. */
+  var RASTERS = {
+    europe: { url: 'relief-europe.webp', lon0: -26, lon1: 46, lat0: 27, lat1: 72, pas: 0.04 },
+    monde: { url: 'relief-monde.webp', lon0: -180, lon1: 180, lat0: -60, lat1: 84, pas: 0.25 }
+  };
+  function chargerRasters() {
+    return Promise.all(Object.keys(RASTERS).map(function (cle) {
+      var r = RASTERS[cle];
+      return new Promise(function (ok) {
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          var g = c.getContext('2d'); g.drawImage(img, 0, 0);
+          r.w = img.width; r.h = img.height; r.data = g.getImageData(0, 0, img.width, img.height).data;
+          ok();
+        };
+        img.onerror = function () { ok(); };
+        img.src = r.url;
+      });
+    }));
+  }
+
+  // Couleurs selon l'altitude (m) : plaines sombres et chaudes, roche claire en altitude.
+  var RAMPE_TERRE = [[0, [60, 50, 37]], [150, [70, 59, 43]], [500, [86, 73, 53]], [1000, [108, 93, 70]], [1800, [134, 120, 98]], [2800, [160, 150, 134]], [4500, [178, 170, 158]]];
+  var RAMPE_MER = [[0, [36, 62, 68]], [120, [28, 50, 57]], [600, [19, 36, 42]], [2500, [13, 25, 30]], [6000, [9, 17, 21]]];
+  /* Limite des neiges (m) : ~5 200 m sous les tropiques, ~3 000 m à 45°, ~1 800 m à 60° en été,
+     puis elle descend selon la saison (surtout aux latitudes moyennes). Saisons inversées au sud. */
+  var LIMITE_ETE = [[0, 5400], [28, 5400], [36, 4300], [45, 3000], [60, 1800], [75, 500], [90, 0]];
+  var DECALAGE_SAISON = { ete: 0, automne: -500, printemps: -700, hiver: -1700 };
+  var INVERSE = { ete: 'hiver', hiver: 'ete', printemps: 'automne', automne: 'printemps' };
+  function limiteNeige(lat) {
+    var a = Math.abs(lat), base = 0;
+    for (var i = 1; i < LIMITE_ETE.length; i++) if (a <= LIMITE_ETE[i][0]) {
+      var p = LIMITE_ETE[i - 1], q = LIMITE_ETE[i]; base = p[1] + (q[1] - p[1]) * (a - p[0]) / (q[0] - p[0]); break;
+    }
+    var s = lat < 0 ? INVERSE[saison] : saison;
+    return base + DECALAGE_SAISON[s] * Math.max(0, Math.min(1, (a - 20) / 25));
+  }
+
+  function rampe(r, v) {
+    for (var i = 1; i < r.length; i++) if (v <= r[i][0]) {
+      var a = r[i - 1], b = r[i], t = (v - a[0]) / (b[0] - a[0]);
+      return [a[1][0] + (b[1][0] - a[1][0]) * t, a[1][1] + (b[1][1] - a[1][1]) * t, a[1][2] + (b[1][2] - a[1][2]) * t];
+    }
+    return r[r.length - 1][1];
+  }
+
+  var cacheRelief = { cle: null };
+  function calculerRelief(f) {
+    var E = RASTERS.europe, M = RASTERS.monde;
+    if (!E.data && !M.data) return null;
+    var w = Math.max(2, Math.round(largeur * f)), h = Math.max(2, Math.round(hauteur * f));
+    var cle = [w, h, vue.lon.toFixed(4), vue.lat.toFixed(4), vue.k.toFixed(2), vue.x.toFixed(1), vue.y.toFixed(1), saison].join('|');
+    if (cacheRelief.cle === cle) return cacheRelief;
+    if (!cacheRelief.mer || cacheRelief.mer.width !== w || cacheRelief.mer.height !== h) {
+      cacheRelief.mer = document.createElement('canvas'); cacheRelief.terre = document.createElement('canvas');
+      cacheRelief.mer.width = cacheRelief.terre.width = w; cacheRelief.mer.height = cacheRelief.terre.height = h;
+    }
+    var gm = cacheRelief.mer.getContext('2d'), gt = cacheRelief.terre.getContext('2d');
+    var im = gm.createImageData(w, h), it = gt.createImageData(w, h), dm = im.data, dt = it.data;
+    var S = SAISONS[saison], teinte = hexVersRvb(S.teinte);
+    var inv = 1 / f, P = [0, 0];
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        P[0] = (x + 0.5) * inv; P[1] = (y + 0.5) * inv;
+        var ll = projection.invert(P);
+        if (!ll || ll[0] !== ll[0]) continue;
+        var lon = ll[0], lat = ll[1], R = null, u, v;
+        if (E.data && lon >= E.lon0 && lon < E.lon1 && lat >= E.lat0 && lat < E.lat1) R = E;
+        else if (M.data && lat >= M.lat0 && lat < M.lat1) R = M;
+        if (!R) continue;
+        u = Math.min(R.w - 1, ((lon - R.lon0) / R.pas) | 0); v = Math.min(R.h - 1, ((R.lat1 - lat) / R.pas) | 0);
+        var o = (v * R.w + u) * 4, ombre = R.data[o] / 255, code = R.data[o + 1];
+        var j = (y * w + x) * 4;
+        // Mer : profondeur réelle, relief des fonds très doux
+        var prof = code < 128 ? Math.pow(1 - code / 127, 2) * 6000 : 0;
+        var cm = rampe(RAMPE_MER, prof), lm = 1 + (ombre - 0.6) * 1.3;
+        dm[j] = cm[0] * lm; dm[j + 1] = cm[1] * lm; dm[j + 2] = cm[2] * lm; dm[j + 3] = 255;
+        // Terre : altitude réelle, ombrage marqué, neige selon saison et latitude
+        var alt = code >= 128 ? Math.pow((code - 128) / 127, 2) * 6500 : 0;
+        var ct = rampe(RAMPE_TERRE, alt);
+        var poids = S.force * Math.max(0, 1 - alt / 1800);
+        ct = [ct[0] + (teinte[0] - ct[0]) * poids, ct[1] + (teinte[1] - ct[1]) * poids, ct[2] + (teinte[2] - ct[2]) * poids];
+        var limite = limiteNeige(lat);
+        var n = Math.max(0, Math.min(1, (alt - limite) / 350));
+        if (n > 0) { n *= 0.85; ct = [ct[0] + (226 - ct[0]) * n, ct[1] + (224 - ct[1]) * n, ct[2] + (220 - ct[2]) * n]; }
+        var lt = Math.max(0.35, Math.min(1.75, 1 + (ombre - 0.7) * 2.6));
+        dt[j] = ct[0] * lt; dt[j + 1] = ct[1] * lt; dt[j + 2] = ct[2] * lt; dt[j + 3] = 255;
+      }
+    }
+    gm.putImageData(im, 0, 0); gt.putImageData(it, 0, 0);
+    cacheRelief.cle = cle;
+    return cacheRelief;
+  }
+
+  /* ---------- Fleuves et lacs réels (Natural Earth 1:10m) ---------- */
+  var details = null, lacs = null, fleuves = null, etiquettes = null;
+  function dessinerEaux(T, e) {
+    var hiver = saison === 'hiver';
+    // Lacs
+    ctx.save();
+    ctx.fillStyle = hiver ? '#3b5560' : '#22414a';
+    ctx.strokeStyle = 'rgba(160,200,205,0.45)'; ctx.lineWidth = Math.max(0.5, 0.8 * e);
+    var cl = cheminDe(lacs); ctx.fill(cl); ctx.stroke(cl);
+    ctx.restore();
+    // Fleuves : plus le rang est petit, plus le fleuve est important
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var couleur = hiver ? 'rgba(170,200,212,0.8)' : 'rgba(96,146,158,0.85)';
+    var seuil = e < 0.6 ? 4 : e < 0.9 ? 6 : 7;
+    fleuves.features.forEach(function (f) {
+      var r = f.properties.r; if (r > seuil) return;
+      var c = cheminDe(f);
+      ctx.lineWidth = Math.max(0.6, (2.2 - r * 0.22) * e);
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.save(); ctx.translate(0.6, 0.8); ctx.stroke(c); ctx.restore();
+      ctx.strokeStyle = couleur; ctx.stroke(c);
+    });
+    ctx.restore();
+  }
+
+  /* ---------- Noms : mers, pays, massifs, sommets (Natural Earth, noms français) ---------- */
+  function dessinerEtiquettes(T, e) {
+    var poses = [];
+    function libre(x, y, w, h) {
+      for (var i = 0; i < poses.length; i++) {
+        var p = poses[i];
+        if (x < p[0] + p[2] && x + w > p[0] && y < p[1] + p[3] && y + h > p[1]) return false;
+      }
+      poses.push([x, y, w, h]); return true;
+    }
+    function texte(nom, c, police, couleur, espacement, ombre) {
+      var p = projection(c); if (!visible(p)) return false;
+      ctx.font = police;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = espacement + 'px';
+      var w = ctx.measureText(nom).width, h = parseInt(police.match(/(\d+)px/)[1], 10);
+      if (!libre(p[0] - w / 2 - 4, p[1] - h / 2 - 2, w + 8, h + 4)) return false;
+      if (ombre) { ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(nom, p[0] + 1, p[1] + 1); }
+      ctx.fillStyle = couleur; ctx.fillText(nom, p[0], p[1]);
+      return true;
+    }
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // Mers
+    MERS.forEach(function (m) {
+      var t = Math.max(9, Math.round(15 * e * m.taille));
+      texte(m.nom.toUpperCase(), [m.lon, m.lat], 'italic 400 ' + t + 'px Fraunces, Georgia, serif', T.etiquette, Math.round(t * 0.25), false);
+    });
+    // Massifs
+    var rangMassif = e >= 1.55 ? 5 : e >= 0.75 ? 4 : 2;
+    etiquettes.massifs.slice().sort(function (a, b) { return a.r - b.r; }).forEach(function (m) {
+      if (m.r > rangMassif) return;
+      var t = Math.max(8, Math.round((m.r <= 2 ? 13 : m.r <= 3 ? 11.5 : 10) * e));
+      texte(m.nom.toUpperCase(), m.c, 'italic 600 ' + t + 'px Fraunces, Georgia, serif', 'rgba(236,214,178,0.78)', Math.round(t * 0.3), true);
+    });
+    // Sommets
+    etiquettes.sommets.forEach(function (s) {
+      if (!(s.r <= 3 && e >= 0.75) && e < 1.55) return; // en vue Europe : seulement les plus grands
+      var p = projection(s.c); if (!visible(p)) return;
+      var t = Math.max(8, Math.round(9.5 * e));
+      ctx.font = 'italic 400 ' + t + 'px Fraunces, Georgia, serif';
+      var nom = s.nom + ' ' + s.alt.toLocaleString('fr-BE') + ' m', w = ctx.measureText(nom).width;
+      if (!libre(p[0] - 5, p[1] - t - 6, w + 14, t + 10)) return;
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.beginPath(); ctx.moveTo(p[0] - 3.5, p[1] + 1); ctx.lineTo(p[0], p[1] - 5); ctx.lineTo(p[0] + 3.5, p[1] + 1); ctx.fill();
+      ctx.fillStyle = '#f2e6cf';
+      ctx.beginPath(); ctx.moveTo(p[0] - 3, p[1]); ctx.lineTo(p[0], p[1] - 5.5); ctx.lineTo(p[0] + 3, p[1]); ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(nom, p[0] + 6, p[1] - 2);
+      ctx.fillStyle = 'rgba(242,230,207,0.85)'; ctx.fillText(nom, p[0] + 5, p[1] - 3);
+      ctx.textAlign = 'center';
+    });
+    // Pays
+    var rangPays = e >= 1.55 ? 4 : e >= 0.75 ? 3 : 2;
+    etiquettes.pays.slice().sort(function (a, b) { return a.r - b.r; }).forEach(function (p) {
+      if (p.r > rangPays) return;
+      var t = Math.max(8, Math.round((p.r <= 2 ? 13 : 11) * e));
+      texte(p.nom.toUpperCase(), p.c, '500 ' + t + 'px Cinzel, Georgia, serif', 'rgba(229,170,100,0.5)', Math.round(t * 0.35), false);
+    });
+    ctx.restore();
   }
 
   var motifsTeintes = {};
@@ -445,146 +571,6 @@
   }
 
   function visible(p) { return p && p[0] > -40 && p[0] < largeur + 40 && p[1] > -40 && p[1] < hauteur + 40; }
-
-  function dessinerMontagnes(T, e) {
-    var pics = [];
-    MONTAGNES.forEach(function (chaine) {
-      for (var i = 0; i < chaine.length; i++) {
-        var a = chaine[i], b = chaine[Math.min(i + 1, chaine.length - 1)];
-        for (var s = 0; s < (i < chaine.length - 1 ? 2 : 1); s++) {
-          var t = s / 2, lon = a[0] + (b[0] - a[0]) * t, lat = a[1] + (b[1] - a[1]) * t;
-          var p = projection([lon, lat]);
-          if (!visible(p)) continue;
-          var h = hachage(lon.toFixed(2) + lat.toFixed(2));
-          pics.push({ x: p[0] + ((h % 9) - 4) * e, y: p[1] + ((h >> 3) % 7 - 3) * e, t: 0.75 + (h % 50) / 100 });
-        }
-      }
-    });
-    pics.sort(function (a, b) { return a.y - b.y; }); // du fond vers l'avant
-    pics.forEach(function (p) {
-      var w = 15 * e * p.t, h = 15 * e * p.t;
-      // ombre au sol
-      ctx.fillStyle = 'rgba(0,0,0,0.18)';
-      ctx.beginPath(); ctx.ellipse(p.x + w * 0.3, p.y + 1, w * 0.9, h * 0.18, 0, 0, Math.PI * 2); ctx.fill();
-      // face éclairée
-      ctx.fillStyle = T.montagne;
-      ctx.beginPath(); ctx.moveTo(p.x - w, p.y); ctx.lineTo(p.x, p.y - h * 1.3); ctx.lineTo(p.x + w * 0.15, p.y); ctx.closePath(); ctx.fill();
-      // face à l'ombre
-      ctx.fillStyle = T.montagneOmbre;
-      ctx.beginPath(); ctx.moveTo(p.x, p.y - h * 1.3); ctx.lineTo(p.x + w, p.y); ctx.lineTo(p.x + w * 0.15, p.y); ctx.closePath(); ctx.fill();
-      // neige : simple calotte en été, la montagne presque entière en hiver
-      var n = SAISONS[saison].neige;
-      ctx.fillStyle = T.neige;
-      ctx.beginPath(); ctx.moveTo(p.x, p.y - h * 1.3); ctx.lineTo(p.x - w * n, p.y - h * (1.3 - 1.3 * n));
-      ctx.lineTo(p.x - w * n * 0.3, p.y - h * (1.3 - 1.1 * n)); ctx.lineTo(p.x + w * n * 0.25, p.y - h * (1.3 - 1.3 * n));
-      ctx.lineTo(p.x + w * n * 0.9, p.y - h * (1.3 - 1.2 * n));
-      ctx.closePath(); ctx.fill();
-    });
-  }
-
-  function dessinerForets(T, e) {
-    FORETS.forEach(function (f) {
-      var c = projection(f);
-      if (!visible(c)) return;
-      var h = hachage(f.join(','));
-      var arbres = [];
-      for (var i = 0; i < 7; i++) {
-        var a = (h >> i) % 360 * Math.PI / 180, r = ((h >> (i + 2)) % 10) * 1.6 * e;
-        arbres.push([c[0] + Math.cos(a) * r * 1.6, c[1] + Math.sin(a) * r * 0.8]);
-      }
-      arbres.sort(function (a, b) { return a[1] - b[1]; });
-      arbres.forEach(function (p) {
-        var r = 4.2 * e;
-        ctx.fillStyle = 'rgba(0,0,0,0.2)';
-        ctx.beginPath(); ctx.ellipse(p[0] + r * 0.4, p[1] + r * 0.2, r, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-        var S = SAISONS[saison], k2 = (p[0] * 7 + p[1] * 13) | 0;
-        ctx.fillStyle = S.arbres[Math.abs(k2) % S.arbres.length];
-        ctx.beginPath(); ctx.arc(p[0], p[1] - r, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = S.arbreClair;
-        ctx.beginPath(); ctx.arc(p[0] - r * 0.3, p[1] - r * 1.3, r * 0.5, 0, Math.PI * 2); ctx.fill();
-        if (S.fleur && k2 % 3 === 0) { // fleurs des arbres au printemps
-          ctx.fillStyle = S.fleur;
-          ctx.beginPath(); ctx.arc(p[0] + r * 0.35, p[1] - r * 0.8, r * 0.28, 0, Math.PI * 2); ctx.fill();
-        }
-        if (saison === 'hiver') { // neige sur la cime
-          ctx.fillStyle = 'rgba(240,244,250,0.85)';
-          ctx.beginPath(); ctx.ellipse(p[0] - r * 0.1, p[1] - r * 1.55, r * 0.7, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-        }
-      });
-    });
-  }
-
-  function dessinerFleuves(T, e) {
-    ctx.save();
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    var couleur = saison === 'hiver' ? 'rgba(200,220,235,0.55)' : 'rgba(120,170,190,0.5)';
-    [[3.2 * e, 'rgba(0,0,0,0.25)'], [1.6 * e, couleur]].forEach(function (trait) {
-      ctx.lineWidth = Math.max(0.8, trait[0]); ctx.strokeStyle = trait[1];
-      FLEUVES.forEach(function (f) {
-        var pts = f.map(function (c) { return projection(c); }).filter(visible);
-        if (pts.length < 2) return;
-        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-        for (var i = 1; i < pts.length - 1; i++) {
-          var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-          ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
-        }
-        ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
-        ctx.stroke();
-      });
-    });
-    ctx.restore();
-  }
-
-  function dessinerCollines(T, e) {
-    var S = SAISONS[saison];
-    var pts = COLLINES.map(function (c) { var p = projection(c); return p && visible(p) ? p : null; })
-      .filter(Boolean).sort(function (a, b) { return a[1] - b[1]; });
-    pts.forEach(function (p, i) {
-      var w = (7 + (i % 4)) * e, h = w * 0.45;
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
-      ctx.beginPath(); ctx.ellipse(p[0] + w * 0.25, p[1] + 1, w, h * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = melange(teinteSaison(T.terreB), S.colline, 0.55);
-      ctx.beginPath(); ctx.moveTo(p[0] - w, p[1]); ctx.quadraticCurveTo(p[0], p[1] - h * 2, p[0] + w, p[1]); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(255,225,180,0.22)';
-      ctx.beginPath(); ctx.moveTo(p[0] - w, p[1]); ctx.quadraticCurveTo(p[0] - w * 0.4, p[1] - h * 1.6, p[0], p[1] - h); ctx.quadraticCurveTo(p[0] - w * 0.3, p[1] - h * 0.3, p[0] - w, p[1]); ctx.fill();
-      if (saison === 'hiver') {
-        ctx.fillStyle = 'rgba(235,240,248,0.7)';
-        ctx.beginPath(); ctx.ellipse(p[0], p[1] - h * 0.85, w * 0.45, h * 0.2, 0, 0, Math.PI * 2); ctx.fill();
-      } else if (S.fleur && i % 2 === 0) {
-        ctx.fillStyle = S.fleur;
-        ctx.beginPath(); ctx.arc(p[0] + w * 0.3, p[1] - h * 0.5, 1.2 * e, 0, Math.PI * 2); ctx.arc(p[0] - w * 0.2, p[1] - h * 0.6, 1.1 * e, 0, Math.PI * 2); ctx.fill();
-      }
-    });
-  }
-
-  // Hiver : le nord se couvre de neige, de plus en plus blanc vers le pôle.
-  function dessinerNeige(terre, e) {
-    ctx.save(); ctx.clip(terre);
-    ctx.filter = 'blur(' + Math.round(22 * e) + 'px)'; // fondu doux entre les bandes
-    [[49, 0.1], [52, 0.12], [55, 0.14], [58, 0.16], [61, 0.18], [65, 0.22]].forEach(function (b) {
-      var anneau = [];
-      for (var lon = -180; lon <= 180; lon += 10) anneau.push([lon, b[0]]);
-      for (lon = 180; lon >= -180; lon -= 10) anneau.push([lon, 89.9]);
-      anneau.push([-180, b[0]]);
-      ctx.fillStyle = 'rgba(235,240,248,' + b[1] + ')';
-      ctx.fill(cheminDe({ type: 'Polygon', coordinates: [anneau.reverse()] }));
-    });
-    ctx.restore();
-  }
-
-  function dessinerMers(T, e) {
-    ctx.save();
-    ctx.fillStyle = T.etiquette; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    MERS.forEach(function (m) {
-      var p = projection([m.lon, m.lat]);
-      if (!visible(p)) return;
-      var taille = Math.max(9, Math.round(15 * e * m.taille));
-      ctx.font = 'italic 400 ' + taille + 'px Fraunces, Georgia, serif';
-      if ('letterSpacing' in ctx) ctx.letterSpacing = Math.round(taille * 0.25) + 'px';
-      ctx.fillText(m.nom.toUpperCase(), p[0], p[1]);
-    });
-    ctx.restore();
-  }
 
   /* ---------- Pings ---------- */
   function groupes() {
@@ -810,20 +796,6 @@
     minuterie = setTimeout(function () { mesurer(); vue = cadrageCible(); dessiner('complet'); }, 150);
   });
 
-  function preparerCollines() {
-    // Tirage reproductible dans l'Europe, gardé seulement sur terre et loin des montagnes.
-    var graine = 7;
-    function hasard() { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }
-    var montagnes = [];
-    MONTAGNES.forEach(function (c) { montagnes = montagnes.concat(c); });
-    for (var i = 0; i < 420 && COLLINES.length < 90; i++) {
-      var c = [-9 + hasard() * 38, 37 + hasard() * 22];
-      if (!d3.geoContains(terres, c)) continue;
-      if (montagnes.some(function (m) { return Math.abs(m[0] - c[0]) < 1.6 && Math.abs(m[1] - c[1]) < 1.1; })) continue;
-      COLLINES.push(c);
-    }
-  }
-
   /* ---------- Vie : oiseaux, courants d'air, reflets, particules de saison ----------
      Un canvas plein écran au-dessus de la carte (coordonnées écran). */
   var Vie = (function () {
@@ -986,14 +958,23 @@
   semerNuages();
   brancherReglages();
   remplirDepart();
-  fetch('pays.json').then(function (r) { return r.json(); }).then(function (t) {
+  var json = function (u) { return fetch(u).then(function (r) { return r.json(); }); };
+  Promise.all([json('pays.json'), json('details.json'), json('etiquettes.json'), chargerRasters()]).then(function (res) {
+    var t = res[0];
+    details = res[1]; etiquettes = res[2];
+    fleuves = topojson.feature(details, details.objects.fleuves);
+    lacs = topojson.feature(details, details.objects.lacs);
+    lacs.features.forEach(function (f) { // un anneau mal orienté couvrirait tout le globe
+      if (d3.geoArea(f) > 2 * Math.PI) f.geometry.coordinates = f.geometry.type === 'Polygon'
+        ? f.geometry.coordinates.map(function (r) { return r.slice().reverse(); })
+        : f.geometry.coordinates.map(function (p) { return p.map(function (r) { return r.slice().reverse(); }); });
+    });
     topo = t;
     // L'Antarctique est écarté : en projection azimutale, son contour inversé recouvrirait tout le globe.
     var geos = t.objects.countries.geometries.filter(function (g) { return g.id !== '010'; });
     terres = topojson.merge(t, geos);
     pays = topojson.feature(t, { type: 'GeometryCollection', geometries: geos });
     frontieres = topojson.mesh(t, t.objects.countries, function (a, b) { return a !== b; });
-    preparerCollines();
     mesurer();
     construireDecor();
     Vie.demarrer();
