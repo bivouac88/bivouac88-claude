@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Carte vivante du livre d'or · maquette V0.1</title>
+<link rel="icon" href="../images/lbf-favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap">
+<link rel="stylesheet" href="carte-vivante.css">
+</head>
+<body class="theme-crepuscule">
+
+<div id="monde">
+  <div id="ciel"></div>
+  <div id="plateau">
+    <canvas id="toile"></canvas>
+    <div id="pings"></div>
+  </div>
+  <div id="nuages" aria-hidden="true"></div>
+  <div id="brume" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+</div>
+
+<header id="titre">
+  <p class="sur-titre">Lost but Free · livre d'or</p>
+  <h1>Ils sont passés par ici</h1>
+  <p class="sous-titre">Pose ton ping, laisse un mot pour la route.</p>
+  <p id="compteur"></p>
+  <button id="poser" type="button"><span class="icone">✦</span> Poser mon ping</button>
+</header>
+
+<svg id="rose" viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="34" class="r-cercle"/>
+  <circle cx="50" cy="50" r="28" class="r-cercle fin"/>
+  <path d="M50 6 L57 50 L50 44 L43 50 Z" class="r-nord"/>
+  <path d="M50 94 L57 50 L50 56 L43 50 Z" class="r-sud"/>
+  <path d="M6 50 L50 43 L44 50 L50 57 Z" class="r-sud"/>
+  <path d="M94 50 L50 43 L56 50 L50 57 Z" class="r-sud"/>
+  <text x="50" y="5" class="r-n">N</text>
+</svg>
+
+<div id="bulle" hidden></div>
+
+<details id="reglages">
+  <summary>Réglages de la maquette</summary>
+  <label>Ambiance
+    <select id="r-theme">
+      <option value="crepuscule">Crépuscule (couleurs du site)</option>
+      <option value="parchemin">Parchemin (carte ancienne)</option>
+      <option value="emeraude">Émeraude (monde fantasy)</option>
+    </select>
+  </label>
+  <label>Inclinaison 3D <span id="v-incl"></span>
+    <input id="r-incl" type="range" min="0" max="40" step="1">
+  </label>
+  <label>Messages pour former un groupe <span id="v-seuil"></span>
+    <input id="r-seuil" type="range" min="2" max="6" step="1" value="3">
+  </label>
+  <label class="case"><input id="r-nuages" type="checkbox" checked> Nuages qui passent</label>
+  <div class="boutons">
+    <button id="r-loin" type="button">Simuler un ping lointain</button>
+    <button id="r-reset" type="button">Réinitialiser</button>
+  </div>
+  <p class="aide">Maquette : messages fictifs, rien n'est envoyé. « Poser mon ping » simule un nouveau visiteur proche, « ping lointain » montre la carte qui s'élargit toute seule.</p>
+</details>
+
+<script src="../lib/d3-array.min.js"></script>
+<script src="../lib/d3-geo.min.js"></script>
+<script src="../lib/topojson-client.min.js"></script>
+<script src="carte-vivante.js"></script>
+</body>
+</html>
