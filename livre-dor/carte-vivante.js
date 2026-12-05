@@ -304,13 +304,16 @@
     projection.rotate([-v.lon, -v.lat]).scale(v.k).translate([v.x, v.y]);
   }
 
+  // Une animation en cours est interrompue : on termine tout de suite ce qu'elle devait faire.
+  function arreterAnimation() {
+    if (!animation) return;
+    cancelAnimationFrame(animation.id);
+    var avant = animation.fini; animation = null;
+    if (avant) avant();
+  }
+
   function allerVers(cible, duree, fini) {
-    if (animation) {
-      // Une animation en cours est interrompue : on termine tout de suite ce qu'elle devait faire.
-      cancelAnimationFrame(animation.id);
-      var avant = animation.fini; animation = null;
-      if (avant) avant();
-    }
+    arreterAnimation();
     var depart = vue || cible, t0 = performance.now();
     animation = { fini: fini };
     var interpCentre = d3.geoInterpolate([depart.lon, depart.lat], [cible.lon, cible.lat]);
@@ -758,7 +761,9 @@
     document.documentElement.style.setProperty('--incl', v + 'deg');
     document.getElementById('v-incl').textContent = v + '°';
     if (!topo) return;
-    // Le plateau change de taille avec l'inclinaison : on recadre.
+    // Le plateau change de taille avec l'inclinaison : on recadre
+    // (et on coupe un mouvement de caméra en cours, qui visait l'ancien cadrage).
+    arreterAnimation();
     mesurer(); vue = cadrageCible(); dessiner('rapide');
     clearTimeout(minuterieIncl);
     minuterieIncl = setTimeout(function () { dessiner('complet'); }, 200);
