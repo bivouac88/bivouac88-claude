@@ -1,4 +1,4 @@
-/* Carte vivante du livre d'or — maquette V0.1 (page de test isolée). */
+/* Carte vivante du livre d'or — maquette V0.2 (page de test isolée). */
 
 :root {
   --incl: 24deg;          /* inclinaison du plateau, réglée par le JS */
@@ -33,16 +33,25 @@ body { background: var(--ciel-haut); color: var(--texte); font: 15px/1.45 var(--
 /* ---------- Le monde en 3D ---------- */
 #monde { position: fixed; inset: 0; perspective: 1100px; perspective-origin: 50% 0%; overflow: hidden; }
 #ciel { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--ciel-haut), var(--ciel-bas) 45%); }
+/* Taille et position calculées par le JS pour que les bords restent hors de l'écran. */
 #plateau {
-  position: absolute; left: -14%; right: -14%; top: 2%; bottom: -14%;
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
   transform-origin: 50% 100%; transform: rotateX(var(--incl));
-  transform-style: preserve-3d; transition: transform .6s ease;
+  transform-style: preserve-3d;
 }
 #toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#pings { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+#pings, #decor { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+#vie { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-#brume { position: absolute; left: 0; right: 0; top: 0; height: 28%; pointer-events: none;
-  background: linear-gradient(to bottom, var(--ciel-haut) 0%, transparent 100%); opacity: .85; }
+/* Bateaux qui tanguent au large */
+.bateau { animation: tangue 4.5s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+@keyframes tangue { 0%, 100% { rotate: -4deg; translate: 0 0; } 50% { rotate: 4deg; translate: 0 -2px; } }
+.sillage { position: absolute; left: -22px; top: -4px; width: 30px; height: 8px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,240,220,.35), transparent); animation: sillage 4.5s ease-in-out infinite; }
+@keyframes sillage { 50% { opacity: .4; transform: scaleX(1.3); } }
+
+#brume { position: absolute; left: 0; right: 0; top: 0; height: 22%; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(7,9,11,.75) 0%, transparent 100%); }
 #vignette { position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 60%, transparent 55%, rgba(0,0,0,.55) 100%); }
 .theme-parchemin #vignette { background: radial-gradient(ellipse at 50% 60%, transparent 50%, rgba(40,20,5,.6) 100%); }
@@ -164,6 +173,7 @@ h1 { margin: 8px 0 4px; font: 700 clamp(26px, 4vw, 44px)/1.05 var(--titre); lett
 #reglages[open] { padding-bottom: 12px; }
 #reglages label { display: block; padding: 4px 12px; color: #ded2bd; }
 #reglages label span { float: right; color: #9c907b; }
+#reglages label small { color: #9c907b; }
 #reglages select, #reglages input[type=range] { width: 100%; margin-top: 3px; }
 #reglages select, #reglages button { background: #241d17; color: #f2ebd9; border: 1px solid #342a22; border-radius: 6px; padding: 6px 8px; font: inherit; }
 #reglages .case { display: flex; gap: 6px; align-items: center; }
@@ -173,12 +183,11 @@ h1 { margin: 8px 0 4px; font: 700 clamp(26px, 4vw, 44px)/1.05 var(--titre); lett
 
 @media (max-width: 640px) {
   .ping { scale: .8; }
-  #plateau { left: -30%; right: -30%; }
   #titre { right: 16px; }
   #compteur { margin-bottom: 10px; }
   #rose { bottom: auto; top: 14px; right: 12px; width: 54px; }
   #bulle { left: 12px !important; right: 12px; top: auto !important; bottom: 12px; width: auto; max-height: 55vh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nuage, .orbe, .ecusson, .sol, #rose { animation: none !important; }
+  .nuage, .orbe, .ecusson, .sol, #rose, .bateau, .sillage { animation: none !important; }
 }
